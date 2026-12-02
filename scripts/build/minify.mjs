@@ -1,7 +1,9 @@
-import { existsSync, readFileSync, readdirSync, writeFileSync } from "fs";
+import { existsSync, readFileSync, writeFileSync } from "fs";
+import { readFile, writeFile } from "fs/promises";
 import { extname, join, relative } from "path";
 import { createHash } from "crypto";
 import { transform } from "esbuild";
+import { readdirSync } from "fs";
 import { OUTPUT_DIR } from "./context.mjs";
 
 // ==========================================
@@ -9,15 +11,35 @@ import { OUTPUT_DIR } from "./context.mjs";
 // ==========================================
 
 const MINIFY_CACHE_PATH = join(OUTPUT_DIR, ".minify-cache.json");
+const MINIFY_CACHE_VERSION = 2;
+const MINIFY_CONCURRENCY = 12;
 
 export function sha(content) {
   return createHash("sha256").update(content).digest("hex").slice(0, 12);
 }
 
+/** 並列度制限付きの非同期ワーカープール */
+async function runPool(items, concurrency, worker) {
+  let nextIdx = 0;
+  const workerCount = Math.min(concurrency, items.length);
+  const runners = Array.from({ length: workerCount }, async () => {
+    while (true) {
+      const idx = nextIdx++;
+      if (idx >= items.length) break;
+      await worker(items[idx]);
+    }
+  });
+  await Promise.all(runners);
+}
+
 export function loadMinifyCache() {
   if (existsSync(MINIFY_CACHE_PATH)) {
     try {
-      return JSON.parse(readFileSync(MINIFY_CACHE_PATH, "utf-8"));
+      const parsed = JSON.parse(readFileSync(MINIFY_CACHE_PATH, "utf-8"));
+      if (parsed && parsed.__cacheVersion === MINIFY_CACHE_VERSION) {
+        return parsed;
+      }
+      return {};
     } catch {
       return {};
     }
@@ -44,18 +66,29 @@ export function collectFiles(dir, exts) {
 const TRACK_SNIPPET =
   '<script>(function(){try{if(window.top!==window.self)return;var b=new Blob([JSON.stringify({path:location.pathname,referrer:document.referrer})],{type:"application/json"});navigator.sendBeacon("https://antigravity-portal.com/api/track",b)}catch(e){}})()</script>';
 
+/** インラインCSS/JSをesbuildでminify（同一コードはビルド内キャッシュを再利用） */
+async function transformInline(code, loader, transformCache) {
+  const key = `${loader}:${sha(code)}`;
+  if (transformCache.has(key)) {
+    return transformCache.get(key);
+  }
+  const r = await transform(code, { loader, minify: true });
+  transformCache.set(key, r.code);
+  return r.code;
+}
+
 /**
  * HTMLのインラインCSS/JSをesbuildでminify、タグ間余分空白を削除
  * <pre>タグは壊さないよう、src属性付き<script>はスキップ
  */
-export async function minifyHtmlContent(html) {
+export async function minifyHtmlContent(html, transformCache = new Map()) {
   // <style>ブロックをesbuildでminify
   const styleMatches = [...html.matchAll(/<style>([\s\S]*?)<\/style>/g)];
   for (const m of styleMatches) {
     if (!m[1].trim()) continue;
     try {
-      const r = await transform(m[1], { loader: "css", minify: true });
-      html = html.replace(m[0], `<style>${r.code}</style>`);
+      const code = await transformInline(m[1], "css", transformCache);
+      html = html.replace(m[0], `<style>${code}</style>`);
     } catch {
       /* 元のまま維持 */
     }
@@ -68,8 +101,8 @@ export async function minifyHtmlContent(html) {
   for (const m of scriptMatches) {
     if (!m[1].trim()) continue;
     try {
-      const r = await transform(m[1], { loader: "js", minify: true });
-      html = html.replace(m[0], m[0].replace(m[1], r.code));
+      const code = await transformInline(m[1], "js", transformCache);
+      html = html.replace(m[0], m[0].replace(m[1], code));
     } catch {
       /* 元のまま維持 */
     }
@@ -78,8 +111,11 @@ export async function minifyHtmlContent(html) {
   // HTMLコメント削除（条件付きコメント <!--[if は除外）
   html = html.replace(/<!--(?!\[if)[\s\S]*?-->/g, "");
 
-  // アクセス解析ビーコン注入（</body>直前。無い場合は何もしない）
-  if (html.includes("</body>")) {
+  // アクセス解析ビーコン注入（</body>直前。既に入っている場合や</body>が無い場合は何もしない）
+  if (
+    html.includes("</body>") &&
+    !html.includes("antigravity-portal.com/api/track")
+  ) {
     html = html.replace("</body>", `${TRACK_SNIPPET}</body>`);
   }
 
@@ -88,7 +124,8 @@ export async function minifyHtmlContent(html) {
 
 export async function minifyAssets() {
   const cache = loadMinifyCache();
-  const newCache = {};
+  const newCache = { __cacheVersion: MINIFY_CACHE_VERSION };
+  const transformCache = new Map();
 
   const cssFiles = collectFiles(OUTPUT_DIR, [".css"]);
   const jsFiles = collectFiles(OUTPUT_DIR, [".js"]);
@@ -100,16 +137,16 @@ export async function minifyAssets() {
     errors = 0;
   const minifiedFiles = [];
 
-  // CSS / JS
-  for (const file of [...cssFiles, ...jsFiles]) {
+  // CSS / JS（並列実行）
+  await runPool([...cssFiles, ...jsFiles], MINIFY_CONCURRENCY, async (file) => {
     const ext = extname(file).toLowerCase();
-    const original = readFileSync(file, "utf-8");
+    const original = await readFile(file, "utf-8");
     const hash = sha(original);
 
     if (cache[file] === hash) {
       newCache[file] = hash;
       skipped++;
-      continue;
+      return;
     }
 
     const originalSize = Buffer.byteLength(original, "utf-8");
@@ -120,11 +157,12 @@ export async function minifyAssets() {
       });
       const newSize = Buffer.byteLength(result.code, "utf-8");
       if (newSize < originalSize) {
-        writeFileSync(file, result.code);
+        await writeFile(file, result.code, "utf-8");
         totalSaved += originalSize - newSize;
         minified++;
         minifiedFiles.push(relative(OUTPUT_DIR, file));
-        newCache[file] = hash; // minify前のハッシュで保存（次回ビルドで元HTML上書き後も一致）
+        // minify後のハッシュを保存（上書き生成された未minifyファイルと誤一致しないようにする）
+        newCache[file] = sha(result.code);
       } else {
         newCache[file] = hash;
       }
@@ -135,31 +173,32 @@ export async function minifyAssets() {
       errors++;
       newCache[file] = hash;
     }
-  }
+  });
 
-  // HTML（インラインCSS/JS圧縮 + タグ間空白削減）
-  for (const file of htmlFiles) {
-    const original = readFileSync(file, "utf-8");
+  // HTML（インラインCSS/JS圧縮 + タグ間空白削減・並列実行）
+  await runPool(htmlFiles, MINIFY_CONCURRENCY, async (file) => {
+    const original = await readFile(file, "utf-8");
     const hash = sha(original);
 
     if (cache[file] === hash) {
       newCache[file] = hash;
       skipped++;
-      continue;
+      return;
     }
 
     const originalSize = Buffer.byteLength(original, "utf-8");
     try {
-      const minifiedHtml = await minifyHtmlContent(original);
+      const minifiedHtml = await minifyHtmlContent(original, transformCache);
       const newSize = Buffer.byteLength(minifiedHtml, "utf-8");
       // アクセス解析ビーコン注入でサイズが増える場合があるため、
       // 「縮んだら書く」ではなく「内容が変わったら書く」で判定する
       if (minifiedHtml !== original) {
-        writeFileSync(file, minifiedHtml);
+        await writeFile(file, minifiedHtml, "utf-8");
         totalSaved += originalSize - newSize;
         minified++;
         minifiedFiles.push(relative(OUTPUT_DIR, file));
-        newCache[file] = hash; // minify前のハッシュで保存
+        // minify後（ビーコン注入後）のハッシュを保存する
+        newCache[file] = sha(minifiedHtml);
       } else {
         newCache[file] = hash;
       }
@@ -170,7 +209,7 @@ export async function minifyAssets() {
       errors++;
       newCache[file] = hash;
     }
-  }
+  });
 
   writeFileSync(MINIFY_CACHE_PATH, JSON.stringify(newCache), "utf-8");
 
