@@ -21,11 +21,12 @@
  *   node scripts/post-to-bluesky.mjs
  *   node scripts/post-to-bluesky.mjs --dry-run   # 投稿候補の確認のみ（ログイン・投稿なし）
  */
-import { readFileSync, writeFileSync, existsSync } from 'fs';
+import { readFileSync, writeFileSync, existsSync, readdirSync } from 'fs';
 import { join, dirname } from 'path';
 import { fileURLToPath } from 'url';
 import https from 'https';
 import http from 'http';
+import { parseFrontmatter } from './lib/frontmatter.mjs';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const ROOT = join(__dirname, '..');
@@ -135,34 +136,70 @@ function daysAgo(n) {
     return d.toISOString().slice(0, 10);
 }
 
-// --- ソース1: ブログ記事の新着を blog-data.json から取得 ---
-// 日次レポート・週次トレンド等の新着記事を対象とする。
-// 旧実装は日付ガードが無く既存全記事が投稿候補になる欠陥があったため、
+// --- ソース1: ブログ記事の新着を src/articles/**/*.html の Frontmatter から直接取得 ---
+// src/blog-data.json が未コミットでも取りこぼさないよう記事HTMLのFrontmatterを直接走査する。
+// 日次レポート・週次トレンド等の新着記事を対象とし、
 // 導入日以降 かつ 直近3日以内 の二重ガードを設ける。
 function getNewBlogPosts(postedUrls) {
     try {
-        const blogDataPath = join(ROOT, 'src', 'blog-data.json');
-        const blogData = JSON.parse(readFileSync(blogDataPath, 'utf-8'));
-        const recentThreshold = daysAgo(3);
+        const articlesDir = join(ROOT, 'src', 'articles');
+        if (!existsSync(articlesDir)) {
+            console.log('📰 ブログ: src/articles が見つかりません');
+            return [];
+        }
 
-        const items = blogData
+        const recentThreshold = daysAgo(3);
+        const scannedPosts = [];
+        const yearMonths = readdirSync(articlesDir, { withFileTypes: true })
+            .filter(d => d.isDirectory())
+            .map(d => d.name);
+
+        for (const ym of yearMonths) {
+            const ymDir = join(articlesDir, ym);
+            const files = readdirSync(ymDir).filter(f => f.endsWith('.html'));
+            for (const file of files) {
+                const slug = `${ym}/${file.replace(/\.html$/, '')}`;
+                const rawHtml = readFileSync(join(ymDir, file), 'utf-8');
+                const { metadata } = parseFrontmatter(rawHtml);
+                const date = metadata.date || ym.replace(/^(\d{4})(\d{2})$/, '$1-$2-01');
+                scannedPosts.push({
+                    slug,
+                    title: metadata.title || slug,
+                    date,
+                    tags: metadata.tags || [],
+                    ogImage: metadata.ogImage || null,
+                    isPr: metadata.pr === 'true' || metadata.pr === true,
+                    bskyText: metadata.bskyText ? String(metadata.bskyText) : null,
+                });
+            }
+        }
+
+        scannedPosts.sort((a, b) => {
+            if (a.date !== b.date) return b.date.localeCompare(a.date);
+            return b.slug.localeCompare(a.slug);
+        });
+
+        const items = scannedPosts
             .filter(post => post.date >= BLOG_POST_SINCE)
             .filter(post => post.date >= recentThreshold)
             .filter(post => !(post.tags || []).some(t => BLOG_EXCLUDE_TAGS.includes(t)))
             .map(post => ({
                 title: post.title,
                 url: `${SITE_URL}/blog/${post.slug}/`,
+                postUrl: `https://antigravity-portal.com/blog/${post.slug}/`,
                 tags: post.tags || [],
                 source: 'blog',
                 slug: post.slug,
-                ogImage: post.ogImage || null,
+                ogImage: post.ogImage,
+                isPr: post.isPr,
+                bskyText: post.bskyText,
             }))
             .filter(item => !postedUrls.includes(item.url));
 
         console.log(`📰 ブログ: ${items.length} 件の未投稿記事を検出`);
         return items;
     } catch (err) {
-        console.error(`⚠️ blog-data.jsonの取得に失敗: ${err.message}`);
+        console.error(`⚠️ src/articlesの走査に失敗: ${err.message}`);
         return [];
     }
 }
@@ -400,8 +437,33 @@ async function createPost(session, text, articleUrl, thumb) {
 
 // --- 投稿テキスト生成（300文字制限対応）---
 function buildPostText(item) {
-    const prefix = item.source === 'note' ? '📝 Note更新' : '📝 新着記事';
+    if (item.bskyText) {
+        const expanded = item.bskyText.replace(/\\n/g, '\n').trim();
+        const displayUrl = item.postUrl || item.url;
+        const fullText = /https?:\/\//.test(expanded)
+            ? expanded
+            : `${expanded}\n\n${displayUrl}`;
+        if (fullText.length <= 300) return fullText;
+
+        const urlIndex = fullText.indexOf('https://');
+        if (urlIndex > 0) {
+            const tail = fullText.slice(urlIndex);
+            const headLimit = Math.max(0, 300 - tail.length - 3);
+            return `${fullText.slice(0, headLimit).trimEnd()}…\n\n${tail}`;
+        }
+        return `${fullText.slice(0, 299)}…`;
+    }
+
     const tags = item.tags.map(t => `#${t.replace(/\s/g, '')}`).join(' ');
+    if (item.isPr) {
+        const displayUrl = item.postUrl || item.url;
+        const text = `【PR】${item.title}\n\n${displayUrl}\n\n${tags}`;
+        if (text.length <= 300) return text;
+        const maxLen = 300 - `【PR】\n\n${displayUrl}\n\n${tags}`.length - 3;
+        return `【PR】${item.title.slice(0, maxLen)}…\n\n${displayUrl}\n\n${tags}`;
+    }
+
+    const prefix = item.source === 'note' ? '📝 Note更新' : '📝 新着記事';
     const text = `${prefix}: ${item.title}\n\n${item.url}\n\n${tags}`;
 
     if (text.length <= 300) return text;
@@ -455,7 +517,8 @@ async function main() {
         const postText = buildPostText(item);
         try {
             const thumb = await resolveThumb(session, item);
-            const result = await createPost(session, postText, item.url, thumb);
+            const cardUrl = (item.isPr || item.bskyText) ? (item.postUrl || item.url) : item.url;
+            const result = await createPost(session, postText, cardUrl, thumb);
             console.log(`✅ [${item.source}] 投稿成功: ${item.title} (URI: ${result.uri})`);
             newlyPosted.push({
                 url: item.url,

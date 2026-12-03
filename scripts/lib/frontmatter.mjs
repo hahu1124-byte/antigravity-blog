@@ -91,6 +91,9 @@ export function stringifyFrontmatter(metadata, content) {
   }
   if (metadata.ogImage) lines.push(`ogImage: ${metadata.ogImage}`);
   if (metadata.dateModified) lines.push(`dateModified: ${metadata.dateModified}`);
+  if (metadata.related !== undefined) lines.push(`related: ${metadata.related}`);
+  if (metadata.pr !== undefined) lines.push(`pr: ${metadata.pr}`);
+  if (metadata.bskyText) lines.push(`bskyText: ${metadata.bskyText}`);
   lines.push("-->\n");
 
   return lines.join("\n") + content;
