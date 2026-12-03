@@ -13,7 +13,7 @@ const __dirname = dirname(fileURLToPath(import.meta.url));
 const ROOT = join(__dirname, "..");
 const BLOG_DIR = join(ROOT, "dist", "blog");
 const BLOG_DATA = join(ROOT, "dist", "blog-data.json");
-const SITE_URL = "https://www.antigravity-portal.com";
+const SITE_URL = "https://antigravity-portal.com";
 
 // blog-data.json読み込み（タイトル・日付・タグ取得用）
 const posts = JSON.parse(readFileSync(BLOG_DATA, "utf-8"));

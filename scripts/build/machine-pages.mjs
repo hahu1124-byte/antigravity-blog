@@ -15,6 +15,12 @@ import { assignSlugs, planRedirects } from "./machine-slugs.mjs";
 // 機種SEO個別ページ生成 (/machine-db/[slug]/index.html)
 // ==========================================
 
+// 機種ページの絶対 URL。slug は「99%」のように % を含むことがあり、そのままだと URL として壊れる
+// （サイトマップで 400 になった）ので符号化する。ファイルの置き場所（slug そのまま）は変えない
+function machineUrl(slug) {
+  return `${SITE_URL}/machine-db/${encodeURIComponent(slug)}/`;
+}
+
 export function buildMachinePages() {
   const MACHINES_PATH = join(PROJECT_DIR, "src", "data", "machines.json");
   if (!existsSync(MACHINES_PATH)) {
@@ -53,7 +59,7 @@ export function buildMachinePages() {
       "@type": "Article",
       headline: `${m.name}のボーダー・期待値・トータル確率完全解析`,
       description: `${m.name}の等価ボーダー${border}回転/千円、トータル確率1/${m.prob}を徹底解析。`,
-      url: `${SITE_URL}/machine-db/${slug}/`,
+      url: machineUrl(slug),
       publisher: {
         "@type": "Organization",
         name: "Gravity Portal",
@@ -91,9 +97,9 @@ export function buildMachinePages() {
 <meta property="og:title" content="${escapeHtml(title)}">
 <meta property="og:description" content="${escapeHtml(desc)}">
 <meta property="og:type" content="article">
-<meta property="og:url" content="${SITE_URL}/machine-db/${slug}/">
+<meta property="og:url" content="${machineUrl(slug)}">
 <meta name="robots" content="index, follow">
-<link rel="canonical" href="${SITE_URL}/machine-db/${slug}/">
+<link rel="canonical" href="${machineUrl(slug)}">
 <script type="application/ld+json">${machineJsonLd(m, border, slug)}</script>
 <style>
 *{margin:0;padding:0;box-sizing:border-box}
@@ -192,7 +198,7 @@ ${m.yutimeTrigger > 0 ? `<tr><th>発動回転数</th><td>${m.yutimeTrigger} 回�
 
   // 改名前の URL に置く転送ページ（新しい URL へ即転送・検索結果には出さない）
   function redirectPageHtml({ from, to, name }) {
-    const url = `${SITE_URL}/machine-db/${to}/`;
+    const url = machineUrl(to);
     return `<!DOCTYPE html>
 <html lang="ja">
 <head>
@@ -263,7 +269,7 @@ ${m.yutimeTrigger > 0 ? `<tr><th>発動回転数</th><td>${m.yutimeTrigger} 回�
   );
 
   // サイトマップ
-  const urls = [...slugMap.keys()].map((s) => `${SITE_URL}/machine-db/${s}/`);
+  const urls = [...slugMap.keys()].map((s) => machineUrl(s));
   writeFileSync(
     join(OUTPUT_DIR, "machine-db", "sitemap-machines.txt"),
     urls.join("\n"),

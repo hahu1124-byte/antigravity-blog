@@ -12,7 +12,8 @@ const ADMAX_SCRIPT_URL = "https://adm.shinobi.jp/st/t.js";
 // 共通HTMLテンプレート
 // ==========================================
 
-export const SITE_URL = "https://www.antigravity-portal.com";
+// 本番は www なし（Cloudflare Worker が www → apex へ 301）。www にすると canonical・サイトマップが転送先を指す
+export const SITE_URL = "https://antigravity-portal.com";
 export const DEFAULT_OG_IMAGE = `${SITE_URL}/blog/images/ai_dev_day1.webp`;
 
 /**
