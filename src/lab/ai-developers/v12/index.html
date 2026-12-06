@@ -1,0 +1,611 @@
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>AI開発者ピックアップ 2026 第12回 | LAB | Gravity Portal</title>
+    <meta
+      name="description"
+      content="AI開発者ピックアップ 第12回（2026年12月更新）。リバースエンジニアリングのmorluto/reaが49万Stars、DeepSeek公式のdeepseek-harnessが29万Stars。t3code・orcaのように複数のコーディングエージェントを束ねる「操作盤」と、mattpocock/skills・ponytail・security-audit-skillなどのスキル集が伸びた3か月半を整理。"
+    />
+    <meta
+      property="og:title"
+      content="AI開発者ピックアップ 2026 第12回 — 操作盤とスキルの時代、rea・deepseek-harnessが急伸"
+    />
+    <meta
+      property="og:description"
+      content="morluto/rea 49万Stars、deepseek-harness 29万Stars、mattpocock/skills 34万Stars。複数エージェントを束ねるt3code・orca、セキュリティ監査スキル、自動ペネトレーションテストのARTEXまで、8月21日以降に伸びたOSSと開発者を整理。"
+    />
+    <meta property="og:type" content="article" />
+    <meta
+      property="og:url"
+      content="https://antigravity-portal.com/lab/ai-developers/v12/"
+    />
+    <meta property="og:site_name" content="Gravity Portal" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link
+      rel="canonical"
+      href="https://antigravity-portal.com/lab/ai-developers/v12/"
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+JP:wght@400;500;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="../../styles.css" />
+    <script>
+      (function () {
+        try {
+          var t = localStorage.getItem("gp-theme");
+          if (t) document.documentElement.setAttribute("data-theme", t);
+        } catch (e) {}
+      })();
+    </script>
+  </head>
+  <body>
+    <header class="gp-blog-header">
+      <div class="gp-bh-inner">
+        <a href="https://antigravity-portal.com/" class="gp-bh-logo"
+          >Gravity Portal</a
+        >
+        <nav class="gp-bh-nav">
+          <a
+            href="https://antigravity-portal.com/tools"
+            class="gp-bh-link"
+            aria-label="ツール"
+          >
+            <span class="gp-bh-emoji">🛠️</span
+            ><span class="gp-bh-label">ツール</span>
+          </a>
+          <a
+            href="https://antigravity-portal.com/game"
+            class="gp-bh-link"
+            aria-label="GAME"
+          >
+            <span class="gp-bh-emoji">🎮</span
+            ><span class="gp-bh-label">GAME</span>
+          </a>
+          <a
+            href="https://antigravity-portal.com/lab"
+            class="gp-bh-link"
+            aria-label="LAB"
+          >
+            <span class="gp-bh-emoji">🔬</span
+            ><span class="gp-bh-label">LAB</span>
+          </a>
+          <a
+            href="https://antigravity-portal.com/blog"
+            class="gp-bh-link"
+            aria-label="ブログ"
+          >
+            <span class="gp-bh-emoji">✏️</span
+            ><span class="gp-bh-label">ブログ</span>
+          </a>
+          <a
+            href="https://x.com/hahu1124"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="gp-bh-link gp-bh-hide-mobile"
+            aria-label="X"
+          >
+            <span class="gp-bh-emoji">𝕏</span>
+          </a>
+          <a
+            href="https://note.com/hahu1124"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="gp-bh-link gp-bh-hide-mobile"
+            aria-label="Note"
+          >
+            <span class="gp-bh-emoji">📝</span>
+          </a>
+        </nav>
+        <button
+          class="gp-bh-theme"
+          id="gpBhThemeToggle"
+          aria-label="テーマ切替"
+        >
+          🌙
+        </button>
+      </div>
+    </header>
+    <style>
+      .gp-blog-header {
+        background: #161b22;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+      }
+      [data-theme="light"] .gp-blog-header {
+        background: #ffffff;
+        border-bottom: 1px solid rgba(0, 0, 0, 0.1);
+      }
+      .gp-bh-inner {
+        max-width: 1400px;
+        margin: 0 auto;
+        padding: 0 1.25rem;
+        height: 52px;
+        display: flex;
+        align-items: center;
+        gap: 1.25rem;
+      }
+      .gp-bh-logo {
+        font-size: 1.05rem;
+        font-weight: 700;
+        color: #7c7ff2;
+        text-decoration: none;
+        white-space: nowrap;
+      }
+      .gp-bh-nav {
+        display: flex;
+        align-items: center;
+        gap: 0.4rem;
+        flex: 1;
+        overflow-x: auto;
+        scrollbar-width: none;
+      }
+      .gp-bh-nav::-webkit-scrollbar {
+        display: none;
+      }
+      .gp-bh-link {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.3rem;
+        height: 32px;
+        padding: 0 0.7rem;
+        font-size: 0.85rem;
+        color: #a0aec0;
+        text-decoration: none;
+        border-radius: 9999px;
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        white-space: nowrap;
+        transition: all 0.15s ease;
+      }
+      [data-theme="light"] .gp-bh-link {
+        color: #4a5568;
+        border-color: rgba(0, 0, 0, 0.1);
+      }
+      .gp-bh-link:hover {
+        color: #7c7ff2;
+        border-color: #7c7ff2;
+      }
+      .gp-bh-emoji {
+        font-size: 0.95rem;
+        line-height: 1;
+      }
+      .gp-bh-theme {
+        width: 32px;
+        height: 32px;
+        flex: none;
+        background: transparent;
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        border-radius: 50%;
+        cursor: pointer;
+        font-size: 1rem;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        transition: all 0.15s ease;
+      }
+      [data-theme="light"] .gp-bh-theme {
+        border-color: rgba(0, 0, 0, 0.1);
+      }
+      .gp-bh-theme:hover {
+        border-color: #7c7ff2;
+      }
+      @media (max-width: 640px) {
+        .gp-bh-label {
+          display: none;
+        }
+        .gp-bh-hide-mobile {
+          display: none;
+        }
+        .gp-bh-link {
+          padding: 0;
+          width: 32px;
+          justify-content: center;
+        }
+      }
+    </style>
+    <script>
+      (function () {
+        var btn = document.getElementById("gpBhThemeToggle");
+        if (!btn) return;
+        function update() {
+          var t = document.documentElement.getAttribute("data-theme");
+          btn.textContent = t === "light" ? "🌙" : "☀️";
+        }
+        update();
+        btn.addEventListener("click", function () {
+          var cur = document.documentElement.getAttribute("data-theme");
+          var next = cur === "light" ? "dark" : "light";
+          document.documentElement.setAttribute("data-theme", next);
+          try {
+            localStorage.setItem("gp-theme", next);
+          } catch (e) {}
+          update();
+        });
+      })();
+    </script>
+    <header class="lab-header">
+      <a href="/lab/" class="lab-back">← LAB</a>
+      <h1 class="lab-title">👤 AI開発者ピックアップ 第12回</h1>
+    </header>
+    <main class="lab-content">
+      <section class="lab-hero">
+        <div class="lab-hero-icon">👥</div>
+        <h1>
+          AI開発者 — 操作盤とスキルの時代、rea・deepseek-harnessが急伸 第12回
+        </h1>
+        <p>
+          第11回（8月21日）から3か月半、GitHubで伸びたAI関連のOSSは、大きく3つの系統に分かれました。<br />
+          1つ目は<strong>「何でも読み解いて作り直す」</strong>リバースエンジニアリング系のmorluto/rea（49万Stars）。2つ目は、Claude
+          CodeやCodexを複数まとめて動かす<strong>「操作盤」</strong>のt3code・orca。<br />
+          3つ目は、8月に始まった<strong>スキル集</strong>の流れの延長で、mattpocock/skillsは34万Starsに。<br />
+          企業発のプロジェクトも、DeepSeek公式のdeepseek-harnessやCloudflareのsecurity-audit-skillが上位に並びました。
+        </p>
+        <div class="lab-hero-meta">
+          <span>📅 2026年12月6日更新</span>
+          <span>🐙 Stars数は12月6日時点</span>
+        </div>
+      </section>
+
+      <section class="lab-section">
+        <h2>
+          🔥 第12回の主役：morluto/rea —
+          「何でも読み解く」エージェントが49万Stars
+        </h2>
+        <div class="tool-card">
+          <div class="tool-card-header">
+            <div class="tool-card-icon">🔍</div>
+            <div class="tool-card-info">
+              <h3>morluto/rea（Reverse Engineer Anything）</h3>
+              <div class="tool-maker">morluto</div>
+            </div>
+          </div>
+          <div class="tool-card-badges">
+            <span class="badge badge-hot">490,942 Stars</span>
+            <span class="badge badge-type">11月だけで約+66.7K</span>
+          </div>
+          <div class="tool-card-body">
+            <h3>📢 なぜ伸びたか</h3>
+            <ul>
+              <li>
+                <strong>アプリや実行ファイルの挙動をAIに読ませ、作り直す</strong
+                >: 「Reverse engineer
+                anything」を掲げるエージェント式のリバースエンジニアリング道具。完成品から作り方を逆算する使い方が広がった
+              </li>
+              <li>
+                <strong>11月の伸びが最大</strong>: 月間ランキング（Analytics
+                Vidhyaの11月集計）で約+66.7K
+                Starsとトップ。今回調べたAI関連リポジトリの中でも総数が最も多い
+              </li>
+              <li>
+                <strong>開発者にとっての意味</strong>:
+                「仕様書から作る」だけでなく「動いている物から仕様を起こす」作業もAIに任せられる段階に入った
+              </li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <section class="lab-section">
+        <h2>🔥 注目の顔ぶれ（12月最新）</h2>
+
+        <div class="tool-card">
+          <div class="tool-card-header">
+            <div class="tool-card-icon">🐋</div>
+            <div class="tool-card-info">
+              <h3>deepseek-ai/deepseek-harness</h3>
+              <div class="tool-maker">DeepSeek（公式）</div>
+            </div>
+          </div>
+          <div class="tool-card-badges">
+            <span class="badge badge-hot">291,440 Stars</span>
+            <span class="badge badge-type">Everything is a Plugin</span>
+          </div>
+          <div class="tool-card-body">
+            <ul>
+              <li>
+                <strong
+                  >8月13日に公開されたDeepSeek公式のエージェント基盤</strong
+                >: 8月末の約204K Starsから約29万Starsへ
+              </li>
+              <li>
+                <strong>「すべてをプラグインに」</strong>:
+                機能をプラグイン単位で差し替える設計。中国発のエージェント基盤が国際的に使われ始めた例
+              </li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="tool-card">
+          <div class="tool-card-header">
+            <div class="tool-card-icon">🎛️</div>
+            <div class="tool-card-info">
+              <h3>pingdotgg/t3code ・ stablyai/orca</h3>
+              <div class="tool-maker">
+                複数のコーディングエージェントを束ねる「操作盤」
+              </div>
+            </div>
+          </div>
+          <div class="tool-card-badges">
+            <span class="badge badge-hot">orca 159K Stars</span>
+            <span class="badge badge-hot">t3code 90.7K Stars</span>
+          </div>
+          <div class="tool-card-body">
+            <ul>
+              <li>
+                <strong>t3code（11月に約+47K Stars）</strong>: Claude
+                CodeやCodexをまとめて操作する管理画面
+              </li>
+              <li>
+                <strong>orca（11月に約+32K Stars）</strong>:
+                自分の契約のまま、複数のエージェントを並べて動かせる
+              </li>
+              <li>
+                <strong>開発者にとっての意味</strong>:
+                競争の軸が「どのエージェントを使うか」から「複数のエージェントをどう並べて回すか」へ移った。各社のツールがクラウド実行に寄せる流れ（Codexの--cloud、Claude
+                Codeの--cloud）とも重なる
+              </li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="tool-card">
+          <div class="tool-card-header">
+            <div class="tool-card-icon">🧩</div>
+            <div class="tool-card-info">
+              <h3>スキル集の続伸 — mattpocock/skills・ponytail</h3>
+              <div class="tool-maker">mattpocock / DietrichGebert</div>
+            </div>
+          </div>
+          <div class="tool-card-badges">
+            <span class="badge badge-hot">skills 340,896 Stars</span>
+            <span class="badge badge-type">ponytail 205,677 Stars</span>
+          </div>
+          <div class="tool-card-body">
+            <ul>
+              <li>
+                <strong>mattpocock/skills</strong>:
+                個人開発者のスキル集。8月末の約242K
+                Starsから約34万Starsへ。12月5日にも更新があり、手入れが続いている
+              </li>
+              <li>
+                <strong>DietrichGebert/ponytail</strong>:
+                「いちばん怠け者の上級開発者のように考えさせる」スキル。約120K
+                Starsから約20.6万Starsへ。書くコードを減らす方向のスキルが支持されている
+              </li>
+              <li>
+                <strong>8月の「agent-skills旋風」は一過性ではなかった</strong>:
+                手順や知識をスキルとして配る形が定着し、各ツールもスキルの読み込み（Kiro
+                CLIの<code>.agents/skills</code>対応など）を進めている
+              </li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="tool-card">
+          <div class="tool-card-header">
+            <div class="tool-card-icon">🛡️</div>
+            <div class="tool-card-info">
+              <h3>
+                セキュリティ系 — cloudflare/security-audit-skill・BaaRai/ARTEX
+              </h3>
+              <div class="tool-maker">Cloudflare / コミュニティ</div>
+            </div>
+          </div>
+          <div class="tool-card-badges">
+            <span class="badge badge-hot"
+              >security-audit-skill 82.6K Stars</span
+            >
+            <span class="badge badge-type">ARTEX 33.1K Stars（AGPL-3.0）</span>
+          </div>
+          <div class="tool-card-body">
+            <ul>
+              <li>
+                <strong>cloudflare/security-audit-skill</strong>:
+                多段階のセキュリティ監査をエージェントにさせる公式スキル。11月に約+24K
+                Stars
+              </li>
+              <li>
+                <strong>BaaRai/ARTEX</strong>:
+                セルフホストで使うAIの自動ペネトレーションテスト。10月公開で11月に約+23.8K
+                Stars。元のプロジェクトをコミュニティが引き継いだもの
+              </li>
+              <li>
+                <strong>開発者にとっての意味</strong>:
+                攻撃側・防御側の両方でエージェントが使われ始めた。自分のサービスを先にAIで点検しておく必要性が増している
+              </li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="tool-card">
+          <div class="tool-card-header">
+            <div class="tool-card-icon">🐾</div>
+            <div class="tool-card-info">
+              <h3>前回紹介した顔ぶれのその後</h3>
+              <div class="tool-maker">OpenClaw / prime-agent / OpenCode</div>
+            </div>
+          </div>
+          <div class="tool-card-body">
+            <ul>
+              <li>
+                <strong>OpenClaw</strong>: 382K → 395.7K
+                Stars。伸びは緩やかになった
+              </li>
+              <li>
+                <strong>PrimeIntellect-ai/prime-agent</strong>: 約20K → 23K
+                Stars
+              </li>
+              <li>
+                <strong>OpenCode</strong>: 194K → 231K
+                Stars。OSSのコーディングエージェントでは引き続き最大級
+              </li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <section class="lab-section">
+        <h2>📊 主要OSSプロジェクト比較（2026年12月6日時点）</h2>
+        <div class="table-wrapper">
+          <table class="compare-table">
+            <thead>
+              <tr>
+                <th>プロジェクト</th>
+                <th>GitHub Stars</th>
+                <th>系統</th>
+                <th>最新動向</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>morluto/rea</strong></td>
+                <td>490,942</td>
+                <td>リバースエンジニアリング</td>
+                <td>11月の伸び最大（約+66.7K）</td>
+              </tr>
+              <tr>
+                <td><strong>OpenClaw</strong></td>
+                <td>395,726</td>
+                <td>エージェント</td>
+                <td>伸びが緩やかに</td>
+              </tr>
+              <tr>
+                <td><strong>mattpocock/skills</strong></td>
+                <td>340,896</td>
+                <td>スキル集</td>
+                <td>8月末から約+10万</td>
+              </tr>
+              <tr>
+                <td><strong>deepseek-ai/deepseek-harness</strong></td>
+                <td>291,440</td>
+                <td>エージェント基盤</td>
+                <td>DeepSeek公式・プラグイン設計</td>
+              </tr>
+              <tr>
+                <td><strong>OpenCode</strong></td>
+                <td>231,332</td>
+                <td>コーディングエージェント</td>
+                <td>v2.4.5（12/4）</td>
+              </tr>
+              <tr>
+                <td><strong>DietrichGebert/ponytail</strong></td>
+                <td>205,677</td>
+                <td>スキル</td>
+                <td>コードを減らす方向のスキル</td>
+              </tr>
+              <tr>
+                <td><strong>stablyai/orca</strong></td>
+                <td>159,325</td>
+                <td>操作盤</td>
+                <td>11月に約+32K</td>
+              </tr>
+              <tr>
+                <td><strong>openai/codex</strong></td>
+                <td>137,450</td>
+                <td>コーディングエージェント</td>
+                <td>CLI 0.174.0（12/4）</td>
+              </tr>
+              <tr>
+                <td><strong>pingdotgg/t3code</strong></td>
+                <td>90,704</td>
+                <td>操作盤</td>
+                <td>11月に約+47K</td>
+              </tr>
+              <tr>
+                <td><strong>cloudflare/security-audit-skill</strong></td>
+                <td>82,649</td>
+                <td>セキュリティ監査スキル</td>
+                <td>11月に約+24K</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="lab-section">
+        <h2>🔧 2026年12月の開発者スキルトレンド</h2>
+        <div class="tool-card">
+          <div class="tool-card-header">
+            <div class="tool-card-icon">🎛️</div>
+            <div class="tool-card-info">
+              <h3>「複数のエージェントを回す力」が新たな必須スキルへ</h3>
+              <div class="tool-maker">2026年12月の新常識</div>
+            </div>
+          </div>
+          <div class="tool-card-body">
+            <p>
+              モデルが毎週のように入れ替わり、ツール側もクラウド実行・サブエージェント・操作盤をそろえてきた今、開発者に求められるのは「1つのエージェントに上手に指示する力」より「複数のエージェントに仕事を割り振り、結果を検品する力」です。
+            </p>
+            <h3>新必須スキルセット（第12回版）</h3>
+            <ul>
+              <li>
+                <strong>仕事の割り振りと検品</strong>:
+                t3code・orcaや各ツールのクラウド実行で、並列に走らせた結果をレビューして取り込む段取り
+              </li>
+              <li>
+                <strong>スキルの設計と選別</strong>:
+                手順を再利用できる形に書く力に加え、出回っているスキルの安全性を見極める目（スキルは依存パッケージと同じ供給網のリスクになる）
+              </li>
+              <li>
+                <strong>モデルの振り分けとコスト管理</strong>: Haiku
+                5.5（$0.10/M）からFable
+                5.2（$8/M）まで価格差が80倍。作業の重さに応じた振り分けが費用を大きく左右する
+              </li>
+              <li>
+                <strong>AIを使ったセキュリティ点検</strong>:
+                security-audit-skillのような監査スキルで、自分のコードを攻撃側より先に点検する
+              </li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <section class="lab-section">
+        <h2>📝 まとめ</h2>
+        <p>
+          2026年秋のOSS動向を一言で表すと<strong>「束ねる・読み解く・配る」</strong>。t3code・orcaのような操作盤が複数のエージェントを束ね、reaが完成品から作り方を読み解き、スキル集が手順を配る——個々のエージェントの性能より、それらをどう組み合わせて回すかに開発者の関心が移りました。次回からは毎週金曜に、その週に伸びたプロジェクトを追いかけます。
+        </p>
+        <p>
+          →
+          <a href="/blog/202612/20261206_ai_lab_update_v13/"
+            >📋
+            LAB第13回まとめ記事でツール比較・開発者・トレンドを一気に俯瞰する</a
+          >
+        </p>
+      </section>
+    </main>
+    <footer class="lab-footer">
+      <p>© 2026 Gravity Portal — LAB</p>
+      <nav class="lab-footer-nav">
+        <a href="/blog/202612/20261206_ai_lab_update_v13/">📋 第13回まとめ</a>
+        <a href="/">🏠 TOP</a>
+        <a href="/lab/">🔬 LAB</a>
+        <a href="/lab/ai-tools/v12/">🛠️ ツール 第12回</a>
+        <a href="/lab/ai-trends/v12/">📊 トレンド 第12回</a>
+      </nav>
+    </footer>
+    <script>
+      (function () {
+        var btn = document.getElementById("themeToggle");
+        if (!btn) return;
+        function update() {
+          var t = document.documentElement.getAttribute("data-theme");
+          btn.textContent = t === "light" ? "🌙" : "☀️";
+        }
+        update();
+        btn.addEventListener("click", function () {
+          var cur = document.documentElement.getAttribute("data-theme");
+          var next = cur === "light" ? "dark" : "light";
+          document.documentElement.setAttribute("data-theme", next);
+          try {
+            localStorage.setItem("gp-theme", next);
+          } catch (e) {}
+          update();
+        });
+      })();
+    </script>
+  </body>
+</html>

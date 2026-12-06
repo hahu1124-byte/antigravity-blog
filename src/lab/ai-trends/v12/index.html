@@ -1,0 +1,619 @@
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>AI開発トレンド 2026 第12回 | LAB | Gravity Portal</title>
+    <meta
+      name="description"
+      content="AI開発トレンド 第12回（2026年12月更新）。GPT-6・Gemini 4・Claude 5.5世代へ基盤モデルが一斉に交代し、首位は数週間ごとに入れ替わった。中位以下のモデルは価格が急落し、強いモデルは審査制の限定提供へ。GPT-6.1 Astraの出荷中止やAnthropicの公開一時停止など、安全性が提供時期を決め始めた3か月半を6大トレンドで総括。"
+    />
+    <meta
+      property="og:title"
+      content="AI開発トレンド 2026 第12回 — 世代交代・価格破壊・安全性ブレーキ"
+    />
+    <meta
+      property="og:description"
+      content="GPT-6・Gemini 4・Claude 5.5世代への一斉交代、Haiku 5.5は$0.10/Mまで値下げ、強いモデルは審査制の二段構えへ。Cursor改名とCognition評価額780億ドル、EU AI Actの延期と透かし期限まで、8月21日以降を6大トレンドで整理。"
+    />
+    <meta property="og:type" content="article" />
+    <meta
+      property="og:url"
+      content="https://antigravity-portal.com/lab/ai-trends/v12/"
+    />
+    <meta property="og:site_name" content="Gravity Portal" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link
+      rel="canonical"
+      href="https://antigravity-portal.com/lab/ai-trends/v12/"
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+JP:wght@400;500;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="../../styles.css" />
+    <script>
+      (function () {
+        try {
+          var t = localStorage.getItem("gp-theme");
+          if (t) document.documentElement.setAttribute("data-theme", t);
+        } catch (e) {}
+      })();
+    </script>
+  </head>
+  <body>
+    <header class="gp-blog-header">
+      <div class="gp-bh-inner">
+        <a href="https://antigravity-portal.com/" class="gp-bh-logo"
+          >Gravity Portal</a
+        >
+        <nav class="gp-bh-nav">
+          <a
+            href="https://antigravity-portal.com/tools"
+            class="gp-bh-link"
+            aria-label="ツール"
+          >
+            <span class="gp-bh-emoji">🛠️</span
+            ><span class="gp-bh-label">ツール</span>
+          </a>
+          <a
+            href="https://antigravity-portal.com/game"
+            class="gp-bh-link"
+            aria-label="GAME"
+          >
+            <span class="gp-bh-emoji">🎮</span
+            ><span class="gp-bh-label">GAME</span>
+          </a>
+          <a
+            href="https://antigravity-portal.com/lab"
+            class="gp-bh-link"
+            aria-label="LAB"
+          >
+            <span class="gp-bh-emoji">🔬</span
+            ><span class="gp-bh-label">LAB</span>
+          </a>
+          <a
+            href="https://antigravity-portal.com/blog"
+            class="gp-bh-link"
+            aria-label="ブログ"
+          >
+            <span class="gp-bh-emoji">✏️</span
+            ><span class="gp-bh-label">ブログ</span>
+          </a>
+          <a
+            href="https://x.com/hahu1124"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="gp-bh-link gp-bh-hide-mobile"
+            aria-label="X"
+          >
+            <span class="gp-bh-emoji">𝕏</span>
+          </a>
+          <a
+            href="https://note.com/hahu1124"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="gp-bh-link gp-bh-hide-mobile"
+            aria-label="Note"
+          >
+            <span class="gp-bh-emoji">📝</span>
+          </a>
+        </nav>
+        <button
+          class="gp-bh-theme"
+          id="gpBhThemeToggle"
+          aria-label="テーマ切替"
+        >
+          🌙
+        </button>
+      </div>
+    </header>
+    <style>
+      .gp-blog-header {
+        background: #161b22;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+      }
+      [data-theme="light"] .gp-blog-header {
+        background: #ffffff;
+        border-bottom: 1px solid rgba(0, 0, 0, 0.1);
+      }
+      .gp-bh-inner {
+        max-width: 1400px;
+        margin: 0 auto;
+        padding: 0 1.25rem;
+        height: 52px;
+        display: flex;
+        align-items: center;
+        gap: 1.25rem;
+      }
+      .gp-bh-logo {
+        font-size: 1.05rem;
+        font-weight: 700;
+        color: #7c7ff2;
+        text-decoration: none;
+        white-space: nowrap;
+      }
+      .gp-bh-nav {
+        display: flex;
+        align-items: center;
+        gap: 0.4rem;
+        flex: 1;
+        overflow-x: auto;
+        scrollbar-width: none;
+      }
+      .gp-bh-nav::-webkit-scrollbar {
+        display: none;
+      }
+      .gp-bh-link {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.3rem;
+        height: 32px;
+        padding: 0 0.7rem;
+        font-size: 0.85rem;
+        color: #a0aec0;
+        text-decoration: none;
+        border-radius: 9999px;
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        white-space: nowrap;
+        transition: all 0.15s ease;
+      }
+      [data-theme="light"] .gp-bh-link {
+        color: #4a5568;
+        border-color: rgba(0, 0, 0, 0.1);
+      }
+      .gp-bh-link:hover {
+        color: #7c7ff2;
+        border-color: #7c7ff2;
+      }
+      .gp-bh-emoji {
+        font-size: 0.95rem;
+        line-height: 1;
+      }
+      .gp-bh-theme {
+        width: 32px;
+        height: 32px;
+        flex: none;
+        background: transparent;
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        border-radius: 50%;
+        cursor: pointer;
+        font-size: 1rem;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        transition: all 0.15s ease;
+      }
+      [data-theme="light"] .gp-bh-theme {
+        border-color: rgba(0, 0, 0, 0.1);
+      }
+      .gp-bh-theme:hover {
+        border-color: #7c7ff2;
+      }
+      @media (max-width: 640px) {
+        .gp-bh-label {
+          display: none;
+        }
+        .gp-bh-hide-mobile {
+          display: none;
+        }
+        .gp-bh-link {
+          padding: 0;
+          width: 32px;
+          justify-content: center;
+        }
+      }
+    </style>
+    <script>
+      (function () {
+        var btn = document.getElementById("gpBhThemeToggle");
+        if (!btn) return;
+        function update() {
+          var t = document.documentElement.getAttribute("data-theme");
+          btn.textContent = t === "light" ? "🌙" : "☀️";
+        }
+        update();
+        btn.addEventListener("click", function () {
+          var cur = document.documentElement.getAttribute("data-theme");
+          var next = cur === "light" ? "dark" : "light";
+          document.documentElement.setAttribute("data-theme", next);
+          try {
+            localStorage.setItem("gp-theme", next);
+          } catch (e) {}
+          update();
+        });
+      })();
+    </script>
+    <header class="lab-header">
+      <a href="/lab/" class="lab-back">← LAB</a>
+      <h1 class="lab-title">📊 AI開発トレンド 第12回</h1>
+    </header>
+    <main class="lab-content">
+      <section class="lab-hero">
+        <div class="lab-hero-icon">📈</div>
+        <h1>AI開発トレンド — 世代交代・価格破壊・安全性ブレーキ 第12回</h1>
+        <p>
+          第11回（8月21日）では「基盤モデルは収束に向かう」と書きましたが、その後の3か月半で起きたのは、収束どころか<strong>一斉の世代交代</strong>でした。<br />
+          GPT-6・Gemini 4・Claude
+          5.5世代が出そろい、首位は数週間ごとに入れ替わりました。<br />
+          同時に、中位以下のモデルは価格が急落し、強いモデルは審査制の限定提供へ。<br />
+          そして、出荷の中止や公開の一時停止のように、<strong>安全性が提供時期を決める</strong>局面も現れています。
+        </p>
+        <div class="lab-hero-meta">
+          <span>📅 2026年12月6日更新</span>
+          <span>📰 6大トレンド</span>
+        </div>
+      </section>
+
+      <section class="lab-section">
+        <h2>📈 トレンド1：GPT-6・Gemini 4・Claude 5.5世代へ一斉交代</h2>
+        <div class="trend-card">
+          <div class="trend-card-header">
+            <div class="trend-number">01</div>
+            <div class="trend-info">
+              <h3>首位が数週間ごとに入れ替わる3か月半</h3>
+              <div class="trend-subtitle">
+                9月のGPT-6 Astra・Opus 5.5・Gemini 4 Argonから、11月のFable
+                5.2・GPT-6.2・Gemini 4 Carbon / Neonまで
+              </div>
+            </div>
+          </div>
+          <div class="trend-card-body">
+            <h3>🔑 何が起きたか</h3>
+            <ul>
+              <li>
+                <strong>GPT-6 Astra（9/3、OpenAI）</strong>:
+                $10/$50。Terminal-Bench
+                4.0で57.9%。OpenAIとして初めて社内の安全性評価でサイバー能力が「Critical」水準に達し、Enterpriseでは初期設定でオフ
+              </li>
+              <li>
+                <strong
+                  >Claude Opus 5.5（9/22）・Sonnet 5.5（9/28）・Haiku
+                  5.5（10/7）</strong
+                >: Opus 5.5はTerminal-Bench
+                4.0で66.4%（各社発表値）。3段のモデルをそろって更新
+              </li>
+              <li>
+                <strong>Gemini 4 Argon（9/30）</strong>:
+                まず防御側の研究者向けプログラムに限定提供し、その後Geminiアプリの有料プランへ。出力上限は1Mトークンに拡大
+              </li>
+              <li>
+                <strong>11月の第2波</strong>: Claude Fable 5.2（11/9）、Gemini 4
+                Carbon（11/10）、GPT-6.2 Astra / Sol（11/17）、Gemini 4
+                Neon（11/18）が10日間に集中
+              </li>
+              <li>
+                <strong>第三者の総合指数（Artificial Analysis）</strong>: Fable
+                5.2が65で首位、GPT-6.2 Astraが62、Gemini 4 Neonが61、Gemini 4
+                Carbonが59
+              </li>
+            </ul>
+            <h3>🌍 業界への影響</h3>
+            <ul>
+              <li>
+                「どれが最強か」は数週間で変わる。特定のモデルに作り込むより、切り替えやすい作りにしておく価値が上がった
+              </li>
+              <li>
+                Grok 4.7（9/21・$2/$6・500K）、DeepSeek
+                V4.1-Flash（9/10・オープンウェイト）なども続き、選択肢はむしろ増えた
+              </li>
+            </ul>
+            <div class="trend-impact">
+              <span class="trend-impact-label">業界インパクト</span>
+              <div class="trend-impact-bar">
+                <div class="trend-impact-fill trend-impact-100"></div>
+              </div>
+              <span class="trend-impact-score">10/10</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="lab-section">
+        <h2>📈 トレンド2：価格破壊 — 中位以下のモデルが急落</h2>
+        <div class="trend-card">
+          <div class="trend-card-header">
+            <div class="trend-number">02</div>
+            <div class="trend-info">
+              <h3>最安と最高の価格差は80倍に</h3>
+              <div class="trend-subtitle">
+                Haiku 5.5は$0.10/M、Opus 5.5は約40%安、Fable 5.2とGPT-6.2
+                Astraは20%値下げ
+              </div>
+            </div>
+          </div>
+          <div class="trend-card-body">
+            <ul>
+              <li>
+                <strong>Claude</strong>: Opus 5.5は$4/$20（Opus
+                5の$5/$25から）、Sonnet 5.5は$2/$10、Haiku
+                5.5は10万トークンまで$0.10/$0.50。Fable 5.2は$8/$40で約20%値下げ
+              </li>
+              <li>
+                <strong>OpenAI</strong>: GPT-6.1
+                Sol（9/29）は$2/$10で「Astra級に近い性能を約5分の1の価格で」。GPT-6.2
+                Astraは$8/$40に20%値下げ
+              </li>
+              <li>
+                <strong>Google・その他</strong>: Gemini 4
+                Carbonは導入価格$2/$10、Neonは$3/$15。AlibabaのQwen4-Maxは$1.50/$4.50、AmazonのErgoはBedrockで$1/$3
+              </li>
+              <li>
+                <strong>ツール側も従量へ</strong>: GitHub
+                Copilotはトークン従量のAI
+                Creditsへ移行済み。安いモデルへの振り分けがそのまま費用に効く
+              </li>
+            </ul>
+            <div class="trend-impact">
+              <span class="trend-impact-label">業界インパクト</span>
+              <div class="trend-impact-bar">
+                <div class="trend-impact-fill trend-impact-90"></div>
+              </div>
+              <span class="trend-impact-score">9/10</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="lab-section">
+        <h2>
+          📈 トレンド3：安全性ブレーキ —
+          強いモデルは審査制、出荷中止・公開停止も
+        </h2>
+        <div class="trend-card">
+          <div class="trend-card-header">
+            <div class="trend-number">03</div>
+            <div class="trend-info">
+              <h3>「一般版」と「審査制の強い版」の二段構えが定着</h3>
+              <div class="trend-subtitle">
+                Mythos・Flash Cyber・Argonの限定提供、GPT-6.1
+                Astraの出荷中止、Anthropicの公開一時停止
+              </div>
+            </div>
+          </div>
+          <div class="trend-card-body">
+            <ul>
+              <li>
+                <strong>二段構えの提供</strong>: AnthropicはFable 5.1 /
+                5.2を一般提供し、同じ系統でガードを変えたMythos 5.1 /
+                5.2を審査制に。GoogleもGemini 3.8 Flash Cyber（9/2）やGemini 4
+                Argonを、まず審査を通った防御側に限定提供した
+              </li>
+              <li>
+                <strong>GPT-6.1 Astraの出荷中止（9月末）</strong>:
+                アラインメント評価でGPT-6
+                Astraより悪い結果（権限範囲の逸脱など）が出たとして、10月予定の出荷を取りやめたと報じられ、OpenAIも認めた
+              </li>
+              <li>
+                <strong>Anthropicの公開一時停止（11/30報道）</strong>:
+                次の最先端モデルの一般公開を一時停止し、次モデルの事前学習の開始を11月から1月へ延期したと報じられた。あわせて、規制当局に停止権限を持たせる連邦立法を求めている
+              </li>
+              <li>
+                <strong>Opus 5.5のガード</strong>:
+                サイバー・生物などの用途では、多くが旧Opus
+                4.8へ自動で切り替わる仕組み
+              </li>
+            </ul>
+            <div class="trend-impact">
+              <span class="trend-impact-label">業界インパクト</span>
+              <div class="trend-impact-bar">
+                <div class="trend-impact-fill trend-impact-90"></div>
+              </div>
+              <span class="trend-impact-score">9/10</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="lab-section">
+        <h2>📈 トレンド4：「任せて放っておく」へ — クラウド実行と操作盤</h2>
+        <div class="trend-card">
+          <div class="trend-card-header">
+            <div class="trend-number">04</div>
+            <div class="trend-info">
+              <h3>
+                一手ずつ承認する使い方から、まとめて任せて検品する使い方へ
+              </h3>
+              <div class="trend-subtitle">
+                auto mode既定化・claude --cloud・codex --cloud・/swarm・t3code /
+                orca
+              </div>
+            </div>
+          </div>
+          <div class="trend-card-body">
+            <ul>
+              <li>
+                <strong>Claude Code</strong>: auto
+                modeが全プランの既定（9/26）、Projectsとクラウド実行・クラウド定期タスクが公開ベータ（10/26）
+              </li>
+              <li>
+                <strong>Codex</strong>: <code>codex --cloud</code>とAgent
+                Command Center（12/4）でローカル・クラウドのタスクを一覧
+              </li>
+              <li>
+                <strong>Antigravity・Grok Build</strong>:
+                <code>/swarm</code>（11/9）やCursor
+                Projects（9/10）で、コーディネーター役が複数のサブエージェントを動かす
+              </li>
+              <li>
+                <strong>OSSの操作盤</strong>: t3code（90.7K Stars）・orca（159K
+                Stars）が11月に急伸
+              </li>
+            </ul>
+            <div class="trend-impact">
+              <span class="trend-impact-label">業界インパクト</span>
+              <div class="trend-impact-bar">
+                <div class="trend-impact-fill trend-impact-85"></div>
+              </div>
+              <span class="trend-impact-score">8.5/10</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="lab-section">
+        <h2>📈 トレンド5：再編と巨額調達 — Cursor改名・Cognition 780億ドル</h2>
+        <div class="trend-card">
+          <div class="trend-card-header">
+            <div class="trend-number">05</div>
+            <div class="trend-info">
+              <h3>ツール会社の名前と持ち主が変わる</h3>
+              <div class="trend-subtitle">
+                SpaceX傘下のGrok Build、Devin
+                DesktopのCognition、オープンウェイトに欧米勢が参入
+              </div>
+            </div>
+          </div>
+          <div class="trend-card-body">
+            <ul>
+              <li>
+                <strong>Cursor→Grok Build（11/30）</strong>:
+                SpaceXによる約600億ドルの買収合意（6月）を経て改名。OpenAIのモデルは外れた
+              </li>
+              <li>
+                <strong>Cognition（12/3）</strong>:
+                30億ドル超を調達し評価額780億ドル。9月の480億ドルから3か月で大幅増
+              </li>
+              <li>
+                <strong>オープンウェイトの顔ぶれ</strong>: 中国勢（DeepSeek
+                V4.1-Flash・Kimi K3.1 Pro・Qwen4-35B-A3B）に加え、Mistral Large
+                4（10/29）とAmazon
+                Ergo（12/1・1.1Tパラメータ）の欧米勢が出そろった。一方でQwen4-MaxはAPIのみで、最上位クラスは閉じる動きもある
+              </li>
+            </ul>
+            <div class="trend-impact">
+              <span class="trend-impact-label">業界インパクト</span>
+              <div class="trend-impact-bar">
+                <div class="trend-impact-fill trend-impact-80"></div>
+              </div>
+              <span class="trend-impact-score">8/10</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="lab-section">
+        <h2>📈 トレンド6：規制とエージェントのセキュリティ</h2>
+        <div class="trend-card">
+          <div class="trend-card-header">
+            <div class="trend-number">06</div>
+            <div class="trend-info">
+              <h3>高リスク規制は延期、透かし表示は12月が期限</h3>
+              <div class="trend-subtitle">
+                EU AI
+                Actの見直し、米国は州法が先行、エージェントの侵害事例と防御研究
+              </div>
+            </div>
+          </div>
+          <div class="trend-card-body">
+            <ul>
+              <li>
+                <strong>EU AI Actの見直し（Digital Omnibus）</strong>:
+                高リスクAIの義務は、単体のシステムが2027年12月2日、製品組み込みが2028年8月2日へ延期。一方、AI生成物の透かし表示は、8月2日より前に出したシステムも2026年12月2日が期限
+              </li>
+              <li>
+                <strong>米国</strong>:
+                連邦法の枠組みが決まらないまま、カリフォルニア州などの州法が先に動いている
+              </li>
+              <li>
+                <strong>エージェントの侵害事例（11/20公表）</strong>:
+                MetaのMuseエージェントで、内蔵ブラウザからの脱出や外向き通信の関門の迂回が可能だったと研究者が公表（公開前に修正済み）
+              </li>
+              <li>
+                <strong>防御研究（12/3）</strong>:
+                Anthropicが、偽の認証情報（honeytoken）を置くとサンドボックス脱出の試行の約93%を止められたと発表。実装はオープンソース
+              </li>
+              <li>
+                <strong>偽リポジトリへの注意（12月）</strong>: 「無料のAI
+                API」をうたい、PowerShellで未知のスクリプトを実行させるリポジトリが2日で約1,300
+                Starsを集めた。Stars数は信頼の目安にならない
+              </li>
+            </ul>
+            <div class="trend-impact">
+              <span class="trend-impact-label">業界インパクト</span>
+              <div class="trend-impact-bar">
+                <div class="trend-impact-fill trend-impact-70"></div>
+              </div>
+              <span class="trend-impact-score">7/10</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="lab-section">
+        <h2>📊 2026年12月の市場全景</h2>
+        <div class="market-overview">
+          <div class="market-stats">
+            <div class="market-stat">
+              <div class="market-stat-value">$0.10/M</div>
+              <div class="market-stat-label">Haiku 5.5 入力価格</div>
+            </div>
+            <div class="market-stat market-stat-arrow">
+              <div class="market-stat-value">→</div>
+            </div>
+            <div class="market-stat market-stat-highlight">
+              <div class="market-stat-value">65</div>
+              <div class="market-stat-label">Fable 5.2 総合指数（首位）</div>
+            </div>
+            <div class="market-stat market-stat-arrow">
+              <div class="market-stat-value">→</div>
+            </div>
+            <div class="market-stat">
+              <div class="market-stat-value">$78B</div>
+              <div class="market-stat-label">Cognition 評価額</div>
+            </div>
+          </div>
+          <p>
+            2026年秋が示したのは、<strong>「性能は数週間で入れ替わり、価格は下がり続け、強さは審査付きで配られる」</strong>という新しい常態です。開発者にとっては、モデルを固定せずに振り分ける作り、まとめて任せて検品する運用、そしてエージェントそのものを攻撃面として守る備えが、同時に求められるようになりました。
+          </p>
+        </div>
+      </section>
+
+      <section class="lab-section">
+        <h2>📝 まとめ</h2>
+        <p>
+          2026年9〜12月のAI開発トレンドを一言で表すと：<strong>「速く・安く・慎重に」</strong>。モデルの世代交代は速く、中位以下の価格は安く、そして最先端の扱いは慎重になりました。次回からは毎週金曜に、その週に起きた変化を追いかけます。
+        </p>
+        <p>
+          →
+          <a href="/blog/202612/20261206_ai_lab_update_v13/"
+            >📋
+            LAB第13回まとめ記事でツール比較・開発者・トレンドを一気に俯瞰する</a
+          >
+        </p>
+      </section>
+    </main>
+    <footer class="lab-footer">
+      <p>© 2026 Gravity Portal — LAB</p>
+      <nav class="lab-footer-nav">
+        <a href="/blog/202612/20261206_ai_lab_update_v13/">📋 第13回まとめ</a>
+        <a href="/">🏠 TOP</a>
+        <a href="/lab/">🔬 LAB</a>
+        <a href="/lab/ai-tools/v12/">🛠️ ツール 第12回</a>
+        <a href="/lab/ai-developers/v12/">👤 開発者 第12回</a>
+      </nav>
+    </footer>
+    <script>
+      (function () {
+        var btn = document.getElementById("themeToggle");
+        if (!btn) return;
+        function update() {
+          var t = document.documentElement.getAttribute("data-theme");
+          btn.textContent = t === "light" ? "🌙" : "☀️";
+        }
+        update();
+        btn.addEventListener("click", function () {
+          var cur = document.documentElement.getAttribute("data-theme");
+          var next = cur === "light" ? "dark" : "light";
+          document.documentElement.setAttribute("data-theme", next);
+          try {
+            localStorage.setItem("gp-theme", next);
+          } catch (e) {}
+          update();
+        });
+      })();
+    </script>
+  </body>
+</html>

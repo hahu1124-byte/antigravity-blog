@@ -1,0 +1,248 @@
+<!--
+title: 🔬 LAB第13回 — GPT-6・Gemini 4・Claude 5.5世代へ、価格破壊と安全性ブレーキ
+date: 2026-12-06 21:30
+excerpt: 8月21日以降の3か月半で、GPT-6・Gemini 4・Claude 5.5世代へ基盤モデルが一斉交代。Haiku 5.5は$0.10/Mまで値下げ、強いモデルは審査制へ。CursorはGrok Buildに改名、Cognitionは評価額780億ドル。今回から毎週金曜更新です。
+tags: ["LAB","AI開発","Claude Code"]
+ogImage: og/202612/20261206_ai_lab_update_v13.webp
+-->
+<p>
+  前回（第12回）は2026年8月21日。そこから3か月半、AI開発業界は「収束」どころか<strong>基盤モデルの一斉の世代交代</strong>に見舞われました。<strong
+    >GPT-6・Gemini 4・Claude
+    5.5世代への交代、中位以下のモデルの価格破壊、強いモデルを審査制で配る「安全性ブレーキ」、そしてCursorの「Grok
+    Build」への改名</strong
+  >——第13回はこの3か月半をまとめて振り返ります。
+</p>
+<p>
+  そして今回から、LABは<strong>毎週金曜更新</strong>に切り替えます。次回からはその週に起きた変化だけを、短く追いかけます。
+</p>
+
+<h2>🔥 9〜12月の4大トピック</h2>
+
+<h3>🌐 ① GPT-6・Gemini 4・Claude 5.5世代へ一斉交代</h3>
+<p>
+  9月3日の<strong>GPT-6 Astra</strong>、9月22日の<strong>Claude Opus 5.5</strong
+  >、9月30日の<strong>Gemini 4 Argon</strong>で第1波。11月には<strong
+    >Claude Fable 5.2</strong
+  >（11/9）・<strong>Gemini 4 Carbon</strong>（11/10）・<strong
+    >GPT-6.2 Astra / Sol</strong
+  >（11/17）・<strong>Gemini 4 Neon</strong
+  >（11/18）が10日間に集中しました。第三者の総合指数（Artificial
+  Analysis）ではFable 5.2が65で首位、GPT-6.2 Astraが62、Gemini 4
+  Neonが61。首位は数週間ごとに入れ替わっています。
+</p>
+
+<h3>💰 ② 価格破壊 — 最安と最高の差は80倍</h3>
+<p>
+  Claude Haiku 5.5は10万トークンまで<strong>$0.10/$0.50</strong>、Sonnet
+  5.5は$2/$10、Opus 5.5は$4/$20（Opus 5から約40%安）。OpenAIのGPT-6.1
+  Solは$2/$10で「Astra級に近い性能を約5分の1の価格で」とうたい、Fable
+  5.2とGPT-6.2
+  Astraはどちらも20%値下げ。AmazonのオープンウェイトモデルErgoもBedrockで$1/$3と、中位以下の価格が急落しました。
+</p>
+
+<h3>🛡️ ③ 安全性ブレーキ — 二段構えの提供、出荷中止、公開停止</h3>
+<p>
+  AnthropicはFable 5.xを一般提供しつつ、ガードの異なるMythos
+  5.xを審査制に。GoogleもGemini 3.8 Flash CyberやGemini 4
+  Argonをまず防御側に限定提供しました。OpenAIはアラインメント評価の結果を理由に<strong
+    >GPT-6.1 Astraの出荷を中止</strong
+  >し、Anthropicは11月30日、<strong>次の最先端モデルの一般公開を一時停止</strong>して事前学習の開始を1月へ延期したと報じられました。安全性が提供時期を決める局面に入っています。
+</p>
+
+<h3>🏢 ④ 改名と再編 — Cursor→Grok Build、Cognition 780億ドル</h3>
+<p>
+  SpaceXによる買収合意を経て、Cursorは11月30日に<strong>「Grok Build」</strong
+  >へ改名し、OpenAIのモデルは選択肢から外れました。Devin
+  Desktopを持つCognitionは12月3日に30億ドル超を調達し、評価額は<strong>780億ドル</strong>に。ツールの名前と持ち主が変わるほどの再編が進んでいます。
+</p>
+
+<h2>🛠️ AI開発ツール — 第12回（2026年12月6日時点）</h2>
+<div class="table-scroll">
+  <table>
+    <thead>
+      <tr>
+        <th>ツール</th>
+        <th>9〜12月の主要変化</th>
+        <th>評価</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><strong>Claude Code</strong></td>
+        <td>
+          Opus 5.5既定・auto mode既定化・claude
+          --cloud・スキルのバックグラウンド実行
+        </td>
+        <td>✅ 当サイト本番稼働中</td>
+      </tr>
+      <tr>
+        <td><strong>OpenAI Codex</strong></td>
+        <td>GPT-6.2対応・codex --cloud・Agent Command Center</td>
+        <td>☁️ クラウドとローカルの一体管理</td>
+      </tr>
+      <tr>
+        <td><strong>Grok Build（旧Cursor）</strong></td>
+        <td>11/30改名・Agent SDK GA・OpenAIモデル除外</td>
+        <td>⚠️ 使えるモデルの確認を</td>
+      </tr>
+      <tr>
+        <td><strong>Devin Desktop</strong></td>
+        <td>評価額780億ドル・アプリ内ブラウザ</td>
+        <td>💰 調達額は業界最大級</td>
+      </tr>
+      <tr>
+        <td><strong>Antigravity</strong></td>
+        <td>v2.38.0・/swarm・SSH・Gemini 4対応</td>
+        <td>⚡ 更新頻度が最も高い</td>
+      </tr>
+      <tr>
+        <td><strong>GitHub Copilot</strong></td>
+        <td>CLI v1.0.121・AI Credits（従量課金）</td>
+        <td>📈 CLIはほぼ毎日更新</td>
+      </tr>
+      <tr>
+        <td><strong>OpenCode</strong></td>
+        <td>231K Stars・v2.4.5</td>
+        <td>🆓 モデル非依存の定番</td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+<p>
+  詳細は
+  <a href="/lab/ai-tools/v12/">AI開発ツール比較 第12回</a> をご覧ください。
+</p>
+
+<h2>👤 AI開発者ピックアップ — 「束ねる・読み解く・配る」</h2>
+<div class="table-scroll">
+  <table>
+    <thead>
+      <tr>
+        <th>プロジェクト</th>
+        <th>動向</th>
+        <th>意味</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><strong>morluto/rea</strong></td>
+        <td>490,942★（11月だけで約+66.7K）</td>
+        <td>完成品から作り方を読み解くエージェントが最大の伸び</td>
+      </tr>
+      <tr>
+        <td><strong>deepseek-ai/deepseek-harness</strong></td>
+        <td>291,440★</td>
+        <td>DeepSeek公式のプラグイン式エージェント基盤</td>
+      </tr>
+      <tr>
+        <td><strong>t3code / orca</strong></td>
+        <td>90.7K★ / 159K★（11月に急伸）</td>
+        <td>複数のコーディングエージェントを束ねる「操作盤」</td>
+      </tr>
+      <tr>
+        <td><strong>mattpocock/skills・ponytail</strong></td>
+        <td>340,896★ / 205,677★</td>
+        <td>8月の「スキル旋風」は定着した</td>
+      </tr>
+      <tr>
+        <td><strong>security-audit-skill / ARTEX</strong></td>
+        <td>82.6K★ / 33.1K★</td>
+        <td>攻撃・防御の両方でエージェントが使われ始めた</td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+<p>
+  詳細は
+  <a href="/lab/ai-developers/v12/">AI開発者ピックアップ 第12回</a>
+  をご覧ください。
+</p>
+
+<h2>📊 6大トレンド — 速く・安く・慎重に</h2>
+<div class="table-scroll">
+  <table>
+    <thead>
+      <tr>
+        <th>#</th>
+        <th>トレンド</th>
+        <th>インパクト</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>01</td>
+        <td><strong>GPT-6・Gemini 4・Claude 5.5世代へ一斉交代</strong></td>
+        <td>首位が数週間ごとに入れ替わる</td>
+      </tr>
+      <tr>
+        <td>02</td>
+        <td><strong>価格破壊</strong></td>
+        <td>Haiku 5.5は$0.10/M、最安と最高の差は80倍</td>
+      </tr>
+      <tr>
+        <td>03</td>
+        <td><strong>安全性ブレーキ</strong></td>
+        <td>審査制の二段構え・GPT-6.1 Astra中止・公開一時停止</td>
+      </tr>
+      <tr>
+        <td>04</td>
+        <td><strong>「任せて放っておく」へ</strong></td>
+        <td>auto mode既定化・クラウド実行・操作盤</td>
+      </tr>
+      <tr>
+        <td>05</td>
+        <td><strong>再編と巨額調達</strong></td>
+        <td>
+          Cursor→Grok Build・Cognition 780億ドル・欧米のオープンウェイト参入
+        </td>
+      </tr>
+      <tr>
+        <td>06</td>
+        <td><strong>規制とエージェントのセキュリティ</strong></td>
+        <td>
+          EU高リスク規制は延期、透かし表示は12/2期限、エージェント侵害事例
+        </td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+<p>
+  詳細は
+  <a href="/lab/ai-trends/v12/">AI開発トレンド 第12回</a> をご覧ください。
+</p>
+
+<h2>🎯 第13回の結論</h2>
+<ul>
+  <li>
+    <strong>モデルは固定しない</strong>:
+    首位が数週間で入れ替わる今、特定のモデルに作り込むより、設定1つで切り替えられる作りにしておくのが得策
+  </li>
+  <li>
+    <strong>振り分けで費用が決まる</strong>: Haiku 5.5からFable
+    5.2まで価格差は80倍。軽い作業は安いモデル、重い判断だけ上位モデルへ
+  </li>
+  <li>
+    <strong>任せ方を設計する</strong>: auto
+    modeやクラウド実行で「まとめて任せて検品する」運用が前提に。並列に走らせた結果をどうレビューするかが腕の見せどころ
+  </li>
+  <li>
+    <strong>使っているツールの変化を確かめる</strong>: Grok
+    Build（旧Cursor）のように、改名でモデルや料金が変わることもある。チームで使っているツールは契約内容を点検しておきたい
+  </li>
+  <li>
+    <strong>エージェントも攻撃面</strong>:
+    スキルや拡張は依存パッケージと同じく供給網のリスクになる。Stars数ではなく中身で判断する
+  </li>
+</ul>
+
+<p>
+  当サイトはClaude Codeで開発中。Opus
+  5.5への切り替えで、長い作業も以前より安く回せるようになりました。次回からは毎週金曜にお届けします。お楽しみに！
+</p>
+
+<p><strong>LAB第12回の全ページ:</strong></p>
+<ul>
+  <li><a href="/lab/ai-tools/v12/">🛠️ AI開発ツール比較 第12回</a></li>
+  <li><a href="/lab/ai-developers/v12/">👤 AI開発者ピックアップ 第12回</a></li>
+  <li><a href="/lab/ai-trends/v12/">📊 AI開発トレンド 第12回</a></li>
+</ul>

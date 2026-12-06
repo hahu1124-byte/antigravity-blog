@@ -1,5 +1,17 @@
 [
   {
+    "slug": "202612/20261206_ai_lab_update_v13",
+    "title": "🔬 LAB第13回 — GPT-6・Gemini 4・Claude 5.5世代へ、価格破壊と安全性ブレーキ",
+    "date": "2026-12-06 21:30",
+    "excerpt": "8月21日以降の3か月半で、GPT-6・Gemini 4・Claude 5.5世代へ基盤モデルが一斉交代。Haiku 5.5は$0.10/Mまで値下げ、強いモデルは審査制へ。CursorはGrok Buildに改名、Cognitionは評価額780億ドル。今回から毎週金曜更新です。",
+    "tags": [
+      "LAB",
+      "AI開発",
+      "Claude Code"
+    ],
+    "ogImage": "og/202612/20261206_ai_lab_update_v13.webp"
+  },
+  {
     "slug": "202612/20261206_uber_daily",
     "title": "🚴 フードデリバリー情報 🌧️ 20261206 雨の日は需要UP",
     "date": "2026-12-06 06:00",
