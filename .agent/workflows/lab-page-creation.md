@@ -4,6 +4,8 @@ description: LABシリーズ（ai-tools/ai-developers/ai-trends + まとめ記�
 
 # LABページ作成ワークフロー
 
+> 2026-12-06〜 毎週金曜に定期タスク `gravity-lab-weekly` が自動で作って公開する（手順 `H:/gravity/.agent/workflows/routine-lab-weekly.md`）。一覧への登録と公開前の点検は `node scripts/lab-weekly.mjs register` / `check` が受け持つ。この手順は人が手で作るとき用（手で作るときは公開前に確認用 URL を出し、OK をもらってから push）。
+
 ---
 
 ## バージョン法則
@@ -45,7 +47,7 @@ description: LABシリーズ（ai-tools/ai-developers/ai-trends + まとめ記�
 
 | ファイル | 種別 | 形式 |
 |---------|------|------|
-| `src/lab/ai-tools/v{N}/index.html` | 完全HTML | styles.css読み込み（相対パス `../../styles.css`。GitHub Pages の絶対 URL にしない）・テーマ切替・lab-header・lab-footer |
+| `src/lab/ai-tools/v{N}/index.html` | 完全HTML | styles.css読み込み（相対パス `../../styles.css`。GitHub Pages の絶対 URL にしない）・`<body>` 直後に目印 `<!-- gp-shell:header -->` の 1 行（共通ヘッダー・テーマ切替・背景はビルドが入れる。書き写さない）・lab-header・lab-footer |
 | `src/lab/ai-developers/v{N}/index.html` | 完全HTML | 同上 |
 | `src/lab/ai-trends/v{N}/index.html` | 完全HTML | 同上 |
 | `src/articles/YYYYMM/YYYYMMDD_ai_lab_update_v{N+1}.html` | 本文のHTMLフラグメント | 先頭に blog-add-article §1 と同じ Frontmatter コメント（title・`date: YYYY-MM-DD HH:mm`・excerpt・tags）を必ず付け、その後に `<p>`, `<h2>`, `<ul>`, `<table>` の本文。`<html>/<head>` 不要 |

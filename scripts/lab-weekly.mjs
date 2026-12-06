@@ -331,6 +331,21 @@ function cmdCheck(args) {
         `${c}/v${n}: styles.css を相対パス ../../styles.css で読んでいない`,
       );
     }
+    if (html.split("<!-- gp-shell:header -->").length - 1 !== 1) {
+      problems.push(
+        `${c}/v${n}: 共通ヘッダーの目印 <!-- gp-shell:header --> が 1 か所ではない（ヘッダーはビルドが入れる）`,
+      );
+    }
+    if (html.includes('class="gp-blog-header"')) {
+      problems.push(
+        `${c}/v${n}: 共通ヘッダーを書き写している（目印 1 行だけにする）`,
+      );
+    }
+    if (html.includes('getElementById("themeToggle")')) {
+      problems.push(
+        `${c}/v${n}: 不要な古いテーマ切替スクリプトがある（テーマ切替は共通ヘッダー側）`,
+      );
+    }
     if (!html.includes(`https://antigravity-portal.com/lab/${c}/v${n}/"`)) {
       problems.push(`${c}/v${n}: canonical / og:url に自分の URL がない`);
     }

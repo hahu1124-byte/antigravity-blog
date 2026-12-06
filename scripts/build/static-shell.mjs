@@ -4,6 +4,10 @@ import { writeIfChanged } from "./cache.mjs";
 import { BUILD_STAMP, OUTPUT_DIR } from "./context.mjs";
 import { gpHeaderBlock } from "./gp-header.mjs";
 
+// src の GAME・LAB の静的ページは、共通ヘッダーの位置にこの 1 行だけを書く。
+// ビルドがここへ正本のヘッダー（gp-header.mjs）を入れ、背景の部品も足す。
+export const HEADER_PLACEHOLDER = "<!-- gp-shell:header -->";
+// 昔の複製（ヘッダー＋style＋script）が残るページも受け付ける（新しく書かない）
 const LEGACY_HEADER_OPEN = '<header class="gp-blog-header">';
 const CANONICAL_HEADER_MARKER = "data-gp-canonical-header";
 const HERO_SCRIPT_PATH = "/blog/scripts/hero-bg.js";
@@ -36,21 +40,33 @@ function consumeLegacyCompanion(html, start, tagName, requiredText) {
   return block.includes(requiredText) ? blockEnd : start;
 }
 
-function replaceLegacyHeader(html) {
+/** 昔のヘッダー複製の範囲 [start, end) を返す（無ければ null） */
+export function findLegacyHeaderRange(html) {
   const start = html.indexOf(LEGACY_HEADER_OPEN);
-  if (start === -1) return { html, replaced: false };
+  if (start === -1) return null;
   const headerEnd = html.indexOf("</header>", start);
   if (headerEnd === -1) {
     throw new Error("共通ヘッダーの終了タグが見つかりません");
   }
-
   let end = headerEnd + "</header>".length;
   end = consumeLegacyCompanion(html, end, "style", ".gp-bh-inner");
   end = consumeLegacyCompanion(html, end, "script", "gpBhThemeToggle");
-  return {
-    html: html.slice(0, start) + gpHeaderBlock() + html.slice(end),
-    replaced: true,
-  };
+  return { start, end };
+}
+
+/** 目印か昔の複製を正本のヘッダーに置き換える */
+function insertCanonicalHeader(html) {
+  const at = html.indexOf(HEADER_PLACEHOLDER);
+  if (at !== -1) {
+    return (
+      html.slice(0, at) +
+      gpHeaderBlock() +
+      html.slice(at + HEADER_PLACEHOLDER.length)
+    );
+  }
+  const range = findLegacyHeaderRange(html);
+  if (!range) return html;
+  return html.slice(0, range.start) + gpHeaderBlock() + html.slice(range.end);
 }
 
 function ensureBackground(html) {
@@ -101,63 +117,61 @@ function verifyEnhancedHtml(html, path) {
   if (countMatches(html, "gpBhThemeToggle") !== 2) {
     errors.push("旧テーマ切替スクリプトが残っている可能性があります");
   }
-  if (html.includes(LEGACY_HEADER_OPEN)) {
-    errors.push("旧共通ヘッダーが未置換です");
+  if (html.includes(LEGACY_HEADER_OPEN) || html.includes(HEADER_PLACEHOLDER)) {
+    errors.push("共通ヘッダーの目印・旧ヘッダーが未置換です");
   }
   if (errors.length) throw new Error(`${path}: ${errors.join(" / ")}`);
 }
 
 /**
- * src内に残るヘッダー複製は直接編集せず、公開成果物だけを正本へ統一する。
+ * dist の GAME・LAB の静的ページへ正本の共通ヘッダーと背景を入れる。
+ * 対象は「目印」「昔の複製」「正本入り（前回までに処理済み）」のどれかを持つページだけ。
  * ヘッダーがないゲーム画面は意図的な全画面表示として対象外にする。
+ * 置き換えたページも含め、対象の全ページを verifyEnhancedHtml で点検する
+ * （旧ヘッダー・目印の残りもここで見るので、別に読み直さない）。
  */
 export function enhanceStaticShellPages() {
   const roots = [join(OUTPUT_DIR, "game"), join(OUTPUT_DIR, "lab")];
   const htmlFiles = roots.flatMap(listHtmlFiles);
   let eligibleCount = 0;
-  let sourceLegacyCount = 0;
   let replacedCount = 0;
   let skippedCount = 0;
 
   for (const path of htmlFiles) {
     const source = readFileSync(path, "utf-8");
-    const hasCanonical = source.includes(CANONICAL_HEADER_MARKER);
+    const hasPlaceholder = source.includes(HEADER_PLACEHOLDER);
     const hasLegacy = source.includes(LEGACY_HEADER_OPEN);
-    if (!hasCanonical && !hasLegacy) continue;
+    if (
+      !hasPlaceholder &&
+      !hasLegacy &&
+      !source.includes(CANONICAL_HEADER_MARKER)
+    ) {
+      continue;
+    }
     eligibleCount += 1;
-    if (hasLegacy) sourceLegacyCount += 1;
 
-    const needsTransform =
-      hasLegacy ||
-      !source.includes('id="gp-hero-bg"') ||
-      !source.includes(HERO_SCRIPT_PATH);
-
-    if (!needsTransform) {
+    const needsHeader = hasPlaceholder || hasLegacy;
+    if (
+      !needsHeader &&
+      source.includes('id="gp-hero-bg"') &&
+      source.includes(HERO_SCRIPT_PATH)
+    ) {
       verifyEnhancedHtml(source, path);
       skippedCount += 1;
       continue;
     }
 
-    const replaced = hasLegacy
-      ? replaceLegacyHeader(source)
-      : { html: source, replaced: false };
-    let output = ensureBackground(replaced.html);
+    const output = ensureBackground(
+      needsHeader ? insertCanonicalHeader(source) : source,
+    );
     verifyEnhancedHtml(output, path);
     writeIfChanged(path, output);
-    if (replaced.replaced) replacedCount += 1;
+    if (needsHeader) replacedCount += 1;
   }
 
-  const remainingLegacyCount = htmlFiles.filter((path) =>
-    readFileSync(path, "utf-8").includes(LEGACY_HEADER_OPEN),
-  ).length;
-  if (replacedCount !== sourceLegacyCount || remainingLegacyCount !== 0) {
-    throw new Error(
-      `旧共通ヘッダーの置換不整合: 対象${sourceLegacyCount} / 置換${replacedCount} / 残存${remainingLegacyCount}`,
-    );
-  }
   const cacheNote =
     skippedCount > 0 ? ` / 未変更スキップ ${skippedCount}件` : "";
   console.log(
-    `🧭 共通シェル ${eligibleCount}ページ（旧ヘッダー置換 ${replacedCount}件${cacheNote}）`,
+    `🧭 共通シェル ${eligibleCount}ページ（ヘッダー差し込み ${replacedCount}件${cacheNote}）`,
   );
 }
