@@ -56,7 +56,12 @@ function replaceLegacyHeader(html) {
 function ensureBackground(html) {
   let output = html;
   if (!output.includes('id="gp-hero-bg"')) {
-    const headerStart = output.indexOf("<!-- gp-canonical-header:start -->");
+    let headerStart = output.indexOf("<!-- gp-canonical-header:start -->");
+    if (headerStart === -1) {
+      // minify で目印のコメントが消えた出力でも、正本ヘッダーの直前に入れる
+      const marker = output.indexOf(CANONICAL_HEADER_MARKER);
+      if (marker !== -1) headerStart = output.lastIndexOf("<header", marker);
+    }
     if (headerStart === -1) throw new Error("背景の注入先が見つかりません");
     output =
       output.slice(0, headerStart) +
@@ -65,7 +70,8 @@ function ensureBackground(html) {
   }
   if (!output.includes(HERO_SCRIPT_PATH)) {
     const headEnd = output.indexOf("</head>");
-    if (headEnd === -1) throw new Error("背景スクリプトの注入先が見つかりません");
+    if (headEnd === -1)
+      throw new Error("背景スクリプトの注入先が見つかりません");
     output =
       output.slice(0, headEnd) +
       `  <script defer src="${HERO_SCRIPT_PATH}?v=${BUILD_STAMP}"></script>\n` +
@@ -149,7 +155,8 @@ export function enhanceStaticShellPages() {
       `旧共通ヘッダーの置換不整合: 対象${sourceLegacyCount} / 置換${replacedCount} / 残存${remainingLegacyCount}`,
     );
   }
-  const cacheNote = skippedCount > 0 ? ` / 未変更スキップ ${skippedCount}件` : "";
+  const cacheNote =
+    skippedCount > 0 ? ` / 未変更スキップ ${skippedCount}件` : "";
   console.log(
     `🧭 共通シェル ${eligibleCount}ページ（旧ヘッダー置換 ${replacedCount}件${cacheNote}）`,
   );

@@ -16,9 +16,21 @@ export const IS_FULL_BUILD =
 
 let outputDirRef = "";
 let cachePath = "";
-let prevCache = { __cacheVersion: BUILD_CACHE_VERSION, rawHashes: {}, copiedFiles: {}, sections: {} };
-let curCache = { __cacheVersion: BUILD_CACHE_VERSION, rawHashes: {}, copiedFiles: {}, sections: {} };
+let prevCache = {
+  __cacheVersion: BUILD_CACHE_VERSION,
+  rawHashes: {},
+  copiedFiles: {},
+  sections: {},
+};
+let curCache = {
+  __cacheVersion: BUILD_CACHE_VERSION,
+  rawHashes: {},
+  copiedFiles: {},
+  sections: {},
+};
 let cacheInitialized = false;
+// このビルドの中で既に書き出したファイル（同じビルドで 2 回書かれるページ用）
+const writtenThisBuild = new Set();
 
 export function sha(content) {
   return createHash("sha256").update(content).digest("hex").slice(0, 12);
@@ -80,11 +92,17 @@ export function preserveRawHashesWithPrefix(prefix) {
 /**
  * 内容のハッシュが前回から変わっていない場合は書き出さず、
  * dist 上の既存（minify・ビーコン注入済み）ファイルをそのまま維持する。
+ *
+ * 同じビルドの中で一度書いたファイル（例: 小説 LAB のページは novels-pages が書いた後に
+ * static-shell が背景を足して書き直す）は、前回のビルドの値ではなく今回書いた値と比べる。
+ * 前回の値と比べると「前回と同じ最終形なので省略」となり、途中の形（背景なし）が残ってしまう。
  */
 export function writeIfChanged(filePath, content) {
   const rel = normRel(filePath);
   const h = sha(content);
-  if (
+  if (writtenThisBuild.has(rel)) {
+    if (curCache.rawHashes[rel] === h) return false;
+  } else if (
     !IS_FULL_BUILD &&
     existsSync(filePath) &&
     prevCache.rawHashes[rel] === h
@@ -95,6 +113,7 @@ export function writeIfChanged(filePath, content) {
   mkdirSync(dirname(filePath), { recursive: true });
   writeFileSync(filePath, content, "utf-8");
   curCache.rawHashes[rel] = h;
+  writtenThisBuild.add(rel);
   return true;
 }
 
