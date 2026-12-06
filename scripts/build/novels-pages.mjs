@@ -1,8 +1,4 @@
-import {
-  existsSync,
-  readFileSync,
-  readdirSync,
-} from "fs";
+import { existsSync, readFileSync, readdirSync } from "fs";
 import { join } from "path";
 import matter from "gray-matter";
 import { remark } from "remark";
@@ -17,7 +13,7 @@ import {
   shaFile,
   writeIfChanged,
 } from "./cache.mjs";
-import { OUTPUT_DIR, PROJECT_DIR } from "./context.mjs";
+import { BUILD_STAMP, OUTPUT_DIR, PROJECT_DIR } from "./context.mjs";
 import { SITE_URL, escapeHtml } from "./html.mjs";
 import { gpHeaderBlock } from "./gp-header.mjs";
 
@@ -72,11 +68,13 @@ export function labWrap({
     <link rel="stylesheet" href="${cssPath}">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet">
+    <script defer src="/blog/scripts/hero-bg.js?v=${BUILD_STAMP}"></script>
     <script>
         (function(){try{var t=localStorage.getItem('gp-theme');if(t)document.documentElement.setAttribute('data-theme',t)}catch(e){}})()
     </script>
 </head>
 <body>
+    <div id="gp-hero-bg"></div>
     ${gpHeaderBlock()}
 
     <header class="lab-header">
@@ -868,7 +866,9 @@ export async function buildSettingsPages() {
     return;
   }
 
-  const files = readdirSync(settingsSrcDir).filter((f) => f.endsWith(".md")).sort();
+  const files = readdirSync(settingsSrcDir)
+    .filter((f) => f.endsWith(".md"))
+    .sort();
   const settingsFingerprint = sha(
     [
       ...files.map((f) => `${f}:${shaFile(join(settingsSrcDir, f))}`),
@@ -884,7 +884,9 @@ export async function buildSettingsPages() {
   ) {
     preserveRawHashesWithPrefix("lab/novels/settings/");
     setSectionHash("lab-settings", settingsFingerprint);
-    console.log(`📚 設定詳細ページ: キャッシュ済スキップ (${files.length + 1}件)`);
+    console.log(
+      `📚 設定詳細ページ: キャッシュ済スキップ (${files.length + 1}件)`,
+    );
     return;
   }
 
