@@ -1,9 +1,10 @@
-import { existsSync, readFileSync, writeFileSync } from "fs";
+import { existsSync, readFileSync, statSync, writeFileSync } from "fs";
 import { readFile, writeFile } from "fs/promises";
 import { extname, join, relative } from "path";
 import { createHash } from "crypto";
 import { transform } from "esbuild";
 import { readdirSync } from "fs";
+import { IS_FULL_BUILD } from "./cache.mjs";
 import { OUTPUT_DIR } from "./context.mjs";
 
 // ==========================================
@@ -11,8 +12,13 @@ import { OUTPUT_DIR } from "./context.mjs";
 // ==========================================
 
 const MINIFY_CACHE_PATH = join(OUTPUT_DIR, ".minify-cache.json");
-const MINIFY_CACHE_VERSION = 2;
+const MINIFY_CACHE_VERSION = 3;
 const MINIFY_CONCURRENCY = 12;
+
+function getFileSig(filePath) {
+  const st = statSync(filePath);
+  return `${Math.trunc(st.mtimeMs)}:${st.size}`;
+}
 
 export function sha(content) {
   return createHash("sha256").update(content).digest("hex").slice(0, 12);
@@ -140,11 +146,20 @@ export async function minifyAssets() {
   // CSS / JS（並列実行）
   await runPool([...cssFiles, ...jsFiles], MINIFY_CONCURRENCY, async (file) => {
     const ext = extname(file).toLowerCase();
+    const sig = getFileSig(file);
+    const cached = cache[file];
+
+    if (!IS_FULL_BUILD && cached && cached.sig === sig) {
+      newCache[file] = cached;
+      skipped++;
+      return;
+    }
+
     const original = await readFile(file, "utf-8");
     const hash = sha(original);
 
-    if (cache[file] === hash) {
-      newCache[file] = hash;
+    if (!IS_FULL_BUILD && cached && cached.hash === hash) {
+      newCache[file] = { hash, sig };
       skipped++;
       return;
     }
@@ -161,27 +176,36 @@ export async function minifyAssets() {
         totalSaved += originalSize - newSize;
         minified++;
         minifiedFiles.push(relative(OUTPUT_DIR, file));
-        // minify後のハッシュを保存（上書き生成された未minifyファイルと誤一致しないようにする）
-        newCache[file] = sha(result.code);
+        // minify後のハッシュとstatを保存（上書き生成された未minifyファイルと誤一致しないようにする）
+        newCache[file] = { hash: sha(result.code), sig: getFileSig(file) };
       } else {
-        newCache[file] = hash;
+        newCache[file] = { hash, sig };
       }
     } catch (e) {
       console.warn(
         `⚠️  minify失敗 [${ext}] ${relative(OUTPUT_DIR, file)}: ${e.message}`,
       );
       errors++;
-      newCache[file] = hash;
+      newCache[file] = { hash, sig };
     }
   });
 
   // HTML（インラインCSS/JS圧縮 + タグ間空白削減・並列実行）
   await runPool(htmlFiles, MINIFY_CONCURRENCY, async (file) => {
+    const sig = getFileSig(file);
+    const cached = cache[file];
+
+    if (!IS_FULL_BUILD && cached && cached.sig === sig) {
+      newCache[file] = cached;
+      skipped++;
+      return;
+    }
+
     const original = await readFile(file, "utf-8");
     const hash = sha(original);
 
-    if (cache[file] === hash) {
-      newCache[file] = hash;
+    if (!IS_FULL_BUILD && cached && cached.hash === hash) {
+      newCache[file] = { hash, sig };
       skipped++;
       return;
     }
@@ -197,17 +221,17 @@ export async function minifyAssets() {
         totalSaved += originalSize - newSize;
         minified++;
         minifiedFiles.push(relative(OUTPUT_DIR, file));
-        // minify後（ビーコン注入後）のハッシュを保存する
-        newCache[file] = sha(minifiedHtml);
+        // minify後（ビーコン注入後）のハッシュとstatを保存する
+        newCache[file] = { hash: sha(minifiedHtml), sig: getFileSig(file) };
       } else {
-        newCache[file] = hash;
+        newCache[file] = { hash, sig };
       }
     } catch (e) {
       console.warn(
         `⚠️  minify失敗 [html] ${relative(OUTPUT_DIR, file)}: ${e.message}`,
       );
       errors++;
-      newCache[file] = hash;
+      newCache[file] = { hash, sig };
     }
   });
 

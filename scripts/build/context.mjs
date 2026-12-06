@@ -1,7 +1,8 @@
-import { readFileSync, writeFileSync, mkdirSync, cpSync, existsSync } from "fs";
+import { readFileSync, writeFileSync, mkdirSync, existsSync, readdirSync } from "fs";
 import { join, dirname, resolve } from "path";
 import { fileURLToPath } from "url";
 import dotenv from "dotenv";
+import { initBuildCache, syncDirIncremental, writeIfChanged } from "./cache.mjs";
 
 dotenv.config();
 
@@ -15,7 +16,6 @@ export const BUILD_STAMP = new Date()
   .split("T")[0]
   .replace(/-/g, "");
 
-import { readdirSync } from "fs";
 import { parseFrontmatter } from "../lib/frontmatter.mjs";
 
 // ソースパス
@@ -25,6 +25,7 @@ export const OUTPUT_DIR = resolve(
   PROJECT_DIR,
   process.env.BLOG_BUILD_OUTPUT_DIR || "dist",
 );
+initBuildCache(OUTPUT_DIR);
 
 // 前回ビルドの統計情報（差分表示用）
 export const BUILD_STATS_PATH = join(OUTPUT_DIR, ".build-stats.json");
@@ -100,7 +101,7 @@ mkdirSync(OUTPUT_DIR, { recursive: true });
 mkdirSync(join(OUTPUT_DIR, "blog"), { recursive: true });
 
 // .nojekyll — GitHub PagesのJekyll処理を無効化
-writeFileSync(join(OUTPUT_DIR, ".nojekyll"), "", "utf-8");
+writeIfChanged(join(OUTPUT_DIR, ".nojekyll"), "");
 
 // blog-data.json（メタデータのみ版）をdistに出力（Vercel側からfetch用）およびsrcに同期
 export const metaOnly = posts.map(
@@ -114,23 +115,18 @@ export const metaOnly = posts.map(
     ...(dateModified ? { dateModified } : {}),
   }),
 );
-writeFileSync(
-  join(OUTPUT_DIR, "blog-data.json"),
-  JSON.stringify(metaOnly, null, 2) + "\n",
-  "utf-8",
-);
-writeFileSync(
-  BLOG_DATA_PATH,
-  JSON.stringify(metaOnly, null, 2) + "\n",
-  "utf-8",
-);
+const metaJson = JSON.stringify(metaOnly, null, 2) + "\n";
+writeIfChanged(join(OUTPUT_DIR, "blog-data.json"), metaJson);
+if (!existsSync(BLOG_DATA_PATH) || readFileSync(BLOG_DATA_PATH, "utf-8") !== metaJson) {
+  writeFileSync(BLOG_DATA_PATH, metaJson, "utf-8");
+}
 
-// 画像をコピー
+// 画像をコピー（差分のみ）
 const imgSrc = join(PROJECT_DIR, "src", "images");
 const imgDst = join(OUTPUT_DIR, "blog", "images");
 if (existsSync(imgSrc)) {
   mkdirSync(imgDst, { recursive: true });
-  cpSync(imgSrc, imgDst, { recursive: true });
+  syncDirIncremental(imgSrc, imgDst);
 }
 
 // CSSパーシャルを記載順に結合し、公開物は従来どおり1ファイルにする
@@ -143,14 +139,14 @@ if (existsSync(cssSrc)) {
   ].map((match) => match[1]);
 
   if (cssImports.length === 0) {
-    cpSync(cssSrc, cssDst);
+    writeIfChanged(cssDst, cssManifest);
   } else {
     const bundledCss = cssImports
       .map((relativePath) =>
         readFileSync(resolve(dirname(cssSrc), relativePath), "utf-8"),
       )
       .join("");
-    writeFileSync(cssDst, bundledCss, "utf-8");
+    writeIfChanged(cssDst, bundledCss);
   }
 }
 
@@ -180,7 +176,12 @@ for (const tool of staticTools) {
   const toolDst = join(OUTPUT_DIR, tool);
   if (existsSync(toolSrc)) {
     mkdirSync(toolDst, { recursive: true });
-    cpSync(toolSrc, toolDst, { recursive: true });
+    // machine-db の index.html と machine-db.js は直後/machine-pages.mjs で置換後に出力する
+    const skipRelSet =
+      tool === "machine-db"
+        ? new Set(["machine-db/index.html", "machine-db/machine-db.js"])
+        : undefined;
+    syncDirIncremental(toolSrc, toolDst, { skipRelSet });
   } else {
     missingTools.push(tool);
   }
@@ -199,35 +200,28 @@ if (missingTools.length)
 
 // machine-db/index.html の CSS/JS バージョン番号をBUILD_STAMPで更新
 {
-  const machineDbHtml = join(OUTPUT_DIR, "machine-db", "index.html");
-  if (existsSync(machineDbHtml)) {
-    let html = readFileSync(machineDbHtml, "utf-8");
+  const machineDbHtmlSrc = join(PROJECT_DIR, "src", "machine-db", "index.html");
+  const machineDbHtmlDst = join(OUTPUT_DIR, "machine-db", "index.html");
+  if (existsSync(machineDbHtmlSrc)) {
+    let html = readFileSync(machineDbHtmlSrc, "utf-8");
     html = html.replace(/(\?v=)\d+/g, `$1${BUILD_STAMP}`);
-    writeFileSync(machineDbHtml, html, "utf-8");
+    writeIfChanged(machineDbHtmlDst, html);
   }
 }
 
-// machine-db.js の Supabase 設定をビルド時に埋め込み（キーをソースコードから除外）
-{
-  const machineDbJsPath = join(OUTPUT_DIR, "machine-db", "machine-db.js");
-  if (existsSync(machineDbJsPath)) {
-    const supabaseUrl = process.env.SUPABASE_URL;
-    const supabaseKey = process.env.SUPABASE_ANON_KEY;
-    if (!supabaseUrl || !supabaseKey) {
-      console.error("❌ .env に SUPABASE_URL / SUPABASE_ANON_KEY が未設定です");
-      process.exit(1);
-    }
-    let js = readFileSync(machineDbJsPath, "utf-8");
-    js = js.replace("__SUPABASE_URL__", supabaseUrl);
-    js = js.replace("__SUPABASE_ANON_KEY__", supabaseKey);
-    writeFileSync(machineDbJsPath, js, "utf-8");
+// machine-db.js の Supabase 設定は machine-pages.mjs 側で allSlugs と一括埋め込みする
+// （未設定ならここで早期エラー終了）
+if (existsSync(join(PROJECT_DIR, "src", "machine-db", "machine-db.js"))) {
+  if (!process.env.SUPABASE_URL || !process.env.SUPABASE_ANON_KEY) {
+    console.error("❌ .env に SUPABASE_URL / SUPABASE_ANON_KEY が未設定です");
+    process.exit(1);
   }
 }
 
-// スクリプトをコピー
+// スクリプトをコピー（差分のみ）
 const scriptsSrc = join(PROJECT_DIR, "src", "scripts");
 const scriptsDst = join(OUTPUT_DIR, "blog", "scripts");
 if (existsSync(scriptsSrc)) {
   mkdirSync(scriptsDst, { recursive: true });
-  cpSync(scriptsSrc, scriptsDst, { recursive: true });
+  syncDirIncremental(scriptsSrc, scriptsDst);
 }

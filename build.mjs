@@ -4,6 +4,7 @@
  * GitHub Pages用のブログサイトを生成する
  */
 import { writeFileSync } from "fs";
+import { IS_FULL_BUILD, saveBuildCache } from "./scripts/build/cache.mjs";
 import {
   BUILD_STATS_PATH,
   OUTPUT_DIR,
@@ -25,6 +26,8 @@ import { minifyAssets } from "./scripts/build/minify.mjs";
 import { checkInternalLinks } from "./scripts/build/check-links.mjs";
 import { checkDuplicateArticles } from "./scripts/build/check-duplicates.mjs";
 import { enhanceStaticShellPages } from "./scripts/build/static-shell.mjs";
+
+const buildStartMs = Date.now();
 
 // ブログ・カテゴリ・記事・RSS・機種ページ
 buildIndexPage();
@@ -48,11 +51,14 @@ await minifyAssets();
 checkInternalLinks();
 checkDuplicateArticles();
 
-// 今回のビルド統計を保存（次回差分表示用）
+// 今回のビルド統計と差分キャッシュを保存
 writeFileSync(BUILD_STATS_PATH, JSON.stringify(curStats), "utf-8");
+saveBuildCache();
 
+const elapsedSec = ((Date.now() - buildStartMs) / 1000).toFixed(1);
+const modeLabel = IS_FULL_BUILD ? "フルビルド" : "差分ビルド";
 const outputLabel =
   OUTPUT_DIR.endsWith("\\dist") || OUTPUT_DIR.endsWith("/dist")
     ? "dist/"
     : OUTPUT_DIR;
-console.log(`✅ ビルド完了！ ${outputLabel} に出力されました`);
+console.log(`✅ ビルド完了！ [${modeLabel} ${elapsedSec}s] ${outputLabel} に出力されました`);

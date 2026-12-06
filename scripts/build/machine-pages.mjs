@@ -1,11 +1,18 @@
 import {
   existsSync,
-  mkdirSync,
   readFileSync,
   readdirSync,
-  writeFileSync,
 } from "fs";
 import { join } from "path";
+import {
+  IS_FULL_BUILD,
+  getSectionHash,
+  preserveRawHashesWithPrefix,
+  setSectionHash,
+  sha,
+  shaFile,
+  writeIfChanged,
+} from "./cache.mjs";
 import { BUILD_STAMP, OUTPUT_DIR, PROJECT_DIR } from "./context.mjs";
 import { SITE_URL, escapeHtml } from "./html.mjs";
 import { gpHeaderBlock } from "./gp-header.mjs";
@@ -30,6 +37,38 @@ export function buildMachinePages() {
 
   const mData = JSON.parse(readFileSync(MACHINES_PATH, "utf-8"));
   const machines = (mData.machines || []).filter((m) => m.prob > 0 && m.name);
+
+  // 入力・テンプレート・環境変数に変化がなければ 1,690 ページ生成を丸ごとスキップ
+  const machinesFingerprint = sha(
+    [
+      shaFile(MACHINES_PATH),
+      shaFile(join(PROJECT_DIR, "scripts", "build", "machine-pages.mjs")),
+      shaFile(join(PROJECT_DIR, "scripts", "build", "machine-slugs.mjs")),
+      shaFile(join(PROJECT_DIR, "scripts", "build", "gp-header.mjs")),
+      shaFile(join(PROJECT_DIR, "scripts", "build", "html.mjs")),
+      shaFile(join(PROJECT_DIR, "src", "machine-db", "machine-db.js")),
+      sha(process.env.SUPABASE_URL || ""),
+      sha(process.env.SUPABASE_ANON_KEY || ""),
+    ].join(":"),
+  );
+  if (
+    !IS_FULL_BUILD &&
+    getSectionHash("machines") === machinesFingerprint &&
+    existsSync(join(OUTPUT_DIR, "machine-db", "sitemap-machines.txt")) &&
+    existsSync(join(OUTPUT_DIR, "machine-db", "machine-db.js")) &&
+    existsSync(join(OUTPUT_DIR, "data", "machines.json")) &&
+    existsSync(join(OUTPUT_DIR, "data", "stats.json"))
+  ) {
+    preserveRawHashesWithPrefix("machine-db/");
+    preserveRawHashesWithPrefix("data/");
+    setSectionHash("machines", machinesFingerprint);
+    console.log(`🎰 機種ページ: キャッシュ済スキップ (計${machines.length}件)`);
+    return;
+  }
+
+  const machineModifiedDate = mData.lastUpdated
+    ? mData.lastUpdated.slice(0, 10)
+    : BUILD_STAMP.replace(/(\d{4})(\d{2})(\d{2})/, "$1-$2-$3");
 
   function mTypeBadge(type) {
     const map = {
@@ -66,7 +105,7 @@ export function buildMachinePages() {
         url: SITE_URL,
       },
       datePublished: m.releaseDate || undefined,
-      dateModified: BUILD_STAMP.replace(/(\d{4})(\d{2})(\d{2})/, "$1-$2-$3"),
+      dateModified: machineModifiedDate,
     });
   }
 
@@ -235,8 +274,7 @@ ${m.yutimeTrigger > 0 ? `<tr><th>発動回転数</th><td>${m.yutimeTrigger} 回�
     slugMap.set(slug, m.name);
     m.slug = slug; // 機種データにスラッグを直接追加
     const dir = join(OUTPUT_DIR, "machine-db", slug);
-    mkdirSync(dir, { recursive: true });
-    writeFileSync(join(dir, "index.html"), machinePageHtml(m, slug), "utf-8");
+    writeIfChanged(join(dir, "index.html"), machinePageHtml(m, slug));
     generated++;
   });
 
@@ -246,8 +284,7 @@ ${m.yutimeTrigger > 0 ? `<tr><th>発動回転数</th><td>${m.yutimeTrigger} 回�
   const { redirects, skipped } = planRedirects(machines, slugs);
   for (const r of redirects) {
     const dir = join(OUTPUT_DIR, "machine-db", r.from);
-    mkdirSync(dir, { recursive: true });
-    writeFileSync(join(dir, "index.html"), redirectPageHtml(r), "utf-8");
+    writeIfChanged(join(dir, "index.html"), redirectPageHtml(r));
   }
   if (redirects.length > 0)
     console.log(`↪️  改名した機種の転送ページ: ${redirects.length}件`);
@@ -262,18 +299,16 @@ ${m.yutimeTrigger > 0 ? `<tr><th>発動回転数</th><td>${m.yutimeTrigger} 回�
   for (const m of mDataWithSlugs.machines || []) {
     if (slugLookup.has(m.name)) m.slug = slugLookup.get(m.name);
   }
-  writeFileSync(
+  writeIfChanged(
     join(OUTPUT_DIR, "data", "machines.json"),
     JSON.stringify(mDataWithSlugs),
-    "utf-8",
   );
 
   // サイトマップ
   const urls = [...slugMap.keys()].map((s) => machineUrl(s));
-  writeFileSync(
+  writeIfChanged(
     join(OUTPUT_DIR, "machine-db", "sitemap-machines.txt"),
     urls.join("\n"),
-    "utf-8",
   );
 
   // スラッグマップ（機種名 → スラッグ）をJSONで出力（サイトマップ用）
@@ -281,10 +316,9 @@ ${m.yutimeTrigger > 0 ? `<tr><th>発動回転数</th><td>${m.yutimeTrigger} 回�
   for (const [slug, name] of slugMap) {
     nameToSlug[name] = slug;
   }
-  writeFileSync(
+  writeIfChanged(
     join(OUTPUT_DIR, "machine-db", "slug-map.json"),
     JSON.stringify(nameToSlug),
-    "utf-8",
   );
 
   // stats.json — 機種ページ数とビルド時刻の軽量ファイル
@@ -293,23 +327,33 @@ ${m.yutimeTrigger > 0 ? `<tr><th>発動回転数</th><td>${m.yutimeTrigger} 回�
     machineCount: generated,
     builtAt: BUILD_STAMP,
   };
-  writeFileSync(
+  writeIfChanged(
     join(OUTPUT_DIR, "data", "stats.json"),
     JSON.stringify(stats),
-    "utf-8",
   );
 
-  // machine-db.js の allSlugs プレースホルダーにスラッグ一覧を埋め込み
-  const machineDbJsPath = join(OUTPUT_DIR, "machine-db", "machine-db.js");
-  if (existsSync(machineDbJsPath)) {
-    let jsContent = readFileSync(machineDbJsPath, "utf-8");
+  // machine-db.js に Supabase 設定と allSlugs を一括埋め込みして出力
+  const machineDbJsSrc = join(PROJECT_DIR, "src", "machine-db", "machine-db.js");
+  const machineDbJsDst = join(OUTPUT_DIR, "machine-db", "machine-db.js");
+  if (existsSync(machineDbJsSrc)) {
+    const supabaseUrl = process.env.SUPABASE_URL;
+    const supabaseKey = process.env.SUPABASE_ANON_KEY;
+    if (!supabaseUrl || !supabaseKey) {
+      console.error("❌ .env に SUPABASE_URL / SUPABASE_ANON_KEY が未設定です");
+      process.exit(1);
+    }
+    let jsContent = readFileSync(machineDbJsSrc, "utf-8");
+    jsContent = jsContent.replace("__SUPABASE_URL__", supabaseUrl);
+    jsContent = jsContent.replace("__SUPABASE_ANON_KEY__", supabaseKey);
     const slugArray = JSON.stringify([...slugMap.keys()]);
     jsContent = jsContent.replace(
       /const allSlugs = \[\];\s*\/\*\s*__ALL_SLUGS_PLACEHOLDER__\s*\*\//,
       `const allSlugs = ${slugArray}`,
     );
-    writeFileSync(machineDbJsPath, jsContent, "utf-8");
+    writeIfChanged(machineDbJsDst, jsContent);
   }
+
+  setSectionHash("machines", machinesFingerprint);
 
   // 新規追加・削除スラッグを計算して差分のみ表示
   const newSlugs = [...slugMap.keys()].filter(

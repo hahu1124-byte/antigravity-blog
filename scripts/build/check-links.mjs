@@ -1,7 +1,25 @@
-import { existsSync, readFileSync, readdirSync } from "fs";
+import { existsSync, readFileSync, readdirSync, statSync, writeFileSync } from "fs";
 import { extname, join, relative } from "path";
+import { IS_FULL_BUILD } from "./cache.mjs";
 import { OUTPUT_DIR } from "./context.mjs";
 import { collectFiles } from "./minify.mjs";
+
+const LINKS_CACHE_PATH = join(OUTPUT_DIR, ".links-cache.json");
+const LINKS_CACHE_VERSION = 1;
+
+function loadLinksCache() {
+  if (!IS_FULL_BUILD && existsSync(LINKS_CACHE_PATH)) {
+    try {
+      const parsed = JSON.parse(readFileSync(LINKS_CACHE_PATH, "utf-8"));
+      if (parsed && parsed.__cacheVersion === LINKS_CACHE_VERSION) {
+        return parsed.files || {};
+      }
+    } catch {
+      /* ignore */
+    }
+  }
+  return {};
+}
 
 /**
  * dist内の全HTMLから内部リンク(href="/...")を抽出し、リンク先ファイルの実在を検証する。
@@ -16,10 +34,33 @@ export function checkInternalLinks() {
     .filter((e) => e.isDirectory())
     .map((e) => e.name);
   const broken = [];
+  const prevCache = loadLinksCache();
+  const nextCache = {};
+  const existCache = new Map();
+
+  const checkTargetExists = (targetPath) => {
+    let ok = existCache.get(targetPath);
+    if (ok === undefined) {
+      ok = existsSync(targetPath);
+      existCache.set(targetPath, ok);
+    }
+    return ok;
+  };
 
   for (const file of htmlFiles) {
-    const html = readFileSync(file, "utf-8");
-    const hrefs = [...html.matchAll(/href="(\/[^"]*)"/g)].map((m) => m[1]);
+    const rel = relative(OUTPUT_DIR, file).replace(/\\/g, "/");
+    const st = statSync(file);
+    const sig = `${Math.trunc(st.mtimeMs)}:${st.size}`;
+    let hrefs;
+    const cached = prevCache[rel];
+    if (!IS_FULL_BUILD && cached && cached.sig === sig) {
+      hrefs = cached.hrefs;
+    } else {
+      const html = readFileSync(file, "utf-8");
+      hrefs = [...new Set([...html.matchAll(/href="(\/[^"]*)"/g)].map((m) => m[1]))];
+    }
+    nextCache[rel] = { sig, hrefs };
+
     for (const href of hrefs) {
       if (href.startsWith("//")) continue; // プロトコル相対の外部リンク
 
@@ -35,11 +76,17 @@ export function checkInternalLinks() {
           ? join(OUTPUT_DIR, cleanPath)
           : join(OUTPUT_DIR, cleanPath, "index.html");
 
-      if (!existsSync(targetPath)) {
-        broken.push(`${relative(OUTPUT_DIR, file)} → ${href}`);
+      if (!checkTargetExists(targetPath)) {
+        broken.push(`${rel} → ${href}`);
       }
     }
   }
+
+  writeFileSync(
+    LINKS_CACHE_PATH,
+    JSON.stringify({ __cacheVersion: LINKS_CACHE_VERSION, files: nextCache }),
+    "utf-8",
+  );
 
   if (broken.length > 0) {
     const unique = [...new Set(broken)];

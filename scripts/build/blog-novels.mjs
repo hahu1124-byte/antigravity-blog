@@ -1,15 +1,14 @@
 import {
   existsSync,
-  mkdirSync,
   readFileSync,
   readdirSync,
-  writeFileSync,
 } from "fs";
 import { join } from "path";
 import matter from "gray-matter";
 import { remark } from "remark";
 import remarkGfm from "remark-gfm";
 import remarkHtml from "remark-html";
+import { writeIfChanged } from "./cache.mjs";
 import { OUTPUT_DIR, PROJECT_DIR } from "./context.mjs";
 import {
   DEFAULT_OG_IMAGE,
@@ -290,6 +289,7 @@ function novelReaderScript() {
 // ==========================================
 
 function buildNovelEpisodePages(series, episodes) {
+  let written = 0;
   episodes.forEach((ep, i) => {
     const prev = i > 0 ? episodes[i - 1] : null;
     const next = i < episodes.length - 1 ? episodes[i + 1] : null;
@@ -358,9 +358,11 @@ function buildNovelEpisodePages(series, episodes) {
 </html>`;
 
     const dir = join(NOVEL_OUT_DIR, ep.slug);
-    mkdirSync(dir, { recursive: true });
-    writeFileSync(join(dir, "index.html"), html, "utf-8");
+    if (writeIfChanged(join(dir, "index.html"), html)) {
+      written++;
+    }
   });
+  return written;
 }
 
 function buildNovelIndexPage(series, episodes) {
@@ -447,8 +449,7 @@ ${body}
 </body>
 </html>`;
 
-  mkdirSync(NOVEL_OUT_DIR, { recursive: true });
-  writeFileSync(join(NOVEL_OUT_DIR, "index.html"), html, "utf-8");
+  return writeIfChanged(join(NOVEL_OUT_DIR, "index.html"), html);
 }
 
 // ==========================================
@@ -466,11 +467,14 @@ export async function buildBlogNovelPages() {
     console.log("⏭️  エピソード0件 — 小説本文ページ生成スキップ");
     return;
   }
-  mkdirSync(NOVEL_OUT_DIR, { recursive: true });
-  buildNovelIndexPage(series, episodes);
-  buildNovelEpisodePages(series, episodes);
+  const idxChanged = buildNovelIndexPage(series, episodes);
+  const epWritten = buildNovelEpisodePages(series, episodes);
   const totalChars = episodes.reduce((s, e) => s + e.charCount, 0);
-  console.log(
-    `📕 小説本文ページ生成完了 (novels/index.html + ${episodes.length}話 / 計${totalChars.toLocaleString()}字)`,
-  );
+  if (idxChanged || epWritten > 0) {
+    console.log(
+      `📕 小説本文ページ生成完了 (novels/index.html + ${episodes.length}話 / 計${totalChars.toLocaleString()}字)`,
+    );
+  } else {
+    console.log(`📕 小説本文ページ: 変更なし (${episodes.length}話キャッシュ済)`);
+  }
 }

@@ -1,5 +1,6 @@
-import { existsSync, readFileSync, readdirSync, writeFileSync } from "fs";
+import { existsSync, readFileSync, readdirSync } from "fs";
 import { extname, join } from "path";
+import { writeIfChanged } from "./cache.mjs";
 import { BUILD_STAMP, OUTPUT_DIR } from "./context.mjs";
 import { gpHeaderBlock } from "./gp-header.mjs";
 
@@ -110,6 +111,7 @@ export function enhanceStaticShellPages() {
   let eligibleCount = 0;
   let sourceLegacyCount = 0;
   let replacedCount = 0;
+  let skippedCount = 0;
 
   for (const path of htmlFiles) {
     const source = readFileSync(path, "utf-8");
@@ -119,12 +121,23 @@ export function enhanceStaticShellPages() {
     eligibleCount += 1;
     if (hasLegacy) sourceLegacyCount += 1;
 
+    const needsTransform =
+      hasLegacy ||
+      !source.includes('id="gp-hero-bg"') ||
+      !source.includes(HERO_SCRIPT_PATH);
+
+    if (!needsTransform) {
+      verifyEnhancedHtml(source, path);
+      skippedCount += 1;
+      continue;
+    }
+
     const replaced = hasLegacy
       ? replaceLegacyHeader(source)
       : { html: source, replaced: false };
     let output = ensureBackground(replaced.html);
     verifyEnhancedHtml(output, path);
-    writeFileSync(path, output, "utf-8");
+    writeIfChanged(path, output);
     if (replaced.replaced) replacedCount += 1;
   }
 
@@ -136,7 +149,8 @@ export function enhanceStaticShellPages() {
       `旧共通ヘッダーの置換不整合: 対象${sourceLegacyCount} / 置換${replacedCount} / 残存${remainingLegacyCount}`,
     );
   }
+  const cacheNote = skippedCount > 0 ? ` / 未変更スキップ ${skippedCount}件` : "";
   console.log(
-    `🧭 共通シェル ${eligibleCount}ページ（旧ヘッダー置換 ${replacedCount}件）`,
+    `🧭 共通シェル ${eligibleCount}ページ（旧ヘッダー置換 ${replacedCount}件${cacheNote}）`,
   );
 }

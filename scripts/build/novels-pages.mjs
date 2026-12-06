@@ -1,15 +1,22 @@
 import {
   existsSync,
-  mkdirSync,
   readFileSync,
   readdirSync,
-  writeFileSync,
 } from "fs";
 import { join } from "path";
 import matter from "gray-matter";
 import { remark } from "remark";
 import remarkGfm from "remark-gfm";
 import remarkHtml from "remark-html";
+import {
+  IS_FULL_BUILD,
+  getSectionHash,
+  preserveRawHashesWithPrefix,
+  setSectionHash,
+  sha,
+  shaFile,
+  writeIfChanged,
+} from "./cache.mjs";
 import { OUTPUT_DIR, PROJECT_DIR } from "./context.mjs";
 import { SITE_URL, escapeHtml } from "./html.mjs";
 import { gpHeaderBlock } from "./gp-header.mjs";
@@ -861,7 +868,26 @@ export async function buildSettingsPages() {
     return;
   }
 
-  const files = readdirSync(settingsSrcDir).filter((f) => f.endsWith(".md"));
+  const files = readdirSync(settingsSrcDir).filter((f) => f.endsWith(".md")).sort();
+  const settingsFingerprint = sha(
+    [
+      ...files.map((f) => `${f}:${shaFile(join(settingsSrcDir, f))}`),
+      shaFile(join(PROJECT_DIR, "scripts", "build", "novels-pages.mjs")),
+      shaFile(join(PROJECT_DIR, "scripts", "build", "gp-header.mjs")),
+      shaFile(join(PROJECT_DIR, "scripts", "build", "html.mjs")),
+    ].join(":"),
+  );
+  if (
+    !IS_FULL_BUILD &&
+    getSectionHash("lab-settings") === settingsFingerprint &&
+    existsSync(join(OUTPUT_DIR, "lab", "novels", "settings", "index.html"))
+  ) {
+    preserveRawHashesWithPrefix("lab/novels/settings/");
+    setSectionHash("lab-settings", settingsFingerprint);
+    console.log(`📚 設定詳細ページ: キャッシュ済スキップ (${files.length + 1}件)`);
+    return;
+  }
+
   const settings = [];
   for (const file of files) {
     const filePath = join(settingsSrcDir, file);
@@ -884,7 +910,6 @@ export async function buildSettingsPages() {
   }
 
   const settingsDir = join(OUTPUT_DIR, "lab", "novels", "settings");
-  mkdirSync(settingsDir, { recursive: true });
 
   // --- settings/index.html（ハブ） ---
   const cardsHtml = settings
@@ -923,7 +948,7 @@ export async function buildSettingsPages() {
             <a href="/lab/novels/" class="novels-back-link">← AI小説に戻る</a>
         </div>`;
 
-  writeFileSync(
+  writeIfChanged(
     join(settingsDir, "index.html"),
     labWrap({
       title: "設定詳細 — 廃城の王 | AI小説 | Gravity Portal",
@@ -936,13 +961,11 @@ export async function buildSettingsPages() {
       titleText: "設定詳細",
       bodyHtml: settingsHubBody,
     }),
-    "utf-8",
   );
 
   // --- settings/<slug>/index.html（個別ページ） ---
   for (const s of settings) {
     const dir = join(settingsDir, s.slug);
-    mkdirSync(dir, { recursive: true });
 
     const body = `
         <nav class="novels-breadcrumb">
@@ -966,7 +989,7 @@ export async function buildSettingsPages() {
             <a href="/lab/novels/settings/" class="novels-back-link">← 設定詳細に戻る</a>
         </div>`;
 
-    writeFileSync(
+    writeIfChanged(
       join(dir, "index.html"),
       labWrap({
         title: `${s.title} — 廃城の王 | AI小説 | Gravity Portal`,
@@ -978,10 +1001,10 @@ export async function buildSettingsPages() {
         titleText: s.title,
         bodyHtml: body,
       }),
-      "utf-8",
     );
   }
 
+  setSectionHash("lab-settings", settingsFingerprint);
   console.log(
     `📚 設定詳細ページ生成完了 (settings/index.html + ${settings.length}件の個別ページ)`,
   );
@@ -993,6 +1016,29 @@ export async function buildNovelsPages() {
     return;
   }
 
+  const novelsFingerprint = sha(
+    [
+      shaFile(join(NOVELS_SRC_DIR, "intro.md")),
+      shaFile(join(NOVELS_SRC_DIR, "structure.md")),
+      shaFile(join(NOVELS_SRC_DIR, "timeline.md")),
+      shaFile(join(PROJECT_DIR, "scripts", "build", "novels-pages.mjs")),
+      shaFile(join(PROJECT_DIR, "scripts", "build", "gp-header.mjs")),
+      shaFile(join(PROJECT_DIR, "scripts", "build", "html.mjs")),
+    ].join(":"),
+  );
+  if (
+    !IS_FULL_BUILD &&
+    getSectionHash("lab-novels") === novelsFingerprint &&
+    existsSync(join(OUTPUT_DIR, "lab", "novels", "index.html")) &&
+    existsSync(join(OUTPUT_DIR, "lab", "novels", "timeline", "index.html")) &&
+    existsSync(join(OUTPUT_DIR, "lab", "novels", "world-map", "index.html"))
+  ) {
+    preserveRawHashesWithPrefix("lab/novels/");
+    setSectionHash("lab-novels", novelsFingerprint);
+    console.log("📖 novelsページ: キャッシュ済スキップ (3件)");
+    return;
+  }
+
   const introHtml = await mdToHtml(join(NOVELS_SRC_DIR, "intro.md"));
   const structureHtml = await mdToHtml(join(NOVELS_SRC_DIR, "structure.md"));
   const timelineTabsHtml = await buildTimelineTabsHtml(
@@ -1001,7 +1047,6 @@ export async function buildNovelsPages() {
 
   // --- novels/index.html ---
   const novelsDir = join(OUTPUT_DIR, "lab", "novels");
-  mkdirSync(novelsDir, { recursive: true });
 
   const novelsBody = `
         <nav class="novels-breadcrumb">
@@ -1057,7 +1102,7 @@ export async function buildNovelsPages() {
             <a href="/lab/" class="novels-back-link">← LAB に戻る</a>
         </div>`;
 
-  writeFileSync(
+  writeIfChanged(
     join(novelsDir, "index.html"),
     labWrap({
       title: "AI小説 — 廃城の王 | LAB | Gravity Portal",
@@ -1070,12 +1115,10 @@ export async function buildNovelsPages() {
       titleText: "AI小説",
       bodyHtml: novelsBody,
     }),
-    "utf-8",
   );
 
   // --- novels/timeline/index.html ---
   const timelineDir = join(novelsDir, "timeline");
-  mkdirSync(timelineDir, { recursive: true });
 
   const timelineBody = `
         <nav class="novels-breadcrumb">
@@ -1096,7 +1139,7 @@ export async function buildNovelsPages() {
             <a href="/lab/novels/" class="novels-back-link">← AI小説に戻る</a>
         </div>`;
 
-  writeFileSync(
+  writeIfChanged(
     join(timelineDir, "index.html"),
     labWrap({
       title: "制作タイムライン — 廃城の王 | AI小説 | Gravity Portal",
@@ -1109,12 +1152,10 @@ export async function buildNovelsPages() {
       titleText: "制作タイムライン",
       bodyHtml: timelineBody,
     }),
-    "utf-8",
   );
 
   // --- novels/world-map/index.html ---
   const worldMapDir = join(novelsDir, "world-map");
-  mkdirSync(worldMapDir, { recursive: true });
 
   const worldMapBody = `
         <nav class="novels-breadcrumb">
@@ -1698,7 +1739,7 @@ export async function buildNovelsPages() {
             <a href="/lab/novels/" class="novels-back-link">← AI小説に戻る</a>
         </div>`;
 
-  writeFileSync(
+  writeIfChanged(
     join(worldMapDir, "index.html"),
     labWrap({
       title: "ワールドマップ — 廃城の王 | AI小説 | Gravity Portal",
@@ -1711,9 +1752,9 @@ export async function buildNovelsPages() {
       titleText: "ワールドマップ",
       bodyHtml: worldMapBody,
     }),
-    "utf-8",
   );
 
+  setSectionHash("lab-novels", novelsFingerprint);
   console.log(
     "📖 novelsページ生成完了 (novels/index.html + novels/timeline/index.html + novels/world-map/index.html)",
   );

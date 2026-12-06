@@ -1,7 +1,18 @@
-import { mkdirSync, writeFileSync } from "fs";
+import { existsSync } from "fs";
 import { join } from "path";
 import {
+  IS_FULL_BUILD,
+  getSectionHash,
+  preserveRawHashesWithPrefix,
+  setSectionHash,
+  sha,
+  shaFile,
+  writeIfChanged,
+} from "./cache.mjs";
+import {
+  BUILD_STAMP,
   OUTPUT_DIR,
+  PROJECT_DIR,
   curStats,
   metaOnly,
   posts,
@@ -204,7 +215,7 @@ export function buildIndexPage() {
     "",
     null,
   );
-  writeFileSync(join(OUTPUT_DIR, "blog", "index.html"), html, "utf-8");
+  writeIfChanged(join(OUTPUT_DIR, "blog", "index.html"), html);
 }
 
 // ==========================================
@@ -213,6 +224,31 @@ export function buildIndexPage() {
 
 export function buildArticlePages() {
   const contentPosts = posts.filter((p) => p.content);
+  const articlesFingerprint = sha(
+    [
+      BUILD_STAMP,
+      sha(JSON.stringify(posts)),
+      shaFile(join(PROJECT_DIR, "scripts", "build", "blog-pages.mjs")),
+      shaFile(join(PROJECT_DIR, "scripts", "build", "html.mjs")),
+      shaFile(join(PROJECT_DIR, "scripts", "build", "gp-header.mjs")),
+      shaFile(join(PROJECT_DIR, "scripts", "lib", "related.mjs")),
+    ].join(":"),
+  );
+  if (
+    !IS_FULL_BUILD &&
+    getSectionHash("articles") === articlesFingerprint &&
+    contentPosts.length > 0 &&
+    existsSync(join(OUTPUT_DIR, "blog", contentPosts[0].slug, "index.html"))
+  ) {
+    for (const p of contentPosts) {
+      preserveRawHashesWithPrefix(`blog/${p.slug}/`);
+    }
+    setSectionHash("articles", articlesFingerprint);
+    console.log(`📝 記事HTML: キャッシュ済スキップ (${contentPosts.length}件)`);
+    return;
+  }
+
+  let written = 0;
   contentPosts.forEach((post, index) => {
     // 前後の記事（contentありのもの同士でナビゲーション）
     const prev = index > 0 ? contentPosts[index - 1] : null;
@@ -343,9 +379,16 @@ export function buildArticlePages() {
 
     // slug にはパス区切りがある (例: 202602/20260210_uber_first_day)
     const articleDir = join(OUTPUT_DIR, "blog", post.slug);
-    mkdirSync(articleDir, { recursive: true });
-    writeFileSync(join(articleDir, "index.html"), html, "utf-8");
+    if (writeIfChanged(join(articleDir, "index.html"), html)) {
+      written++;
+    }
   });
+  setSectionHash("articles", articlesFingerprint);
+  if (written < contentPosts.length) {
+    console.log(
+      `📝 記事HTML差分: ${written}件更新 (未変更 ${contentPosts.length - written}件スキップ)`,
+    );
+  }
 }
 
 // ==========================================
@@ -354,12 +397,10 @@ export function buildArticlePages() {
 
 export function buildTagPages() {
   const tagEntries = collectTags(posts);
-  mkdirSync(join(OUTPUT_DIR, "blog", "tag"), { recursive: true });
 
   for (const [tag, count] of tagEntries) {
     const tagPosts = posts.filter((p) => p.tags.includes(tag));
     const tagDir = join(OUTPUT_DIR, "blog", "tag", tag);
-    mkdirSync(tagDir, { recursive: true });
 
     const breadcrumbHtml = `
         <nav class="breadcrumb">
@@ -380,7 +421,7 @@ export function buildTagPages() {
       breadcrumbHtml,
       tag,
     );
-    writeFileSync(join(tagDir, "index.html"), html, "utf-8");
+    writeIfChanged(join(tagDir, "index.html"), html);
   }
   curStats.tagCount = tagEntries.length;
   if (prevStats.tagCount !== tagEntries.length) {
@@ -411,7 +452,6 @@ function buildLegacyTagRedirects(tagEntries) {
     const targetPath = `../${encodeURIComponent(newTag)}/`;
     const targetAbsUrl = `${SITE_URL}/blog/tag/${encodeURIComponent(newTag)}/`;
     const tagDir = join(OUTPUT_DIR, "blog", "tag", oldTag);
-    mkdirSync(tagDir, { recursive: true });
 
     const html = `<!DOCTYPE html>
 <html lang="ja">
@@ -425,7 +465,7 @@ function buildLegacyTagRedirects(tagEntries) {
 <p>このタグは「${escapeHtml(newTag)}」に統合されました。<a href="${targetPath}">こちらへ移動</a>してください。</p>
 </body>
 </html>`;
-    writeFileSync(join(tagDir, "index.html"), html, "utf-8");
+    writeIfChanged(join(tagDir, "index.html"), html);
   }
 }
 
@@ -491,5 +531,5 @@ ${items}
 `;
 
   const feedPath = join(OUTPUT_DIR, "blog", "feed.xml");
-  writeFileSync(feedPath, xml, "utf-8");
+  writeIfChanged(feedPath, xml);
 }
