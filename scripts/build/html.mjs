@@ -92,6 +92,9 @@ export function escapeHtml(text) {
 // ==========================================
 
 const BUILD_DATE = new Date();
+export const TODAY_JST = new Date(Date.now() + 9 * 60 * 60 * 1000)
+  .toISOString()
+  .slice(0, 10);
 
 /** 日付/日時文字列をフォーマット（時間があれば表示） */
 export function formatDateTime(dateStr) {
@@ -130,15 +133,20 @@ export function getDateModifiedText(post) {
   return `<time class="date-modified">最終更新: ${formatDateTime(post.dateModified)}</time>`;
 }
 
-/** タグ収集ユーティリティ */
+const collectTagsCache = new WeakMap();
+
+/** タグ収集ユーティリティ（配列インスタンス単位でメモ化） */
 export function collectTags(postList) {
+  if (collectTagsCache.has(postList)) return collectTagsCache.get(postList);
   const tagCounts = {};
   postList.forEach((post) => {
     post.tags.forEach((tag) => {
       tagCounts[tag] = (tagCounts[tag] || 0) + 1;
     });
   });
-  return Object.entries(tagCounts).sort((a, b) => b[1] - a[1]);
+  const sorted = Object.entries(tagCounts).sort((a, b) => b[1] - a[1]);
+  collectTagsCache.set(postList, sorted);
+  return sorted;
 }
 
 // ==========================================

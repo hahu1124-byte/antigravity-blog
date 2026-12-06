@@ -4,6 +4,7 @@
 // ==========================================
 
 import { readFileSync } from "fs";
+import { createHash } from "crypto";
 import { resolve, dirname } from "path";
 import { fileURLToPath } from "url";
 
@@ -13,7 +14,26 @@ const UPDATES_DATA_PATH = resolve(
   "../../src/static-pages/updates/updates-data.json",
 );
 
+let cachedVersion = null;
+let cachedHeaderBlock = null;
+let cachedUpdatesHash = null;
+
+export function getUpdatesDataHash() {
+  if (cachedUpdatesHash !== null) return cachedUpdatesHash;
+  try {
+    const raw = readFileSync(UPDATES_DATA_PATH, "utf-8");
+    cachedUpdatesHash = createHash("sha256")
+      .update(raw)
+      .digest("hex")
+      .slice(0, 12);
+  } catch {
+    cachedUpdatesHash = "";
+  }
+  return cachedUpdatesHash;
+}
+
 function getLatestVersion() {
+  if (cachedVersion !== null) return cachedVersion;
   try {
     const raw = readFileSync(UPDATES_DATA_PATH, "utf-8");
     const data = JSON.parse(raw);
@@ -23,15 +43,20 @@ function getLatestVersion() {
         data[0].sections[0] &&
         data[0].sections[0].version
       ) {
-        return data[0].sections[0].version;
+        cachedVersion = data[0].sections[0].version;
+        return cachedVersion;
       }
       const match = data[0].title?.match(/v\d+\.\d+(\.\d+)?/);
-      if (match) return match[0];
+      if (match) {
+        cachedVersion = match[0];
+        return cachedVersion;
+      }
     }
   } catch (e) {
     console.warn("updates-data.json の読み取りに失敗しました:", e);
   }
-  return "v0.11.1";
+  cachedVersion = "v0.11.1";
+  return cachedVersion;
 }
 
 const SITE_ORIGIN = "https://antigravity-portal.com";
@@ -54,15 +79,16 @@ function navLinkHtml(link, hideMobile = false) {
       </a>`;
 }
 
-/** ヘッダーHTML・スタイル・UI/テーマ切替スクリプトをまとめて返す */
+/** ヘッダーHTML・スタイル・UI/テーマ切替スクリプトをまとめて返す（1ビルド内メモ化） */
 export function gpHeaderBlock() {
+  if (cachedHeaderBlock !== null) return cachedHeaderBlock;
   const latestVersion = getLatestVersion();
   const navHtml = NAV_LINKS.map((link) => navLinkHtml(link)).join("\n        ");
   const socialHtml = SOCIAL_LINKS.map((link) => navLinkHtml(link, true)).join(
     "\n        ",
   );
 
-  return `<!-- gp-canonical-header:start -->
+  cachedHeaderBlock = `<!-- gp-canonical-header:start -->
 <header class="gp-blog-header" data-gp-canonical-header>
   <div class="header-inner">
     <div class="header-left">
@@ -214,4 +240,5 @@ body.gp-ui-shell .hub-card,body.gp-ui-shell .tool-card{background:rgba(24,27,40,
 })()
 </script>
 <!-- gp-canonical-header:end -->`;
+  return cachedHeaderBlock;
 }

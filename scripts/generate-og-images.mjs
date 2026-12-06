@@ -25,6 +25,7 @@ import {
   renderOgCard,
 } from "./lib/og-image.mjs";
 import { parseFrontmatter, stringifyFrontmatter } from "./lib/frontmatter.mjs";
+import { serializeBlogData } from "./lib/blog-data.mjs";
 import {
   bgGroups,
   dailyCardText,
@@ -318,7 +319,7 @@ async function runMissing(args) {
     }
   }
 
-  writeFileSync(BLOG_DATA_PATH, JSON.stringify(blogData, null, 2), "utf-8");
+  writeFileSync(BLOG_DATA_PATH, serializeBlogData(blogData), "utf-8");
   console.log(
     `✅ ${generated}/${targets.length}件のOGP画像を生成し Frontmatter / blog-data.json を更新しました`,
   );
@@ -343,7 +344,7 @@ async function runSlug(args) {
   }
 
   post.ogImage = relPath;
-  writeFileSync(BLOG_DATA_PATH, JSON.stringify(blogData, null, 2), "utf-8");
+  writeFileSync(BLOG_DATA_PATH, serializeBlogData(blogData), "utf-8");
 
   // 記事HTMLのFrontmatterも更新
   const articlePath = join(ARTICLES_DIR, `${post.slug}.html`);

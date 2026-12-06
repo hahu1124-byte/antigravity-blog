@@ -13,9 +13,9 @@ import {
   shaFile,
   writeIfChanged,
 } from "./cache.mjs";
-import { BUILD_STAMP, OUTPUT_DIR, PROJECT_DIR } from "./context.mjs";
+import { BUILD_DATE_STAMP, OUTPUT_DIR, PROJECT_DIR } from "./context.mjs";
 import { SITE_URL, escapeHtml } from "./html.mjs";
-import { gpHeaderBlock } from "./gp-header.mjs";
+import { getUpdatesDataHash, gpHeaderBlock } from "./gp-header.mjs";
 import { assignSlugs, planRedirects } from "./machine-slugs.mjs";
 
 // ==========================================
@@ -47,6 +47,7 @@ export function buildMachinePages() {
       shaFile(join(PROJECT_DIR, "scripts", "build", "gp-header.mjs")),
       shaFile(join(PROJECT_DIR, "scripts", "build", "html.mjs")),
       shaFile(join(PROJECT_DIR, "src", "machine-db", "machine-db.js")),
+      getUpdatesDataHash(),
       sha(process.env.SUPABASE_URL || ""),
       sha(process.env.SUPABASE_ANON_KEY || ""),
     ].join(":"),
@@ -68,7 +69,7 @@ export function buildMachinePages() {
 
   const machineModifiedDate = mData.lastUpdated
     ? mData.lastUpdated.slice(0, 10)
-    : BUILD_STAMP.replace(/(\d{4})(\d{2})(\d{2})/, "$1-$2-$3");
+    : BUILD_DATE_STAMP.replace(/(\d{4})(\d{2})(\d{2})/, "$1-$2-$3");
 
   function mTypeBadge(type) {
     const map = {
@@ -325,7 +326,7 @@ ${m.yutimeTrigger > 0 ? `<tr><th>発動回転数</th><td>${m.yutimeTrigger} 回�
   // GP トップのツール・ゲーム・LAB の件数はここでは持たない（GP の page.tsx がカードの枚数から数える）
   const stats = {
     machineCount: generated,
-    builtAt: BUILD_STAMP,
+    builtAt: BUILD_DATE_STAMP,
   };
   writeIfChanged(
     join(OUTPUT_DIR, "data", "stats.json"),

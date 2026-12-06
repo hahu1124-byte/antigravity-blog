@@ -3,6 +3,7 @@ import { join } from "path";
 import {
   IS_FULL_BUILD,
   getSectionHash,
+  preserveRawHash,
   preserveRawHashesWithPrefix,
   setSectionHash,
   sha,
@@ -11,16 +12,20 @@ import {
 } from "./cache.mjs";
 import {
   BUILD_STAMP,
+  META_FINGERPRINT,
   OUTPUT_DIR,
+  POSTS_FINGERPRINT,
   PROJECT_DIR,
   curStats,
   metaOnly,
   posts,
   prevStats,
 } from "./context.mjs";
+import { getUpdatesDataHash } from "./gp-header.mjs";
 import {
   DEFAULT_OG_IMAGE,
   SITE_URL,
+  TODAY_JST,
   collectTags,
   escapeHtml,
   formatDateTime,
@@ -68,8 +73,9 @@ export function buildArticleListHtml(
   ogType,
   breadcrumbHtml,
   activeTag,
+  precomputedTagEntries = null,
 ) {
-  const tagEntries = collectTags(posts); // 全記事からタグ収集（全体カウント表示用）
+  const tagEntries = precomputedTagEntries || collectTags(posts); // 全記事からタグ収集（全体カウント表示用）
 
   const cards = postList
     .map(
@@ -204,7 +210,37 @@ export function buildArticleListHtml(
 </html>`;
 }
 
+let cachedBlogListFingerprint = "";
+function getBlogListFingerprint() {
+  if (!cachedBlogListFingerprint) {
+    cachedBlogListFingerprint = sha(
+      [
+        BUILD_STAMP,
+        TODAY_JST,
+        POSTS_FINGERPRINT,
+        shaFile(join(PROJECT_DIR, "scripts", "build", "blog-pages.mjs")),
+        shaFile(join(PROJECT_DIR, "scripts", "build", "html.mjs")),
+        shaFile(join(PROJECT_DIR, "scripts", "build", "gp-header.mjs")),
+        getUpdatesDataHash(),
+      ].join(":"),
+    );
+  }
+  return cachedBlogListFingerprint;
+}
+
 export function buildIndexPage() {
+  const fp = getBlogListFingerprint();
+  const indexPath = join(OUTPUT_DIR, "blog", "index.html");
+  if (
+    !IS_FULL_BUILD &&
+    getSectionHash("blog-index") === fp &&
+    existsSync(indexPath)
+  ) {
+    preserveRawHash("blog/index.html");
+    setSectionHash("blog-index", fp);
+    return;
+  }
+
   const html = buildArticleListHtml(
     posts,
     "ブログ",
@@ -215,7 +251,8 @@ export function buildIndexPage() {
     "",
     null,
   );
-  writeIfChanged(join(OUTPUT_DIR, "blog", "index.html"), html);
+  writeIfChanged(indexPath, html);
+  setSectionHash("blog-index", fp);
 }
 
 // ==========================================
@@ -227,11 +264,12 @@ export function buildArticlePages() {
   const articlesFingerprint = sha(
     [
       BUILD_STAMP,
-      sha(JSON.stringify(posts)),
+      POSTS_FINGERPRINT,
       shaFile(join(PROJECT_DIR, "scripts", "build", "blog-pages.mjs")),
       shaFile(join(PROJECT_DIR, "scripts", "build", "html.mjs")),
       shaFile(join(PROJECT_DIR, "scripts", "build", "gp-header.mjs")),
       shaFile(join(PROJECT_DIR, "scripts", "lib", "related.mjs")),
+      getUpdatesDataHash(),
     ].join(":"),
   );
   if (
@@ -241,7 +279,7 @@ export function buildArticlePages() {
     existsSync(join(OUTPUT_DIR, "blog", contentPosts[0].slug, "index.html"))
   ) {
     for (const p of contentPosts) {
-      preserveRawHashesWithPrefix(`blog/${p.slug}/`);
+      preserveRawHash(`blog/${p.slug}/index.html`);
     }
     setSectionHash("articles", articlesFingerprint);
     console.log(`📝 記事HTML: キャッシュ済スキップ (${contentPosts.length}件)`);
@@ -397,6 +435,26 @@ export function buildArticlePages() {
 
 export function buildTagPages() {
   const tagEntries = collectTags(posts);
+  curStats.tagCount = tagEntries.length;
+  if (prevStats.tagCount !== tagEntries.length) {
+    const diff =
+      prevStats.tagCount != null
+        ? ` (${tagEntries.length > prevStats.tagCount ? "+" : ""}${tagEntries.length - prevStats.tagCount})`
+        : "";
+    console.log(`🏷️  カテゴリ ${tagEntries.length}件${diff}`);
+  }
+
+  const fp = getBlogListFingerprint();
+  if (
+    !IS_FULL_BUILD &&
+    getSectionHash("blog-tags") === fp &&
+    tagEntries.length > 0 &&
+    existsSync(join(OUTPUT_DIR, "blog", "tag", tagEntries[0][0], "index.html"))
+  ) {
+    preserveRawHashesWithPrefix("blog/tag/");
+    setSectionHash("blog-tags", fp);
+    return;
+  }
 
   for (const [tag, count] of tagEntries) {
     const tagPosts = posts.filter((p) => p.tags.includes(tag));
@@ -420,19 +478,13 @@ export function buildTagPages() {
       "website",
       breadcrumbHtml,
       tag,
+      tagEntries,
     );
     writeIfChanged(join(tagDir, "index.html"), html);
   }
-  curStats.tagCount = tagEntries.length;
-  if (prevStats.tagCount !== tagEntries.length) {
-    const diff =
-      prevStats.tagCount != null
-        ? ` (${tagEntries.length > prevStats.tagCount ? "+" : ""}${tagEntries.length - prevStats.tagCount})`
-        : "";
-    console.log(`🏷️  カテゴリ ${tagEntries.length}件${diff}`);
-  }
 
   buildLegacyTagRedirects(tagEntries);
+  setSectionHash("blog-tags", fp);
 }
 
 // リブランディング等でタグ名が変わった旧URLへのリダイレクトスタブ。
@@ -474,6 +526,24 @@ function buildLegacyTagRedirects(tagEntries) {
 // ==========================================
 
 export function buildRssFeed() {
+  const feedPath = join(OUTPUT_DIR, "blog", "feed.xml");
+  const rssFingerprint = sha(
+    [
+      META_FINGERPRINT,
+      shaFile(join(PROJECT_DIR, "scripts", "build", "blog-pages.mjs")),
+      shaFile(join(PROJECT_DIR, "scripts", "build", "html.mjs")),
+    ].join(":"),
+  );
+  if (
+    !IS_FULL_BUILD &&
+    getSectionHash("blog-rss") === rssFingerprint &&
+    existsSync(feedPath)
+  ) {
+    preserveRawHash("blog/feed.xml");
+    setSectionHash("blog-rss", rssFingerprint);
+    return;
+  }
+
   const FEED_TITLE = "Gravity Portal ブログ";
   const FEED_DESC =
     "パチンコ分析・AI開発・Uber配達の個人開発ポータル Gravity Portal の最新記事";
@@ -530,6 +600,6 @@ ${items}
 </rss>
 `;
 
-  const feedPath = join(OUTPUT_DIR, "blog", "feed.xml");
   writeIfChanged(feedPath, xml);
+  setSectionHash("blog-rss", rssFingerprint);
 }

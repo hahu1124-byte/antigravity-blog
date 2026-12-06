@@ -1,9 +1,5 @@
 import { existsSync, readFileSync, readdirSync } from "fs";
 import { join } from "path";
-import matter from "gray-matter";
-import { remark } from "remark";
-import remarkGfm from "remark-gfm";
-import remarkHtml from "remark-html";
 import {
   IS_FULL_BUILD,
   getSectionHash,
@@ -15,7 +11,8 @@ import {
 } from "./cache.mjs";
 import { BUILD_STAMP, OUTPUT_DIR, PROJECT_DIR } from "./context.mjs";
 import { SITE_URL, escapeHtml } from "./html.mjs";
-import { gpHeaderBlock } from "./gp-header.mjs";
+import { getUpdatesDataHash, gpHeaderBlock } from "./gp-header.mjs";
+import { parseMarkdownFrontmatter, renderMarkdownToHtml } from "./markdown.mjs";
 
 // ==========================================
 // LAB novels ページ生成（Markdown → HTML）
@@ -27,12 +24,8 @@ const NOVELS_SRC_DIR = join(PROJECT_DIR, "src", "lab", "novels");
 /** Markdown ファイルを読んで HTML 文字列に変換 */
 export async function mdToHtml(filePath) {
   const src = readFileSync(filePath, "utf-8");
-  const { content } = matter(src);
-  const result = await remark()
-    .use(remarkGfm)
-    .use(remarkHtml, { sanitize: false })
-    .process(content);
-  return result.toString();
+  const { content } = await parseMarkdownFrontmatter(src);
+  return renderMarkdownToHtml(content);
 }
 
 /** LAB 共通ページラッパー（既存 ai-tools/index.html の構造を踏襲） */
@@ -92,7 +85,7 @@ export function labWrap({
 /** timeline.md を ## 見出しで週ごとに分割して先進的タイムラインコンソールUIのHTMLを生成 */
 export async function buildTimelineTabsHtml(filePath) {
   const src = readFileSync(filePath, "utf-8");
-  const { content } = matter(src);
+  const { content } = await parseMarkdownFrontmatter(src);
 
   // ## で始まるセクションに分割
   const parts = content.split(/(?=\n## )/);
@@ -101,21 +94,12 @@ export async function buildTimelineTabsHtml(filePath) {
 
   // 週セクションが1つ以下ならそのままHTML変換して返す
   if (sections.length <= 1) {
-    const result = await remark()
-      .use(remarkGfm)
-      .use(remarkHtml, { sanitize: false })
-      .process(content);
-    return result.toString();
+    return renderMarkdownToHtml(content);
   }
 
   // preamble をHTML変換
   const preambleHtml = preamble.trim()
-    ? (
-        await remark()
-          .use(remarkGfm)
-          .use(remarkHtml, { sanitize: false })
-          .process(preamble)
-      ).toString()
+    ? await renderMarkdownToHtml(preamble)
     : "";
 
   // 各セクションのメタデータとHTMLをパース
@@ -177,10 +161,7 @@ export async function buildTimelineTabsHtml(filePath) {
       }
     }
 
-    const result = await remark()
-      .use(remarkGfm)
-      .use(remarkHtml, { sanitize: false })
-      .process(section);
+    const html = await renderMarkdownToHtml(section);
 
     rawWeekData.push({
       title,
@@ -192,7 +173,7 @@ export async function buildTimelineTabsHtml(filePath) {
       monthKey,
       monthLabel,
       epLabel,
-      html: result.toString(),
+      html,
     });
   }
 
@@ -871,10 +852,12 @@ export async function buildSettingsPages() {
     .sort();
   const settingsFingerprint = sha(
     [
+      BUILD_STAMP,
       ...files.map((f) => `${f}:${shaFile(join(settingsSrcDir, f))}`),
       shaFile(join(PROJECT_DIR, "scripts", "build", "novels-pages.mjs")),
       shaFile(join(PROJECT_DIR, "scripts", "build", "gp-header.mjs")),
       shaFile(join(PROJECT_DIR, "scripts", "build", "html.mjs")),
+      getUpdatesDataHash(),
     ].join(":"),
   );
   if (
@@ -894,13 +877,8 @@ export async function buildSettingsPages() {
   for (const file of files) {
     const filePath = join(settingsSrcDir, file);
     const src = readFileSync(filePath, "utf-8");
-    const { content, data } = matter(src);
-    const html = (
-      await remark()
-        .use(remarkGfm)
-        .use(remarkHtml, { sanitize: false })
-        .process(content)
-    ).toString();
+    const { content, data } = await parseMarkdownFrontmatter(src);
+    const html = await renderMarkdownToHtml(content);
     const slug = file.replace(/\.md$/, "");
     settings.push({
       slug,
@@ -1020,12 +998,14 @@ export async function buildNovelsPages() {
 
   const novelsFingerprint = sha(
     [
+      BUILD_STAMP,
       shaFile(join(NOVELS_SRC_DIR, "intro.md")),
       shaFile(join(NOVELS_SRC_DIR, "structure.md")),
       shaFile(join(NOVELS_SRC_DIR, "timeline.md")),
       shaFile(join(PROJECT_DIR, "scripts", "build", "novels-pages.mjs")),
       shaFile(join(PROJECT_DIR, "scripts", "build", "gp-header.mjs")),
       shaFile(join(PROJECT_DIR, "scripts", "build", "html.mjs")),
+      getUpdatesDataHash(),
     ].join(":"),
   );
   if (

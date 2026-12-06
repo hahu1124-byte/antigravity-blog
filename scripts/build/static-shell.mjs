@@ -1,8 +1,17 @@
 import { existsSync, readFileSync, readdirSync } from "fs";
 import { extname, join } from "path";
-import { writeIfChanged } from "./cache.mjs";
-import { BUILD_STAMP, OUTPUT_DIR } from "./context.mjs";
-import { gpHeaderBlock } from "./gp-header.mjs";
+import {
+  IS_FULL_BUILD,
+  getSectionHash,
+  hasMutationsUnderPrefixes,
+  preserveRawHashesWithPrefix,
+  setSectionHash,
+  sha,
+  shaFile,
+  writeIfChanged,
+} from "./cache.mjs";
+import { BUILD_STAMP, OUTPUT_DIR, PROJECT_DIR } from "./context.mjs";
+import { getUpdatesDataHash, gpHeaderBlock } from "./gp-header.mjs";
 
 // src の GAME・LAB の静的ページは、共通ヘッダーの位置にこの 1 行だけを書く。
 // ビルドがここへ正本のヘッダー（gp-header.mjs）を入れ、背景の部品も足す。
@@ -131,6 +140,27 @@ function verifyEnhancedHtml(html, path) {
  * （旧ヘッダー・目印の残りもここで見るので、別に読み直さない）。
  */
 export function enhanceStaticShellPages() {
+  const shellFingerprint = sha(
+    [
+      BUILD_STAMP,
+      shaFile(join(PROJECT_DIR, "scripts", "build", "static-shell.mjs")),
+      shaFile(join(PROJECT_DIR, "scripts", "build", "gp-header.mjs")),
+      getUpdatesDataHash(),
+    ].join(":"),
+  );
+  if (
+    !IS_FULL_BUILD &&
+    getSectionHash("static-shell") === shellFingerprint &&
+    !hasMutationsUnderPrefixes(["game/", "lab/"]) &&
+    existsSync(join(OUTPUT_DIR, "game", "index.html"))
+  ) {
+    preserveRawHashesWithPrefix("game/");
+    preserveRawHashesWithPrefix("lab/");
+    setSectionHash("static-shell", shellFingerprint);
+    console.log("🧭 共通シェル: キャッシュ済スキップ");
+    return;
+  }
+
   const roots = [join(OUTPUT_DIR, "game"), join(OUTPUT_DIR, "lab")];
   const htmlFiles = roots.flatMap(listHtmlFiles);
   let eligibleCount = 0;
@@ -169,6 +199,7 @@ export function enhanceStaticShellPages() {
     if (needsHeader) replacedCount += 1;
   }
 
+  setSectionHash("static-shell", shellFingerprint);
   const cacheNote =
     skippedCount > 0 ? ` / 未変更スキップ ${skippedCount}件` : "";
   console.log(

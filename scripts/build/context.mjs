@@ -2,7 +2,14 @@ import { readFileSync, writeFileSync, mkdirSync, existsSync, readdirSync } from 
 import { join, dirname, resolve } from "path";
 import { fileURLToPath } from "url";
 import dotenv from "dotenv";
-import { initBuildCache, syncDirIncremental, writeIfChanged } from "./cache.mjs";
+import {
+  initBuildCache,
+  sha,
+  shaFile,
+  syncDirIncremental,
+  writeIfChanged,
+} from "./cache.mjs";
+import { serializeBlogData, sortBlogPosts } from "../lib/blog-data.mjs";
 
 dotenv.config();
 
@@ -10,11 +17,30 @@ export const PROJECT_DIR = dirname(
   dirname(dirname(fileURLToPath(import.meta.url))),
 );
 
-// ビルド日付スタンプ（YYYYMMDD）— キャッシュバスターに使用。同日複数回ビルドでもHTMLが変わらない
-export const BUILD_STAMP = new Date()
+// 日付文字列（YYYYMMDD）— 機種ページの更新日フォールバックや stats.json 用
+export const BUILD_DATE_STAMP = new Date()
   .toISOString()
   .split("T")[0]
   .replace(/-/g, "");
+
+function computeAssetStamp() {
+  const parts = [];
+  const cssSrc = join(PROJECT_DIR, "src", "styles.css");
+  if (existsSync(cssSrc)) {
+    const manifest = readFileSync(cssSrc, "utf-8");
+    parts.push(sha(manifest));
+    for (const m of manifest.matchAll(/@import\s+url\(["']([^"']+)["']\);/g)) {
+      parts.push(shaFile(resolve(dirname(cssSrc), m[1])));
+    }
+  }
+  parts.push(shaFile(join(PROJECT_DIR, "src", "scripts", "hero-bg.js")));
+  parts.push(shaFile(join(PROJECT_DIR, "src", "machine-db", "machine-db.css")));
+  parts.push(shaFile(join(PROJECT_DIR, "src", "machine-db", "machine-db.js")));
+  return sha(parts.join(":")).slice(0, 8);
+}
+
+// キャッシュバスター用スタンプ（アセット内容が変わった時のみ変化し、日付跨ぎで全HTMLを無効化しない）
+export const BUILD_STAMP = computeAssetStamp();
 
 import { parseFrontmatter } from "../lib/frontmatter.mjs";
 
@@ -76,12 +102,7 @@ function scanArticles() {
   }
 
   // 日付降順（最新順）、同日ならslug降順でソート
-  articlePosts.sort((a, b) => {
-    if (a.date !== b.date) return b.date.localeCompare(a.date);
-    return b.slug.localeCompare(a.slug);
-  });
-
-  return articlePosts;
+  return sortBlogPosts(articlePosts);
 }
 
 export const posts = scanArticles();
@@ -115,7 +136,9 @@ export const metaOnly = posts.map(
     ...(dateModified ? { dateModified } : {}),
   }),
 );
-const metaJson = JSON.stringify(metaOnly, null, 2) + "\n";
+const metaJson = serializeBlogData(metaOnly);
+export const META_FINGERPRINT = sha(metaJson);
+export const POSTS_FINGERPRINT = sha(JSON.stringify(posts));
 writeIfChanged(join(OUTPUT_DIR, "blog-data.json"), metaJson);
 if (!existsSync(BLOG_DATA_PATH) || readFileSync(BLOG_DATA_PATH, "utf-8") !== metaJson) {
   writeFileSync(BLOG_DATA_PATH, metaJson, "utf-8");

@@ -4,12 +4,17 @@ import {
   readdirSync,
 } from "fs";
 import { join } from "path";
-import matter from "gray-matter";
-import { remark } from "remark";
-import remarkGfm from "remark-gfm";
-import remarkHtml from "remark-html";
-import { writeIfChanged } from "./cache.mjs";
-import { OUTPUT_DIR, PROJECT_DIR } from "./context.mjs";
+import {
+  IS_FULL_BUILD,
+  getSectionHash,
+  preserveRawHashesWithPrefix,
+  setSectionHash,
+  sha,
+  shaFile,
+  writeIfChanged,
+} from "./cache.mjs";
+import { BUILD_STAMP, OUTPUT_DIR, PROJECT_DIR } from "./context.mjs";
+import { getUpdatesDataHash } from "./gp-header.mjs";
 import {
   DEFAULT_OG_IMAGE,
   SITE_URL,
@@ -18,6 +23,7 @@ import {
   getNinjaAdHtml,
   htmlHead,
 } from "./html.mjs";
+import { parseMarkdownFrontmatter, renderMarkdownToHtml } from "./markdown.mjs";
 
 // ==========================================
 // ブログ小説本文ページ生成（/blog/novels/）
@@ -147,13 +153,8 @@ async function loadSeries() {
   const seriesPath = join(NOVEL_SRC_DIR, "_series.md");
   if (!existsSync(seriesPath)) return null;
   const raw = stripBom(readFileSync(seriesPath, "utf-8"));
-  const { content, data } = matter(raw);
-  const introHtml = (
-    await remark()
-      .use(remarkGfm)
-      .use(remarkHtml, { sanitize: false })
-      .process(content)
-  ).toString();
+  const { content, data } = await parseMarkdownFrontmatter(raw);
+  const introHtml = await renderMarkdownToHtml(content);
   return {
     title: data.title || "",
     subtitle: data.subtitle || "",
@@ -165,18 +166,19 @@ async function loadSeries() {
   };
 }
 
-function loadEpisodes() {
+async function loadEpisodes() {
   const files = readdirSync(NOVEL_SRC_DIR).filter(
     (f) => f.endsWith(".md") && !f.startsWith("_"),
   );
 
-  const episodes = files.map((file) => {
+  const episodes = [];
+  for (const file of files) {
     const raw = stripBom(readFileSync(join(NOVEL_SRC_DIR, file), "utf-8"));
-    const { content, data } = matter(raw);
+    const { content, data } = await parseMarkdownFrontmatter(raw);
     const { html, charCount } = renderEpisodeBody(content);
     const slug = data.slug || file.replace(/\.md$/, "");
     warnUnconvertedNotation(slug, html);
-    return {
+    episodes.push({
       episode: Number(data.episode) || 0,
       slug,
       title: data.title || slug,
@@ -192,8 +194,8 @@ function loadEpisodes() {
       bodyHtml: html,
       charCount,
       readMinutes: Math.max(1, Math.round(charCount / 550)),
-    };
-  });
+    });
+  }
 
   episodes.sort((a, b) => a.episode - b.episode); // 数値ソート必須（ep10 < ep2 事故防止）
   return episodes;
@@ -461,14 +463,39 @@ export async function buildBlogNovelPages() {
     console.log("⏭️  src/novels/ なし — 小説本文ページ生成スキップ");
     return;
   }
+  const mdFiles = readdirSync(NOVEL_SRC_DIR)
+    .filter((f) => f.endsWith(".md"))
+    .sort();
+  const blogNovelsFingerprint = sha(
+    [
+      BUILD_STAMP,
+      ...mdFiles.map((f) => `${f}:${shaFile(join(NOVEL_SRC_DIR, f))}`),
+      shaFile(join(PROJECT_DIR, "scripts", "build", "blog-novels.mjs")),
+      shaFile(join(PROJECT_DIR, "scripts", "build", "html.mjs")),
+      shaFile(join(PROJECT_DIR, "scripts", "build", "gp-header.mjs")),
+      getUpdatesDataHash(),
+    ].join(":"),
+  );
+  if (
+    !IS_FULL_BUILD &&
+    getSectionHash("blog-novels") === blogNovelsFingerprint &&
+    existsSync(join(NOVEL_OUT_DIR, "index.html"))
+  ) {
+    preserveRawHashesWithPrefix("blog/novels/");
+    setSectionHash("blog-novels", blogNovelsFingerprint);
+    console.log("📕 小説本文ページ: キャッシュ済スキップ");
+    return;
+  }
+
   const series = await loadSeries();
-  const episodes = loadEpisodes();
+  const episodes = await loadEpisodes();
   if (episodes.length === 0) {
     console.log("⏭️  エピソード0件 — 小説本文ページ生成スキップ");
     return;
   }
   const idxChanged = buildNovelIndexPage(series, episodes);
   const epWritten = buildNovelEpisodePages(series, episodes);
+  setSectionHash("blog-novels", blogNovelsFingerprint);
   const totalChars = episodes.reduce((s, e) => s + e.charCount, 0);
   if (idxChanged || epWritten > 0) {
     console.log(

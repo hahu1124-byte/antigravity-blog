@@ -3,12 +3,13 @@
  * blog-data.json → 静的HTML生成スクリプト
  * GitHub Pages用のブログサイトを生成する
  */
-import { writeFileSync } from "fs";
+import { existsSync, writeFileSync } from "fs";
 import { IS_FULL_BUILD, saveBuildCache } from "./scripts/build/cache.mjs";
 import {
   BUILD_STATS_PATH,
   OUTPUT_DIR,
   curStats,
+  prevStats,
 } from "./scripts/build/context.mjs";
 import {
   buildArticlePages,
@@ -47,12 +48,18 @@ await buildBlogNovelPages();
 enhanceStaticShellPages();
 
 // ビルド後処理
-await minifyAssets();
-checkInternalLinks();
+const distInventory = await minifyAssets();
+checkInternalLinks(distInventory);
 checkDuplicateArticles();
 
-// 今回のビルド統計と差分キャッシュを保存
-writeFileSync(BUILD_STATS_PATH, JSON.stringify(curStats), "utf-8");
+// 今回のビルド統計と差分キャッシュを保存（変化時のみ書込）
+if (
+  IS_FULL_BUILD ||
+  !existsSync(BUILD_STATS_PATH) ||
+  JSON.stringify(prevStats) !== JSON.stringify(curStats)
+) {
+  writeFileSync(BUILD_STATS_PATH, JSON.stringify(curStats), "utf-8");
+}
 saveBuildCache();
 
 const elapsedSec = ((Date.now() - buildStartMs) / 1000).toFixed(1);

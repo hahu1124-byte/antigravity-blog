@@ -10,7 +10,7 @@ import {
 import { createHash } from "crypto";
 import { dirname, join, relative } from "path";
 
-export const BUILD_CACHE_VERSION = 1;
+export const BUILD_CACHE_VERSION = 2;
 export const IS_FULL_BUILD =
   process.argv.includes("--full") || process.env.CI === "true";
 
@@ -29,8 +29,11 @@ let curCache = {
   sections: {},
 };
 let cacheInitialized = false;
+let cacheDirty = false;
 // このビルドの中で既に書き出したファイル（同じビルドで 2 回書かれるページ用）
 const writtenThisBuild = new Set();
+// このビルドの中で実際にコピーしたファイル（game/ / lab/ の変更検知用）
+const copiedThisBuild = new Set();
 
 export function sha(content) {
   return createHash("sha256").update(content).digest("hex").slice(0, 12);
@@ -49,6 +52,15 @@ export function initBuildCache(outputDir) {
   if (cacheInitialized && outputDirRef === outputDir) return;
   outputDirRef = outputDir;
   cachePath = join(outputDir, ".build-cache.json");
+  cacheDirty = false;
+  writtenThisBuild.clear();
+  copiedThisBuild.clear();
+  prevCache = {
+    __cacheVersion: BUILD_CACHE_VERSION,
+    rawHashes: {},
+    copiedFiles: {},
+    sections: {},
+  };
   curCache = {
     __cacheVersion: BUILD_CACHE_VERSION,
     rawHashes: {},
@@ -65,10 +77,15 @@ export function initBuildCache(outputDir) {
           copiedFiles: parsed.copiedFiles || {},
           sections: parsed.sections || {},
         };
+      } else {
+        cacheDirty = true;
       }
     } catch {
       /* 破損時は空キャッシュで続行 */
+      cacheDirty = true;
     }
+  } else {
+    cacheDirty = true;
   }
   cacheInitialized = true;
 }
@@ -78,7 +95,16 @@ export function getSectionHash(name) {
 }
 
 export function setSectionHash(name, hash) {
+  if (prevCache.sections[name] !== hash) {
+    cacheDirty = true;
+  }
   curCache.sections[name] = hash;
+}
+
+export function preserveRawHash(rel) {
+  if (rel in prevCache.rawHashes && !(rel in curCache.rawHashes)) {
+    curCache.rawHashes[rel] = prevCache.rawHashes[rel];
+  }
 }
 
 export function preserveRawHashesWithPrefix(prefix) {
@@ -87,6 +113,20 @@ export function preserveRawHashesWithPrefix(prefix) {
       curCache.rawHashes[k] = v;
     }
   }
+}
+
+export function hasBuildMutations() {
+  return writtenThisBuild.size > 0 || copiedThisBuild.size > 0;
+}
+
+export function hasMutationsUnderPrefixes(prefixes) {
+  for (const rel of writtenThisBuild) {
+    if (prefixes.some((p) => rel.startsWith(p))) return true;
+  }
+  for (const rel of copiedThisBuild) {
+    if (prefixes.some((p) => rel.startsWith(p))) return true;
+  }
+  return false;
 }
 
 /**
@@ -114,6 +154,7 @@ export function writeIfChanged(filePath, content) {
   writeFileSync(filePath, content, "utf-8");
   curCache.rawHashes[rel] = h;
   writtenThisBuild.add(rel);
+  cacheDirty = true;
   return true;
 }
 
@@ -149,6 +190,8 @@ export function syncDirIncremental(srcDir, dstDir, options = {}) {
         mkdirSync(dirname(dstPath), { recursive: true });
         copyFileSync(srcPath, dstPath);
         curCache.copiedFiles[rel] = sig;
+        copiedThisBuild.add(rel);
+        cacheDirty = true;
         copied++;
       }
     }
@@ -160,6 +203,17 @@ export function syncDirIncremental(srcDir, dstDir, options = {}) {
 
 export function saveBuildCache() {
   if (!cacheInitialized) return;
+  const needsSave =
+    IS_FULL_BUILD ||
+    !existsSync(cachePath) ||
+    cacheDirty ||
+    Object.keys(curCache.rawHashes).length !==
+      Object.keys(prevCache.rawHashes).length ||
+    Object.keys(curCache.copiedFiles).length !==
+      Object.keys(prevCache.copiedFiles).length ||
+    Object.keys(curCache.sections).length !==
+      Object.keys(prevCache.sections).length;
+  if (!needsSave) return;
   mkdirSync(dirname(cachePath), { recursive: true });
   writeFileSync(cachePath, JSON.stringify(curCache), "utf-8");
 }

@@ -33,8 +33,14 @@ jobs:
         with:
           python-version: '3.x'
 
+      - name: Cache pip packages
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/pip
+          key: ${{ runner.os }}-pip-curl-cffi-v1
+
       - name: Install curl_cffi
-        run: pip install curl_cffi
+        run: pip install --cache-dir ~/.cache/pip curl_cffi
 
       - name: Update gas price cache
         run: node scripts/update-gas-price.cjs

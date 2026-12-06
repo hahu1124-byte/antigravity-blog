@@ -21,6 +21,7 @@ import {
   renderAutoPhotoOg,
 } from "./lib/og-bg.mjs";
 import { stringifyFrontmatter } from "./lib/frontmatter.mjs";
+import { serializeBlogData } from "./lib/blog-data.mjs";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(__dirname, "..");
@@ -677,7 +678,7 @@ function updateBlogData(title, ogImageRel) {
   }
 
   if (!DRY_RUN) {
-    fs.writeFileSync(blogDataPath, JSON.stringify(data, null, 2));
+    fs.writeFileSync(blogDataPath, serializeBlogData(data));
     log("📋 blog-data.json 更新完了");
   } else {
     log("📋 [dry-run] blog-data.json 更新スキップ");

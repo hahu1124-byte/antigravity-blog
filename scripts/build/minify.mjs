@@ -2,10 +2,17 @@ import { existsSync, readFileSync, statSync, writeFileSync } from "fs";
 import { readFile, writeFile } from "fs/promises";
 import { extname, join, relative } from "path";
 import { createHash } from "crypto";
-import { transform } from "esbuild";
 import { readdirSync } from "fs";
 import { IS_FULL_BUILD } from "./cache.mjs";
 import { OUTPUT_DIR } from "./context.mjs";
+
+let _esbuildTransform = null;
+async function getEsbuildTransform() {
+  if (!_esbuildTransform) {
+    _esbuildTransform = (await import("esbuild")).transform;
+  }
+  return _esbuildTransform;
+}
 
 // ==========================================
 // CSS / JS / HTML Minify（ビルド後処理）
@@ -39,21 +46,61 @@ async function runPool(items, concurrency, worker) {
 }
 
 export function loadMinifyCache() {
-  if (existsSync(MINIFY_CACHE_PATH)) {
+  if (!IS_FULL_BUILD && existsSync(MINIFY_CACHE_PATH)) {
     try {
       const parsed = JSON.parse(readFileSync(MINIFY_CACHE_PATH, "utf-8"));
       if (parsed && parsed.__cacheVersion === MINIFY_CACHE_VERSION) {
         return parsed;
       }
-      return {};
+      return null;
     } catch {
-      return {};
+      return null;
     }
   }
-  return {};
+  return null;
 }
 
-/** dist内の全ファイルを再帰的に取得 */
+const INTERNAL_CACHE_NAMES = new Set([
+  ".build-cache.json",
+  ".minify-cache.json",
+  ".links-cache.json",
+  ".build-stats.json",
+]);
+
+/** dist内の全ファイル・拡張子別一覧を1パスで収集 */
+export function collectDistAssets(dir) {
+  const cssFiles = [];
+  const jsFiles = [];
+  const htmlFiles = [];
+  const allRelSet = new Set();
+  const rootDirs = [];
+  if (!existsSync(dir)) {
+    return { cssFiles, jsFiles, htmlFiles, allRelSet, rootDirs };
+  }
+
+  function walk(curDir, isRoot) {
+    for (const entry of readdirSync(curDir, { withFileTypes: true })) {
+      const fullPath = join(curDir, entry.name);
+      if (entry.isDirectory()) {
+        if (isRoot) rootDirs.push(entry.name);
+        walk(fullPath, false);
+        continue;
+      }
+      if (isRoot && INTERNAL_CACHE_NAMES.has(entry.name)) continue;
+      const rel = relative(dir, fullPath).replace(/\\/g, "/");
+      allRelSet.add(rel);
+      const ext = extname(entry.name).toLowerCase();
+      if (ext === ".css") cssFiles.push(fullPath);
+      else if (ext === ".js") jsFiles.push(fullPath);
+      else if (ext === ".html") htmlFiles.push(fullPath);
+    }
+  }
+
+  walk(dir, true);
+  return { cssFiles, jsFiles, htmlFiles, allRelSet, rootDirs };
+}
+
+/** dist内の全ファイルを再帰的に取得（後方互換用） */
 export function collectFiles(dir, exts) {
   const results = [];
   if (!existsSync(dir)) return results;
@@ -78,6 +125,7 @@ async function transformInline(code, loader, transformCache) {
   if (transformCache.has(key)) {
     return transformCache.get(key);
   }
+  const transform = await getEsbuildTransform();
   const r = await transform(code, { loader, minify: true });
   transformCache.set(key, r.code);
   return r.code;
@@ -129,13 +177,15 @@ export async function minifyHtmlContent(html, transformCache = new Map()) {
 }
 
 export async function minifyAssets() {
-  const cache = loadMinifyCache();
+  const loadedCache = loadMinifyCache();
+  const cache = loadedCache || {};
+  let cacheDirty = IS_FULL_BUILD || !loadedCache;
   const newCache = { __cacheVersion: MINIFY_CACHE_VERSION };
   const transformCache = new Map();
 
-  const cssFiles = collectFiles(OUTPUT_DIR, [".css"]);
-  const jsFiles = collectFiles(OUTPUT_DIR, [".js"]);
-  const htmlFiles = collectFiles(OUTPUT_DIR, [".html"]);
+  const { cssFiles, jsFiles, htmlFiles, allRelSet, rootDirs } =
+    collectDistAssets(OUTPUT_DIR);
+  const htmlSigs = new Map();
 
   let totalSaved = 0,
     minified = 0,
@@ -160,12 +210,14 @@ export async function minifyAssets() {
 
     if (!IS_FULL_BUILD && cached && cached.hash === hash) {
       newCache[file] = { hash, sig };
+      cacheDirty = true;
       skipped++;
       return;
     }
 
     const originalSize = Buffer.byteLength(original, "utf-8");
     try {
+      const transform = await getEsbuildTransform();
       const result = await transform(original, {
         loader: ext === ".css" ? "css" : "js",
         minify: true,
@@ -181,22 +233,26 @@ export async function minifyAssets() {
       } else {
         newCache[file] = { hash, sig };
       }
+      cacheDirty = true;
     } catch (e) {
       console.warn(
         `⚠️  minify失敗 [${ext}] ${relative(OUTPUT_DIR, file)}: ${e.message}`,
       );
       errors++;
       newCache[file] = { hash, sig };
+      cacheDirty = true;
     }
   });
 
   // HTML（インラインCSS/JS圧縮 + タグ間空白削減・並列実行）
   await runPool(htmlFiles, MINIFY_CONCURRENCY, async (file) => {
+    const rel = relative(OUTPUT_DIR, file).replace(/\\/g, "/");
     const sig = getFileSig(file);
     const cached = cache[file];
 
     if (!IS_FULL_BUILD && cached && cached.sig === sig) {
       newCache[file] = cached;
+      htmlSigs.set(rel, sig);
       skipped++;
       return;
     }
@@ -206,6 +262,8 @@ export async function minifyAssets() {
 
     if (!IS_FULL_BUILD && cached && cached.hash === hash) {
       newCache[file] = { hash, sig };
+      htmlSigs.set(rel, sig);
+      cacheDirty = true;
       skipped++;
       return;
     }
@@ -222,22 +280,32 @@ export async function minifyAssets() {
         minified++;
         minifiedFiles.push(relative(OUTPUT_DIR, file));
         // minify後（ビーコン注入後）のハッシュとstatを保存する
-        newCache[file] = { hash: sha(minifiedHtml), sig: getFileSig(file) };
+        const nextSig = getFileSig(file);
+        newCache[file] = { hash: sha(minifiedHtml), sig: nextSig };
+        htmlSigs.set(rel, nextSig);
       } else {
         newCache[file] = { hash, sig };
+        htmlSigs.set(rel, sig);
       }
+      cacheDirty = true;
     } catch (e) {
       console.warn(
         `⚠️  minify失敗 [html] ${relative(OUTPUT_DIR, file)}: ${e.message}`,
       );
       errors++;
       newCache[file] = { hash, sig };
+      htmlSigs.set(rel, sig);
+      cacheDirty = true;
     }
   });
 
-  writeFileSync(MINIFY_CACHE_PATH, JSON.stringify(newCache), "utf-8");
+  if (
+    cacheDirty ||
+    Object.keys(newCache).length !== Object.keys(cache).length
+  ) {
+    writeFileSync(MINIFY_CACHE_PATH, JSON.stringify(newCache), "utf-8");
+  }
 
-  const total = cssFiles.length + jsFiles.length + htmlFiles.length;
   const errMsg = errors > 0 ? ` ⚠️ ${errors}件失敗` : "";
   if (minified === 0) {
     console.log(`🗜️  変更なし (${skipped}件キャッシュ済${errMsg})`);
@@ -251,4 +319,6 @@ export async function minifyAssets() {
       `🗜️  +${minified}件 minify (${(totalSaved / 1024).toFixed(1)}KB削減): ${preview}${errMsg}`,
     );
   }
+
+  return { minified, htmlFiles, htmlSigs, allRelSet, rootDirs };
 }

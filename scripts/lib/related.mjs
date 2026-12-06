@@ -71,24 +71,42 @@ export function jaccard(setA, setB) {
   return union === 0 ? 0 : inter / union;
 }
 
-function daysBetween(dateA, dateB) {
-  const a = new Date(`${String(dateA).slice(0, 10)}T00:00:00Z`).getTime();
-  const b = new Date(`${String(dateB).slice(0, 10)}T00:00:00Z`).getTime();
-  if (Number.isNaN(a) || Number.isNaN(b)) return 365;
-  return Math.abs(a - b) / (1000 * 60 * 60 * 24);
+function parseDateMs(dateStr) {
+  return new Date(`${String(dateStr).slice(0, 10)}T00:00:00Z`).getTime();
 }
 
-function recencyScore(dateA, dateB) {
-  const days = daysBetween(dateA, dateB);
+const featureCache = new WeakMap();
+
+function getPostFeatures(post) {
+  let feat = featureCache.get(post);
+  if (!feat) {
+    feat = {
+      tagSet: new Set(post.tags || []),
+      titleBigrams: bigrams(post.title),
+      timeMs: parseDateMs(post.date),
+      series: seriesKey(post),
+    };
+    featureCache.set(post, feat);
+  }
+  return feat;
+}
+
+function recencyScoreMs(timeA, timeB) {
+  if (Number.isNaN(timeA) || Number.isNaN(timeB)) return 0;
+  const days = Math.abs(timeA - timeB) / (1000 * 60 * 60 * 24);
   return 1 - Math.min(days / 365, 1);
+}
+
+function similarityFromFeatures(fa, fb) {
+  const tagJaccard = jaccard(fa.tagSet, fb.tagSet);
+  const titleDice = diceCoefficient(fa.titleBigrams, fb.titleBigrams);
+  const recency = recencyScoreMs(fa.timeMs, fb.timeMs);
+  return 0.6 * tagJaccard + 0.3 * titleDice + 0.1 * recency;
 }
 
 /** 2記事間の類似度スコア（0〜1） */
 export function similarity(a, b) {
-  const tagJaccard = jaccard(new Set(a.tags || []), new Set(b.tags || []));
-  const titleDice = diceCoefficient(bigrams(a.title), bigrams(b.title));
-  const recency = recencyScore(a.date, b.date);
-  return 0.6 * tagJaccard + 0.3 * titleDice + 0.1 * recency;
+  return similarityFromFeatures(getPostFeatures(a), getPostFeatures(b));
 }
 
 const DEFAULT_RELATED_LIMIT = 3;
@@ -104,10 +122,19 @@ export function findRelated(post, allPosts, opts = {}) {
   const limit = opts.limit ?? DEFAULT_RELATED_LIMIT;
   const threshold = opts.threshold ?? DEFAULT_RELATED_THRESHOLD;
   const excludeSlugs = new Set(opts.excludeSlugs || []);
+  const postFeat = getPostFeatures(post);
 
   const scored = allPosts
     .filter((p) => p.slug !== post.slug && !excludeSlugs.has(p.slug))
-    .map((p) => ({ post: p, score: similarity(post, p) }))
+    .map((p) => ({
+      post: p,
+      feat: getPostFeatures(p),
+    }))
+    .map(({ post: p, feat }) => ({
+      post: p,
+      series: feat.series,
+      score: similarityFromFeatures(postFeat, feat),
+    }))
     .filter((x) => x.score >= threshold)
     .sort((a, b) => b.score - a.score);
 
@@ -115,9 +142,8 @@ export function findRelated(post, allPosts, opts = {}) {
   // （自分自身がシリーズ記事かどうかに関わらず、候補プールが同一シリーズで埋まるのを防ぐ）
   const picked = [];
   const seriesCounts = new Map();
-  for (const { post: candidate, score } of scored) {
+  for (const { post: candidate, series: candSeriesKey, score } of scored) {
     if (picked.length >= limit) break;
-    const candSeriesKey = seriesKey(candidate);
     if (candSeriesKey) {
       const count = seriesCounts.get(candSeriesKey) || 0;
       if (count >= 1) continue;
@@ -133,13 +159,17 @@ export function findRelated(post, allPosts, opts = {}) {
  */
 export function findDuplicates(allPosts, opts = {}) {
   const threshold = opts.threshold ?? DEFAULT_DUP_THRESHOLD;
-  const nonSeries = allPosts.filter((p) => seriesKey(p) === null);
+  const nonSeries = allPosts
+    .map((p) => ({ post: p, feat: getPostFeatures(p) }))
+    .filter((x) => x.feat.series === null);
   const pairs = [];
   for (let i = 0; i < nonSeries.length; i++) {
+    const a = nonSeries[i];
     for (let j = i + 1; j < nonSeries.length; j++) {
-      const score = similarity(nonSeries[i], nonSeries[j]);
+      const b = nonSeries[j];
+      const score = similarityFromFeatures(a.feat, b.feat);
       if (score >= threshold) {
-        pairs.push({ a: nonSeries[i], b: nonSeries[j], score });
+        pairs.push({ a: a.post, b: b.post, score });
       }
     }
   }
