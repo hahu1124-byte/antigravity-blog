@@ -6,3 +6,4 @@ scripts/gas-archive/
 dist/
 dist-preview/
 data/gemini-profile/
+__pycache__/

@@ -1,0 +1,99 @@
+{
+  "_説明": "配達の記事の末尾の Amazon 枠に出す品。天気（generate-uber-daily.mjs の getWeatherType の種類）の品を先に、足りない分を季節→いつもの品で埋める。選び方は scripts/lib/gear-picks.mjs",
+  "maxItems": 4,
+  "defaultHeading": "🚗 配達に役立つアイテム",
+  "base": [
+    { "title": "モバイルバッテリー", "search": "モバイルバッテリー 大容量", "emoji": "🔋" },
+    { "title": "スマホホルダー", "search": "スマホホルダー 車用", "emoji": "📱" },
+    { "title": "保温バッグ", "search": "デリバリー 保温バッグ", "emoji": "🧊" }
+  ],
+  "weather": {
+    "rainy": {
+      "label": "雨",
+      "heading": "☔ 雨の日の配達に備えるアイテム",
+      "items": [
+        { "title": "レインウェア（上下）", "search": "レインウェア 上下 バイク 配達", "emoji": "🧥" },
+        { "title": "防水スマホケース", "search": "防水 スマホケース バイク 自転車", "emoji": "📱" },
+        { "title": "配達バッグのレインカバー", "search": "配達バッグ レインカバー", "emoji": "🎒" }
+      ]
+    },
+    "storm": {
+      "label": "荒れた天気",
+      "heading": "⛈️ 荒れた天気の日の配達に備えるアイテム",
+      "items": [
+        { "title": "レインウェア（上下）", "search": "レインウェア 上下 バイク 配達", "emoji": "🧥" },
+        { "title": "防水スマホケース", "search": "防水 スマホケース バイク 自転車", "emoji": "📱" },
+        { "title": "配達バッグのレインカバー", "search": "配達バッグ レインカバー", "emoji": "🎒" }
+      ]
+    },
+    "snow": {
+      "label": "雪",
+      "heading": "❄️ 雪の日の配達に備えるアイテム",
+      "items": [
+        { "title": "靴の滑り止め", "search": "靴 滑り止め 簡易 スパイク", "emoji": "👟" },
+        { "title": "スマホ対応の防寒手袋", "search": "防寒 手袋 スマホ対応 防水", "emoji": "🧤" },
+        { "title": "貼るカイロ", "search": "貼るカイロ", "emoji": "🔥" }
+      ]
+    },
+    "cold": {
+      "label": "寒さ",
+      "heading": "🥶 寒い日の配達に備えるアイテム",
+      "items": [
+        { "title": "スマホ対応の防寒手袋", "search": "防寒 手袋 スマホ対応 防水", "emoji": "🧤" },
+        { "title": "ネックウォーマー", "search": "ネックウォーマー 防風", "emoji": "🧣" },
+        { "title": "貼るカイロ", "search": "貼るカイロ", "emoji": "🔥" }
+      ]
+    },
+    "hot": {
+      "label": "猛暑",
+      "heading": "🥵 暑い日の配達に備えるアイテム",
+      "items": [
+        { "title": "ネッククーラー", "search": "ネッククーラー", "emoji": "🧊" },
+        { "title": "冷感タオル", "search": "冷感タオル", "emoji": "🧻" },
+        { "title": "経口補水液", "search": "経口補水液", "emoji": "🥤" }
+      ]
+    }
+  },
+  "season": [
+    {
+      "months": [12, 1, 2],
+      "heading": "❄️ 冬の配達に備えるアイテム",
+      "items": [
+        { "title": "スマホ対応の防寒手袋", "search": "防寒 手袋 スマホ対応 防水", "emoji": "🧤" },
+        { "title": "ネックウォーマー", "search": "ネックウォーマー 防風", "emoji": "🧣" }
+      ]
+    },
+    {
+      "months": [3, 4, 5],
+      "heading": "🌸 春の配達に役立つアイテム",
+      "items": [
+        { "title": "花粉対策メガネ", "search": "花粉 メガネ", "emoji": "👓" },
+        { "title": "薄手のウインドブレーカー", "search": "ウインドブレーカー 薄手 撥水", "emoji": "🧥" }
+      ]
+    },
+    {
+      "months": [6],
+      "heading": "☔ 梅雨の配達に備えるアイテム",
+      "items": [
+        { "title": "レインウェア（上下）", "search": "レインウェア 上下 バイク 配達", "emoji": "🧥" },
+        { "title": "防水スマホケース", "search": "防水 スマホケース バイク 自転車", "emoji": "📱" }
+      ]
+    },
+    {
+      "months": [7, 8, 9],
+      "heading": "☀️ 夏の配達に備えるアイテム",
+      "items": [
+        { "title": "ネッククーラー", "search": "ネッククーラー", "emoji": "🧊" },
+        { "title": "冷感タオル", "search": "冷感タオル", "emoji": "🧻" }
+      ]
+    },
+    {
+      "months": [10, 11],
+      "heading": "🍂 秋の配達に役立つアイテム",
+      "items": [
+        { "title": "反射材のアームバンド", "search": "反射材 アームバンド LED", "emoji": "🔦" },
+        { "title": "薄手のウインドブレーカー", "search": "ウインドブレーカー 薄手 撥水", "emoji": "🧥" }
+      ]
+    }
+  ]
+}

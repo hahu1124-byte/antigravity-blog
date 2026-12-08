@@ -1,4 +1,10 @@
-import { readFileSync, writeFileSync, mkdirSync, existsSync, readdirSync } from "fs";
+import {
+  readFileSync,
+  writeFileSync,
+  mkdirSync,
+  existsSync,
+  readdirSync,
+} from "fs";
 import { join, dirname, resolve } from "path";
 import { fileURLToPath } from "url";
 import dotenv from "dotenv";
@@ -94,8 +100,16 @@ function scanArticles() {
         excerpt: metadata.excerpt || "",
         tags: metadata.tags || [],
         ...(metadata.ogImage ? { ogImage: metadata.ogImage } : {}),
-        ...(metadata.dateModified ? { dateModified: metadata.dateModified } : {}),
-        ...(metadata.related !== undefined ? { related: metadata.related !== "false" && metadata.related !== false } : {}),
+        ...(metadata.gear ? { gear: metadata.gear } : {}),
+        ...(metadata.dateModified
+          ? { dateModified: metadata.dateModified }
+          : {}),
+        ...(metadata.related !== undefined
+          ? {
+              related:
+                metadata.related !== "false" && metadata.related !== false,
+            }
+          : {}),
         content,
       });
     }
@@ -140,7 +154,10 @@ const metaJson = serializeBlogData(metaOnly);
 export const META_FINGERPRINT = sha(metaJson);
 export const POSTS_FINGERPRINT = sha(JSON.stringify(posts));
 writeIfChanged(join(OUTPUT_DIR, "blog-data.json"), metaJson);
-if (!existsSync(BLOG_DATA_PATH) || readFileSync(BLOG_DATA_PATH, "utf-8") !== metaJson) {
+if (
+  !existsSync(BLOG_DATA_PATH) ||
+  readFileSync(BLOG_DATA_PATH, "utf-8") !== metaJson
+) {
   writeFileSync(BLOG_DATA_PATH, metaJson, "utf-8");
 }
 

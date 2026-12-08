@@ -125,9 +125,13 @@ def open_image_page(page):
     if not entry.count():
         entry = page.get_by_role("link", name="画像", exact=True)
     entry.first.click(timeout=30000)
-    # 「画像を作成」の画面（「Nano Banana を使用して作成します」）が出るまで待つ。
-    # 続けて使うとこの画面にもモデル選び（Hydrogen）が出るが、そのまま頼んでよい（2026-12-03）
-    page.get_by_text("Nano Banana を使用して").first.wait_for(timeout=30000)
+    # 「画像を作成」の画面が出るまで待つ。続けて使うとこの画面にもモデル選び（Hydrogen）が出るが、
+    # そのまま頼んでよい（2026-12-03）。
+    # 2026-12-09 に画面が変わり「Nano Banana を使用して作成します」の文が消えた（「アイデアや写真から作成」・
+    # 入力欄の案内「画像の説明を入力」）。どちらの画面でも進めるように、入力欄の案内も目印にする
+    page.locator('[data-placeholder="画像の説明を入力"]').or_(
+        page.get_by_text("Nano Banana を使用して")
+    ).first.wait_for(timeout=30000)
     close_overlays(page)
 
 

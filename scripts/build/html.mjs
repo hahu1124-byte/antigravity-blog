@@ -1,5 +1,6 @@
 import { BUILD_STAMP, posts } from "./context.mjs";
 import { gpHeaderBlock } from "./gp-header.mjs";
+import { monthOf, pickGear, weatherFromDailyHtml } from "../lib/gear-picks.mjs";
 
 // ==========================================
 // 忍者AdMax 設定
@@ -357,6 +358,7 @@ export function getAmazonAdsHtml(post) {
   // 広告商品を選択（記事のタグに基づく）
   let items;
   let sectionTitle;
+  let lead = "";
   if (isAI || isDev || isTech) {
     items = AI_DEV_ADS;
     sectionTitle = "💻 技術書・開発に役立つ本";
@@ -364,8 +366,18 @@ export function getAmazonAdsHtml(post) {
     items = UBER_GEAR_ADS;
     sectionTitle = "🚗 デリバリーで使うもの一覧";
   } else if (isUber || isDelivery) {
-    items = UBER_DAILY_ADS;
-    sectionTitle = "🚗 配達に役立つアイテム";
+    // 日報: その日の天気（Frontmatter の gear。無い過去の日報は本文の天気の欄）と季節で品を変える
+    // （scripts/uber-gear-picks.json）。月まとめ（タグ「月報」）は来月の季節に備える品にする
+    const month = monthOf(post.date);
+    const picked = tags.includes("月報")
+      ? pickGear({ month: month ? (month % 12) + 1 : null })
+      : pickGear({
+          weather: post.gear || weatherFromDailyHtml(post.content),
+          month,
+        });
+    items = picked.items;
+    sectionTitle = picked.heading;
+    lead = picked.lead;
   } else if (isPachinko) {
     items = PACHINKO_ADS;
     sectionTitle = "📚 パチンコ攻略に役立つ本";
@@ -388,6 +400,7 @@ export function getAmazonAdsHtml(post) {
   return `
         <div class="amazon-ads-section">
             <h3 class="amazon-ads-heading">${sectionTitle}</h3>
+            ${lead ? `<p class="amazon-ads-note">${escapeHtml(lead)}</p>` : ""}
             <div class="amazon-ads-grid">
                 ${itemCards}
             </div>

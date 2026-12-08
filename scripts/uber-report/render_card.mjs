@@ -9,7 +9,8 @@ import { dirname, extname, resolve } from "path";
 import sharp from "sharp";
 
 const SIZE = 1024;
-const FONT_FAMILY = "'Meiryo', 'Yu Gothic UI', 'Noto Sans JP', 'Segoe UI', sans-serif";
+const FONT_FAMILY =
+  "'Meiryo', 'Yu Gothic UI', 'Noto Sans JP', 'Segoe UI', sans-serif";
 const FULLWIDTH_RE = /[^\u0000-\u00ff]/;
 
 const THEMES = {
@@ -71,10 +72,12 @@ function estimateTextWidth(text, fontSize, letterSpacing = 0) {
     if (ch === " ") units += 0.38;
     else if (ch === "|" || ch === "/") units += 0.48;
     else if (/[A-Z]/.test(ch)) units += 0.82;
-    else if (FULLWIDTH_RE.test(ch)) units += 1.10;
-    else units += 0.70;
+    else if (FULLWIDTH_RE.test(ch)) units += 1.1;
+    else units += 0.7;
   }
-  return Math.ceil(units * fontSize + Math.max(0, chars.length - 1) * letterSpacing);
+  return Math.ceil(
+    units * fontSize + Math.max(0, chars.length - 1) * letterSpacing,
+  );
 }
 
 function splitBadge(card) {
@@ -87,7 +90,10 @@ function splitBadge(card) {
   const text = String(card.badge || "").trim();
   const idx = text.lastIndexOf(" ");
   if (idx > 0) {
-    return { accent: text.slice(0, idx).trim(), rest: text.slice(idx + 1).trim() };
+    return {
+      accent: text.slice(0, idx).trim(),
+      rest: text.slice(idx + 1).trim(),
+    };
   }
   return { accent: text, rest: "" };
 }
@@ -241,7 +247,11 @@ function buildWeeklyDashboardSvg(card) {
   };
 
   const weekLabel = card.weekLabel || card.dateLabel || "WEEKLY SUMMARY";
-  const periodText = `${card.period || ""}  |  ${card.activeDays || ""}`.replace(/^\s*\|\s*|\s*\|\s*$/g, "");
+  const periodText =
+    `${card.period || ""}  |  ${card.activeDays || ""}`.replace(
+      /^\s*\|\s*|\s*\|\s*$/g,
+      "",
+    );
   const amountText = card.amount || "¥0";
   const diffText = card.diffText || "";
 
@@ -262,7 +272,8 @@ function buildWeeklyDashboardSvg(card) {
   const gridSvg = yTicks
     .map((tick) => {
       const ty = Math.round(baseY - (tick / maxY) * chartH);
-      const stroke = tick === 0 ? "rgba(148, 163, 184, 0.35)" : "rgba(148, 163, 184, 0.14)";
+      const stroke =
+        tick === 0 ? "rgba(148, 163, 184, 0.35)" : "rgba(148, 163, 184, 0.14)";
       const dash = tick === 0 ? "" : ' stroke-dasharray="4 4"';
       return `<line x1="${chartX}" y1="${ty}" x2="${chartX + chartW}" y2="${ty}" stroke="${stroke}" stroke-width="1.5"${dash}/>
     <text x="${chartX - 10}" y="${ty + 5}" text-anchor="end" font-family="${FONT_FAMILY}" font-size="16" font-weight="700" fill="#64748b">${escapeXml(fmtTick(tick))}</text>`;
@@ -277,7 +288,9 @@ function buildWeeklyDashboardSvg(card) {
       const netTip = Number(d.net || 0) + Number(d.tip || 0);
       const promo = Number(d.promo || 0);
       const count = Number(d.count || 0);
-      const dayLabel = `${d.label || ""}(${d.dow || ""})`;
+      const dayLabel = d.dow
+        ? `${d.label || ""}(${d.dow})`
+        : String(d.label || "");
       const countLabel = count > 0 ? `${count}件` : "-";
       const isPeak = rawMax > 0 && total === rawMax;
 
@@ -288,7 +301,8 @@ function buildWeeklyDashboardSvg(card) {
       } else {
         const totalH = Math.max(10, Math.round((total / maxY) * chartH));
         const topY = baseY - totalH;
-        let promoH = promo > 0 ? Math.max(4, Math.round((promo / total) * totalH)) : 0;
+        let promoH =
+          promo > 0 ? Math.max(4, Math.round((promo / total) * totalH)) : 0;
         let netH = Math.max(0, totalH - promoH);
         if (netTip > 0 && netH < 4) {
           netH = 4;
@@ -320,8 +334,10 @@ function buildWeeklyDashboardSvg(card) {
   const tipVal = Number(breakdown.tip || 0);
   const sumVal = Math.max(1, netVal + promoVal + tipVal);
   const ratioW = 880;
-  const tipW = tipVal > 0 ? Math.max(6, Math.round((tipVal / sumVal) * ratioW)) : 0;
-  const promoW = promoVal > 0 ? Math.max(6, Math.round((promoVal / sumVal) * ratioW)) : 0;
+  const tipW =
+    tipVal > 0 ? Math.max(6, Math.round((tipVal / sumVal) * ratioW)) : 0;
+  const promoW =
+    promoVal > 0 ? Math.max(6, Math.round((promoVal / sumVal) * ratioW)) : 0;
   const netW = Math.max(0, ratioW - promoW - tipW);
   const pct = (v) => ((v / sumVal) * 100).toFixed(1);
 
@@ -360,7 +376,7 @@ function buildWeeklyDashboardSvg(card) {
     <text x="${k.x + 26}" y="374" font-family="${FONT_FAMILY}" font-size="20" font-weight="700" fill="#94a3b8">${escapeXml(k.label)}</text>
     <text x="${k.x + 26}" y="425" font-family="${FONT_FAMILY}" font-size="44" font-weight="900" fill="${k.valColor}">${escapeXml(k.value)}</text>
     <text x="${k.x + 26}" y="454" font-family="${FONT_FAMILY}" font-size="19" font-weight="600" fill="#cbd5e1">${escapeXml(k.sub)}</text>
-  </g>`
+  </g>`,
     )
     .join("\n  ");
 
@@ -376,7 +392,7 @@ function buildWeeklyDashboardSvg(card) {
     <circle cx="${b.x + 8}" cy="942" r="7" fill="${b.color}"/>
     <text x="${b.x + 24}" y="949" font-family="${FONT_FAMILY}" font-size="19" font-weight="700" fill="#cbd5e1">${escapeXml(b.name)}</text>
     <text x="${b.x + 24}" y="974" font-family="${FONT_FAMILY}" font-size="21" font-weight="900" fill="#ffffff">${escapeXml(`${yen(b.val)} (${pct(b.val)}%)`)}</text>
-  </g>`
+  </g>`,
     )
     .join("\n    ");
 
@@ -441,7 +457,7 @@ function buildWeeklyDashboardSvg(card) {
       <path d="M35 52 H58 M51 44 L59 52 L51 60" fill="none" stroke="#16db7a" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"/>
     </g>
     <text x="72" y="31" font-family="${FONT_FAMILY}" font-size="34" font-weight="800" fill="#ffffff" letter-spacing="-0.3">Uber</text>
-    <text x="73" y="53" font-family="${FONT_FAMILY}" font-size="16" font-weight="700" fill="#94a3b8" letter-spacing="2">WEEKLY SUMMARY</text>
+    <text x="73" y="53" font-family="${FONT_FAMILY}" font-size="16" font-weight="700" fill="#94a3b8" letter-spacing="2">${card.kind === "monthly" ? "MONTHLY SUMMARY" : "WEEKLY SUMMARY"}</text>
   </g>
 
   <rect x="616" y="68" width="336" height="46" rx="23" fill="rgba(245, 158, 11, 0.14)" stroke="#fbbf24" stroke-width="2"/>
@@ -450,8 +466,12 @@ function buildWeeklyDashboardSvg(card) {
   <text x="72" y="168" font-family="${FONT_FAMILY}" font-size="38" font-weight="900" fill="#ffffff">${escapeXml(weekLabel)}</text>
   <text x="68" y="280" font-family="${FONT_FAMILY}" font-size="112" font-weight="900" fill="url(#weeklyGold)" filter="url(#weeklyHeroGlow)" letter-spacing="-2">${escapeXml(amountText)}</text>
 
-  ${diffText ? `<rect x="616" y="218" width="336" height="58" rx="29" fill="rgba(16, 185, 129, 0.14)" stroke="#10b981" stroke-width="2"/>
-  <text x="784" y="256" text-anchor="middle" font-family="${FONT_FAMILY}" font-size="26" font-weight="800" fill="#6ee7b7">${escapeXml(diffText)}</text>` : ""}
+  ${
+    diffText
+      ? `<rect x="616" y="218" width="336" height="58" rx="29" fill="rgba(16, 185, 129, 0.14)" stroke="#10b981" stroke-width="2"/>
+  <text x="784" y="256" text-anchor="middle" font-family="${FONT_FAMILY}" font-size="26" font-weight="800" fill="#6ee7b7">${escapeXml(diffText)}</text>`
+      : ""
+  }
 
   <!-- セクション② KPI 3カード -->
   ${kpiSvg}
@@ -459,7 +479,7 @@ function buildWeeklyDashboardSvg(card) {
   <!-- セクション③ 日別売上推移 -->
   <rect x="44" y="494" width="936" height="304" rx="18" fill="rgba(10, 22, 42, 0.86)" stroke="rgba(148, 163, 184, 0.22)" stroke-width="1.5"/>
   <rect x="68" y="514" width="6" height="26" rx="3" fill="#10b981"/>
-  <text x="84" y="536" font-family="${FONT_FAMILY}" font-size="24" font-weight="900" fill="#ffffff">日別売上推移（月〜日）</text>
+  <text x="84" y="536" font-family="${FONT_FAMILY}" font-size="24" font-weight="900" fill="#ffffff">${escapeXml(card.chartTitle || "日別売上推移（月〜日）")}</text>
   <rect x="646" y="519" width="16" height="16" rx="4" fill="#10b981"/>
   <text x="670" y="534" font-family="${FONT_FAMILY}" font-size="19" font-weight="700" fill="#cbd5e1">正味 (Net)</text>
   <rect x="798" y="519" width="16" height="16" rx="4" fill="#fbbf24"/>
@@ -489,7 +509,9 @@ async function main() {
   const args = process.argv.slice(2);
   const mIdx = args.indexOf("--manifest");
   if (mIdx === -1 || !args[mIdx + 1]) {
-    console.error("使い方: node scripts/uber-report/render_card.mjs --manifest cards.json");
+    console.error(
+      "使い方: node scripts/uber-report/render_card.mjs --manifest cards.json",
+    );
     process.exit(1);
   }
   const manifestPath = resolve(args[mIdx + 1]);
@@ -499,12 +521,16 @@ async function main() {
     const outPath = resolve(card.out);
     mkdirSync(dirname(outPath), { recursive: true });
 
-    if (card.kind === "weekly" && Array.isArray(card.daily)) {
+    // 週次・月次（kind: "monthly"。棒グラフの daily に週ごとの値を入れ、chartTitle で見出しを変える）
+    if (
+      (card.kind === "weekly" || card.kind === "monthly") &&
+      Array.isArray(card.daily)
+    ) {
       const svg = buildWeeklyDashboardSvg(card);
-      await sharp(Buffer.from(svg))
-        .webp({ quality: 88 })
-        .toFile(outPath);
-      console.log(`✅ 週次ダッシュボード生成: ${card.out} (${card.weekLabel || card.dateLabel} / ${card.amount})`);
+      await sharp(Buffer.from(svg)).webp({ quality: 88 }).toFile(outPath);
+      console.log(
+        `✅ ${card.kind === "monthly" ? "月次" : "週次"}ダッシュボード生成: ${card.out} (${card.weekLabel || card.dateLabel} / ${card.amount})`,
+      );
       continue;
     }
 
@@ -517,7 +543,9 @@ async function main() {
       .webp({ quality: 85 })
       .toFile(outPath);
 
-    console.log(`✅ 合成完了: ${card.out} (${card.dateLabel} / ${card.amount})`);
+    console.log(
+      `✅ 合成完了: ${card.out} (${card.dateLabel} / ${card.amount})`,
+    );
   }
 }
 

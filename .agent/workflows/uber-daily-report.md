@@ -106,7 +106,7 @@ bash h:/gravity/.agent/scripts/hrun.sh h:/gravity/projects/antigravity-blog node
 | ニュース | NHK + Google News RSS | 自動 |
 | イベント情報 | Walker Plus リンク | 固定 |
 | ガソリン価格 | gas-price-cache.json（週次ワークフローがcurl_cffiで自動取得） | 自動 |
-| Amazon アフィリエイト | uber-daily-config.json | 固定 |
+| Amazon アフィリエイト（記事の末尾） | ビルドの `scripts/build/html.mjs` が付ける。品は `scripts/uber-gear-picks.json`、選び方は `scripts/lib/gear-picks.mjs`（その日の天気＝Frontmatter の `gear:` → 季節 → いつもの品。2026-12-09 から） | 自動 |
 | アイキャッチ（OGP） | 作り置きの AI の絵（assets/og-bg）＋見出し | 自動 |
 
 ---

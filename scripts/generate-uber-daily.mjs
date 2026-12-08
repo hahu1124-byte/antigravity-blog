@@ -628,7 +628,7 @@ function articleExcerpt() {
     : `名古屋のフードデリバリー配達（Uber Eats・出前館・ロケットナウ・menu）に役立つ${DATE_DISPLAY}の情報。天気・交通・ニュース・ガソリン価格・需要予測をチェック！`;
 }
 
-function writeFragment(html, title, ogImageRel) {
+function writeFragment(html, title, ogImageRel, gearWeather) {
   const dir = path.join(ROOT, "src/articles", YYYYMM);
   fs.mkdirSync(dir, { recursive: true });
 
@@ -640,6 +640,7 @@ function writeFragment(html, title, ogImageRel) {
     excerpt: articleExcerpt(),
     tags: [blogTag],
     ...(ogImageRel ? { ogImage: ogImageRel } : {}),
+    ...(gearWeather ? { gear: gearWeather } : {}),
   };
 
   const fileContent = stringifyFrontmatter(metadata, html.trimStart());
@@ -648,7 +649,7 @@ function writeFragment(html, title, ogImageRel) {
 
 // ===== blog-data.json 更新 =====
 
-function updateBlogData(title, ogImageRel) {
+function updateBlogData(title, ogImageRel, gearWeather) {
   const blogDataPath = path.join(ROOT, "src/blog-data.json");
 
   let data = [];
@@ -666,6 +667,7 @@ function updateBlogData(title, ogImageRel) {
     excerpt: articleExcerpt(),
     tags: [blogTag],
     ...(ogImageRel ? { ogImage: ogImageRel } : {}),
+    ...(gearWeather ? { gear: gearWeather } : {}),
   };
 
   // 同日の記事が既にあれば置換（冪等）、無ければ先頭に追加
@@ -709,6 +711,12 @@ async function main() {
   const heatAdvice = getHeatAdvice(weather);
   const title = generateTitle(weather);
   const commentText = generateComment(weather, predictions);
+  // 記事末尾の Amazon 枠を天気で選ぶための天気の種類（予報が無い日は空。季節だけで選ぶ → scripts/lib/gear-picks.mjs）
+  const gearFc = weather?.forecasts?.[0];
+  const gearWeather = gearFc
+    ? getWeatherType(gearFc.telop, gearFc.tempMax)
+    : "";
+  if (gearWeather) log(`🛒 Amazon 枠の天気: ${gearWeather}`);
 
   // 2.5 OGP画像生成（LLM/外部API不使用）。作り置きの AI の絵（assets/og-bg）に見出しを重ねる。
   // 背景が無い・合成に失敗したら文字だけのカード、フォント欠落時は null → DEFAULT_OG_IMAGE にフォールバック
@@ -795,11 +803,11 @@ async function main() {
   );
 
   if (!DRY_RUN) {
-    writeFragment(fragment, title, ogImageRel);
+    writeFragment(fragment, title, ogImageRel, gearWeather);
     log(`✅ 記事生成完了: ${outputFile}`);
 
     // 6. blog-data.json 更新（互換用）
-    updateBlogData(title, ogImageRel);
+    updateBlogData(title, ogImageRel, gearWeather);
   } else {
     log(`📄 [dry-run] 出力先: ${outputFile}`);
     log(`📄 [dry-run] タイトル: 🚴 ${CONFIG.blog.tag}情報 ${title}`);
