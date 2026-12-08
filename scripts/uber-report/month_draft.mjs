@@ -102,25 +102,34 @@ function latestWeeklyDate() {
   }
   return latest;
 }
-/** CSV に記録がある月（古い順） */
+/** CSV に記録がある月（古い順）と、Uber の配達（日別・週計の件数）がある月 */
 function csvMonths() {
   const set = new Set();
+  const withUber = new Set();
   for (const line of readFileSync(CSV, "utf8").split(/\r?\n/).slice(1)) {
-    const m = /^[^,]*,(\d{4}-\d{2})-\d{2}/.exec(line);
-    if (m) set.add(m[1]);
+    // 列: OriginalName,Date,Type,ODO,TRIP,AVG,Sales,Net,Promo,Tip,Deliveries,...（Notes は 15 列目なので前の列は分けてよい）
+    const c = line.split(",");
+    const m = /^(\d{4}-\d{2})-\d{2}/.exec(c[1] || "");
+    if (!m) continue;
+    set.add(m[1]);
+    if ((c[2] === "Uber" || c[2] === "Uber_Weekly") && Number(c[10]) > 0) {
+      withUber.add(m[1]);
+    }
   }
-  return [...set].sort();
+  return { months: [...set].sort(), withUber };
 }
 function monthStatuses() {
   const now = new Date();
   const thisYm = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}`;
   const latestWeekly = latestWeeklyDate();
-  return csvMonths()
+  const { months, withUber } = csvMonths();
+  return months
     .filter((ym) => ym < thisYm) // 終わった月だけ
     .map((ym) => {
       const sunday = lastWeekSunday(ym);
       let state;
-      if (publishedPath(ym)) state = "公開済み";
+      if (!withUber.has(ym)) state = "Uber の配達なし（作らない）";
+      else if (publishedPath(ym)) state = "公開済み";
       else if (existsSync(draftHtmlPath(ym))) state = "下書きあり";
       else if (latestWeekly >= sunday) state = "作れる";
       else state = `週まとめ待ち（${md(sunday)} の週まで）`;
@@ -219,7 +228,7 @@ ${table(
   ],
 )}
 <p>
-  ※時間はアプリの日別の画面の合計です（週の画面にだけ出る「オンラインにしたが注文が鳴らなかった時間」は入りません）。${u.weeks_from_weekly ? `日別の記録が無い週（${u.weeks_from_weekly}週）は週の画面の値で補っています。` : ""}
+  ※時間は、${m}月の中に丸ごと入る週はアプリの週の画面の値（オンラインにしたが注文が鳴らなかった時間も含みます）、月をまたぐ週は日別の画面の合計です。${u.weeks_from_weekly ? `日別の記録が無い週（${u.weeks_from_weekly}週）は週の画面の値で補っています。` : ""}
 </p>`);
 
   // 週ごと

@@ -3,8 +3,8 @@
 
 使い方: python -I -X utf8 month_calc.py <image_analysis_log.csv> YYYY-MM [--out 出力.json]
 
-- Uber の数字は日別の行（Type=Uber）を足したもの。時間も日別の画面の合計（週の画面にだけ出る
-  「注文が鳴らなかった時間」は入らない）。
+- Uber の数字は日別の行（Type=Uber）を足したもの。時間は、月の中に丸ごと入る週は週の画面の値
+  （週の画面にだけ出る「注文が鳴らなかった時間」も入れる。週まとめと同じ）、月をまたぐ週は日別の合計。
 - 日別の行が 1 つも無い週は、その週の週計の行（Type=Uber_Weekly・日付は週の始まりの月曜）が
   この月に始まっていれば、それで補う（weeks[].from_weekly = true）。
 - クエストは Notes の「[種類]…計¥X」を種類ごとに足す（計が無い区切りは中の ¥ を全部足す）。
@@ -110,15 +110,28 @@ def summarize(src, ym, with_detail=True):
         d = date.fromisoformat(x["Date"][:10])
         mon = d - timedelta(days=d.weekday())
         weeks.setdefault(mon, []).append(x)
+    weekly_by_mon = {date.fromisoformat(x["Date"][:10]): x for x in weekly_rows}
     week_list = []
     for mon in sorted(weeks):
         t = sum_rows(weeks[mon])
+        # 月の中に丸ごと入る週は、時間を週の画面の値にする（注文が鳴らなかった時間も入れる。
+        # 週まとめと同じ決まり → antigravity-blog-updates.md W9）。月をまたぐ週は日別の合計
+        wk = weekly_by_mon.get(mon)
+        whole = mon >= first and mon + timedelta(days=6) <= last
+        if wk is not None and whole:
+            wm = round(hours(wk["OnlineTime"]) * 60)
+            if wm > t["minutes"]:
+                t["minutes"] = wm
+                t.update(
+                    rates(t["sales"], t["net"], t["promo"], t["tip"], t["count"], wm)
+                )
         t.update(
             {
                 "start": mon.isoformat(),
                 "end": (mon + timedelta(days=6)).isoformat(),
                 "days": len([x for x in weeks[mon] if num(x, "Deliveries") > 0]),
                 "from_weekly": False,
+                "time_from_weekly": wk is not None and whole,
             }
         )
         week_list.append(t)
@@ -141,6 +154,18 @@ def summarize(src, ym, with_detail=True):
     week_list.sort(key=lambda w: w["start"])
 
     total = sum_rows(days + filled)
+    # 時間は週ごとの時間（週の画面の値を含む）の合計にそろえる
+    total["minutes"] = sum(w["minutes"] for w in week_list)
+    total.update(
+        rates(
+            total["sales"],
+            total["net"],
+            total["promo"],
+            total["tip"],
+            total["count"],
+            total["minutes"],
+        )
+    )
     # 配達した日だけ数える（配達なしでプロモだけ入った日は入れない）
     total["days"] = len([x for x in days if num(x, "Deliveries") > 0])
     total["weeks_from_weekly"] = len(filled)
