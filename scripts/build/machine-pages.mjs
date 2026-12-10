@@ -1,8 +1,4 @@
-import {
-  existsSync,
-  readFileSync,
-  readdirSync,
-} from "fs";
+import { existsSync, readFileSync, readdirSync } from "fs";
 import { join } from "path";
 import {
   IS_FULL_BUILD,
@@ -21,6 +17,20 @@ import { assignSlugs, planRedirects } from "./machine-slugs.mjs";
 // ==========================================
 // 機種SEO個別ページ生成 (/machine-db/[slug]/index.html)
 // ==========================================
+
+// ボーダー等の詳細データが未取得の機種
+function isIncomplete(m) {
+  return !(m.rb > 0);
+}
+
+// トータル確率しか載せるものが無い機種。Google に「ソフト 404」（中身の無いページ）と見なされるので、
+// noindex にしてサイトマップにも載せない（2026-12-11）。データが入れば自動で検索対象に戻る
+function isThinPage(m) {
+  return (
+    isIncomplete(m) &&
+    !(m.baseProbability > 0 || m.realContRate > 0 || m.entryRate > 0)
+  );
+}
 
 // 機種ページの絶対 URL。slug は「99%」のように % を含むことがあり、そのままだと URL として壊れる
 // （サイトマップで 400 になった）ので符号化する。ファイルの置き場所（slug そのまま）は変えない
@@ -94,11 +104,16 @@ export function buildMachinePages() {
   }
 
   function machineJsonLd(m, border, slug) {
+    const incomplete = isIncomplete(m);
     return JSON.stringify({
       "@context": "https://schema.org",
       "@type": "Article",
-      headline: `${m.name}のボーダー・期待値・トータル確率完全解析`,
-      description: `${m.name}の等価ボーダー${border}回転/千円、トータル確率1/${m.prob}を徹底解析。`,
+      headline: incomplete
+        ? `${m.name}のスペック情報`
+        : `${m.name}のボーダー・期待値・トータル確率完全解析`,
+      description: incomplete
+        ? `${m.name}のトータル確率は1/${m.prob}。`
+        : `${m.name}の等価ボーダー${border}回転/千円、トータル確率1/${m.prob}を徹底解析。`,
       url: machineUrl(slug),
       publisher: {
         "@type": "Organization",
@@ -120,7 +135,7 @@ export function buildMachinePages() {
     const rush = m.rushRate || 0,
       rb = m.rb || 0,
       avg = m.avgAcquired || 0;
-    const incomplete = rb === 0; // ボーダー等の詳細データが未取得
+    const incomplete = isIncomplete(m);
     const title = incomplete
       ? `${m.name}のスペック情報`
       : `${m.name}のボーダー・期待値・トータル確率完全解析`;
@@ -138,7 +153,7 @@ export function buildMachinePages() {
 <meta property="og:description" content="${escapeHtml(desc)}">
 <meta property="og:type" content="article">
 <meta property="og:url" content="${machineUrl(slug)}">
-<meta name="robots" content="index, follow">
+<meta name="robots" content="${isThinPage(m) ? "noindex, follow" : "index, follow"}">
 <link rel="canonical" href="${machineUrl(slug)}">
 <script type="application/ld+json">${machineJsonLd(m, border, slug)}</script>
 <style>
@@ -305,8 +320,12 @@ ${m.yutimeTrigger > 0 ? `<tr><th>発動回転数</th><td>${m.yutimeTrigger} 回�
     JSON.stringify(mDataWithSlugs),
   );
 
-  // サイトマップ
-  const urls = [...slugMap.keys()].map((s) => machineUrl(s));
+  // サイトマップ（noindex のページは載せない。slug-map.json・allSlugs・件数は全機種のまま）
+  const indexable = machines.filter((m) => !isThinPage(m));
+  const urls = indexable.map((m) => machineUrl(m.slug));
+  console.log(
+    `🗺️  機種サイトマップ: ${urls.length}件（データ未取得で検索対象外 ${machines.length - indexable.length}件）`,
+  );
   writeIfChanged(
     join(OUTPUT_DIR, "machine-db", "sitemap-machines.txt"),
     urls.join("\n"),
@@ -328,13 +347,15 @@ ${m.yutimeTrigger > 0 ? `<tr><th>発動回転数</th><td>${m.yutimeTrigger} 回�
     machineCount: generated,
     builtAt: BUILD_DATE_STAMP,
   };
-  writeIfChanged(
-    join(OUTPUT_DIR, "data", "stats.json"),
-    JSON.stringify(stats),
-  );
+  writeIfChanged(join(OUTPUT_DIR, "data", "stats.json"), JSON.stringify(stats));
 
   // machine-db.js に Supabase 設定と allSlugs を一括埋め込みして出力
-  const machineDbJsSrc = join(PROJECT_DIR, "src", "machine-db", "machine-db.js");
+  const machineDbJsSrc = join(
+    PROJECT_DIR,
+    "src",
+    "machine-db",
+    "machine-db.js",
+  );
   const machineDbJsDst = join(OUTPUT_DIR, "machine-db", "machine-db.js");
   if (existsSync(machineDbJsSrc)) {
     const supabaseUrl = process.env.SUPABASE_URL;
