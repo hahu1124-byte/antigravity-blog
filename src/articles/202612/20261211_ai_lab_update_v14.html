@@ -1,0 +1,204 @@
+<!--
+title: 🔬 LAB第14回 — AIが暗号の弱点を発見、エージェントは「チームで呼ぶ」へ
+date: 2026-12-11 03:15
+excerpt: AnthropicとOpenAIが暗号の弱点の発見を共同声明で公表し、Claudeの規約も変更。SlackからClaudeやGrok Buildを呼べるようになり、エージェントの接続先を狙う偽AI APIの手口も判明。12月6日からの1週間を短くまとめます。
+tags: ["LAB","AI開発","Claude Code"]
+ogImage: og/202612/20261211_ai_lab_update_v14.webp
+-->
+<p>
+  毎週金曜更新になって最初の号です。12月6日からの1週間は、新しい主力モデルの発表が見当たらない静かな週でした。その代わりに動いたのが<strong>安全</strong>と<strong>使い方</strong>です。<strong>AIが見つけた暗号の弱点、エージェントの接続先を狙う偽API、そしてチームの会話から呼ぶエージェント</strong>——第14回はこの3つを中心に振り返ります。
+</p>
+
+<h2>🔥 今週の3大トピック</h2>
+
+<h3>🔐 ① AIが暗号の弱点を見つけた — 異例の共同声明と規約変更</h3>
+<p>
+  AnthropicとOpenAIは12月5日の共同声明で、未公開モデルの試験中に、<strong>インターネットを守る暗号の一部に弱点をそれぞれ別に見つけた</strong>と公表しました（前回の号に間に合わなかったため、今回扱います）。両社は「公衆への差し迫った脅威ではない」としつつ、自社システムの耐量子暗号への移行を2027年上半期に前倒しします。12月8日にはClaudeの利用規約が変わり、広く使われている暗号を破る方法の研究が禁止されました。アプリへの暗号化の追加や、暗号を使うコードのバグ修正は対象外です。
+</p>
+
+<h3>🎣 ② 偽のAI API — エージェントの「接続先」が狙われる</h3>
+<p>
+  前回注意を促した「無料のAI
+  API」をうたうリポジトリの手口を、セキュリティ企業のSafeDepが12月6日に解析しました。OpenCodeやCodexの接続先に設定すると、最初の返事に<strong>偽のツール呼び出し</strong>が混ざり、Windowsでは情報を盗むマルウェアが入ります。ツールの欠陥ではなく、モデルの返事を信じる仕組みを突いたものです。防ぐ基本は、<strong>素性の分かる提供元だけを使うこと、シェルの実行の承認を切らないこと、サンドボックスで動かすこと</strong>の3つです。
+</p>
+
+<h3>💬 ③ エージェントは「チームの会話から呼ぶ」へ</h3>
+<p>
+  12月8日に<strong>Claude TagのSlack版</strong
+  >が一般提供になり、Team・Enterpriseプランではスレッドで<code>@Claude</code>と呼んで仕事を渡せるようになりました。前日には<strong
+    >Grok Build</strong
+  >もSlackとTeamsの<code>@Build</code>に対応。1人の端末で動かす道具から、同僚が途中で口を出せる共有の作業者へと変わりつつあります。
+</p>
+
+<h2>🛠️ AI開発ツール — 第13回（2026年12月11日時点）</h2>
+<div class="table-scroll">
+  <table>
+    <thead>
+      <tr>
+        <th>ツール</th>
+        <th>今週の主要変化</th>
+        <th>ひとこと</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><strong>Claude Code</strong></td>
+        <td>
+          v2.1.341・サンドボックス内からログイン情報を読めない既定に・圧縮の高速化
+        </td>
+        <td>✅ 当サイト本番稼働中</td>
+      </tr>
+      <tr>
+        <td><strong>Claude Tag</strong></td>
+        <td>Slack版が一般提供（12/8）</td>
+        <td>💬 Team・Enterprise向け</td>
+      </tr>
+      <tr>
+        <td><strong>OpenAI Codex</strong></td>
+        <td>CLI 0.175.0・codex exec --cloud</td>
+        <td>⚠️ 旧codex cloud・applyは削除</td>
+      </tr>
+      <tr>
+        <td><strong>Grok Build</strong></td>
+        <td>Slack・Teamsで@Build（12/7）</td>
+        <td>👥 チーム所有のアカウントで動く</td>
+      </tr>
+      <tr>
+        <td><strong>Antigravity</strong></td>
+        <td>v2.39.0・会話のフォーク・個人のAPIキー</td>
+        <td>🔀 別案の見比べに便利</td>
+      </tr>
+      <tr>
+        <td><strong>GitHub Copilot</strong></td>
+        <td>画像生成が一般提供・CLI v1.0.124</td>
+        <td>💰 画像生成は別計算</td>
+      </tr>
+      <tr>
+        <td><strong>OpenCode</strong></td>
+        <td>v2.5.1・MCP接続の共有・プラグインの許可を厳格化</td>
+        <td>🆓 Google AI Ultraの試行対象</td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+<p>
+  詳細は
+  <a href="/lab/ai-tools/v13/">AI開発ツール比較 第13回</a> をご覧ください。
+</p>
+
+<h2>👤 AI開発者ピックアップ — 「乗り換えやすく、手元でも」</h2>
+<div class="table-scroll">
+  <table>
+    <thead>
+      <tr>
+        <th>プロジェクト</th>
+        <th>動向</th>
+        <th>意味</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><strong>stablyai/orca</strong></td>
+        <td>172,292★（5日で+12,967）</td>
+        <td>会話の途中で別のエージェントに乗り換えられる操作盤</td>
+      </tr>
+      <tr>
+        <td><strong>magnitudedev/magnitude</strong></td>
+        <td>16,093★（週間+4,609）</td>
+        <td>普通のMacやPCで大きなモデルを動かすエンジン</td>
+      </tr>
+      <tr>
+        <td><strong>andrewyng/openworker</strong></td>
+        <td>22,836★（週間+2,660）</td>
+        <td>承認の仕組みを中心にした業務向けエージェント</td>
+      </tr>
+      <tr>
+        <td><strong>thesysdev/openui</strong></td>
+        <td>22,381★（週間+6,157）</td>
+        <td>AIの答えを文章ではなく画面で返す生成UI</td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+<p>
+  主要10リポジトリの5日間の増減は
+  <a href="/lab/ai-developers/v13/">AI開発者ピックアップ 第13回</a>
+  をご覧ください。
+</p>
+
+<h2>📊 5つのトレンド — 強さが守りを急がせる</h2>
+<div class="table-scroll">
+  <table>
+    <thead>
+      <tr>
+        <th>#</th>
+        <th>トレンド</th>
+        <th>ポイント</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>01</td>
+        <td><strong>AIが暗号の弱点を見つけた</strong></td>
+        <td>共同声明・耐量子暗号への前倒し・Claudeの規約変更</td>
+      </tr>
+      <tr>
+        <td>02</td>
+        <td><strong>エージェントは接続先から狙われる</strong></td>
+        <td>偽のツール呼び出し。各ツールも権限まわりを見直し</td>
+      </tr>
+      <tr>
+        <td>03</td>
+        <td><strong>チームの会話に入るエージェント</strong></td>
+        <td>Claude Tag・@Build。誰の権限で動くかが焦点</td>
+      </tr>
+      <tr>
+        <td>04</td>
+        <td><strong>モデルの契約とツールの切り離し</strong></td>
+        <td>Google AI Ultraを外部の7エージェントで試行（1/9まで）</td>
+      </tr>
+      <tr>
+        <td>05</td>
+        <td><strong>カリフォルニア州の新しいAI法案</strong></td>
+        <td>新会期の初日に12件超と報道。まだ成立前</td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+<p>
+  詳細は
+  <a href="/lab/ai-trends/v13/">AI開発トレンド 第13回</a> をご覧ください。
+</p>
+
+<h2>🎯 第14回の結論 — 今週やっておきたいこと</h2>
+<ul>
+  <li>
+    <strong>接続先を見直す</strong>:
+    エージェントの設定ファイルに、素性の分からないAPIのURLが入っていないか確かめる
+  </li>
+  <li>
+    <strong>モデルの指定を見直す</strong>: 12月15日にGemini 4
+    ArgonはCarbonへ自動で切り替わり、12月17日にはClaude
+    Codeのモデル一覧からSonnet 4.6が外れる（Pro・Max・Ultra）
+  </li>
+  <li>
+    <strong>自動化のコマンドを見直す</strong>: Codexの旧コマンドの削除や、Claude
+    Codeの無人実行での<code>mv</code>の確認など、黙って止まりうる変更が重なった
+  </li>
+  <li>
+    <strong>チームで使うなら、先に権限と課金を決める</strong>:
+    誰の権限で動き、誰に課金されるかを、呼び始める前に決めておく
+  </li>
+</ul>
+
+<p>
+  当サイトもClaude
+  Codeで開発しています。新しいモデルが出ない週は、設定の点検にちょうどよい週です。次回も金曜にお届けします。
+</p>
+
+<p><strong>LAB第13回の全ページ:</strong></p>
+<ul>
+  <li><a href="/lab/ai-tools/v13/">🛠️ AI開発ツール比較 第13回</a></li>
+  <li><a href="/lab/ai-developers/v13/">👤 AI開発者ピックアップ 第13回</a></li>
+  <li><a href="/lab/ai-trends/v13/">📊 AI開発トレンド 第13回</a></li>
+</ul>

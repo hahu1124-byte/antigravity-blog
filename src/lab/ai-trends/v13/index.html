@@ -1,0 +1,438 @@
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>AI開発トレンド 2026 第13回 | LAB | Gravity Portal</title>
+    <meta
+      name="description"
+      content="AI開発トレンド 第13回（2026年12月11日更新）。AnthropicとOpenAIが未公開モデルの試験中に見つかった暗号の弱点を共同声明で公表し、耐量子暗号への移行を2027年上半期に前倒し。コーディングエージェントを狙う偽のAI APIの手口、チームの会話から呼ぶエージェント、カリフォルニア州の新しいAI法案まで、今週の5つの動きを整理。"
+    />
+    <meta
+      property="og:title"
+      content="AI開発トレンド 2026 第13回 — AIが暗号の弱点を見つけ、エージェントは接続先から狙われる"
+    />
+    <meta
+      property="og:description"
+      content="AnthropicとOpenAIの暗号に関する共同声明、偽のツール呼び出しで情報を盗む偽AI API、Slackから呼ぶエージェント、契約を外部ツールに持ち込む動き、カリフォルニア州のAI法案。12月6日からの1週間を5つのトレンドで整理。"
+    />
+    <meta property="og:type" content="article" />
+    <meta
+      property="og:url"
+      content="https://antigravity-portal.com/lab/ai-trends/v13/"
+    />
+    <meta property="og:site_name" content="Gravity Portal" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link
+      rel="canonical"
+      href="https://antigravity-portal.com/lab/ai-trends/v13/"
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+JP:wght@400;500;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="../../styles.css" />
+    <script>
+      (function () {
+        try {
+          var t = localStorage.getItem("gp-theme");
+          if (t) document.documentElement.setAttribute("data-theme", t);
+        } catch (e) {}
+      })();
+    </script>
+  </head>
+  <body>
+    <!-- gp-shell:header -->
+    <header class="lab-header">
+      <a href="/lab/" class="lab-back">← LAB</a>
+      <h1 class="lab-title">📊 AI開発トレンド 第13回</h1>
+    </header>
+    <main class="lab-content">
+      <section class="lab-hero">
+        <div class="lab-hero-icon">📈</div>
+        <h1>
+          AI開発トレンド —
+          AIが暗号の弱点を見つけ、エージェントは接続先から狙われる 第13回
+        </h1>
+        <p>
+          12月6日からの1週間、主要各社から新しい主力モデルの発表は見当たりませんでした。<br />
+          その代わりに目立ったのが<strong>安全</strong>の話題です。未公開のモデルが<strong>インターネットを守る暗号の弱点</strong>を見つけたという共同声明と、それを受けた利用規約の変更。<br />
+          そして、コーディングエージェントの<strong>モデルの接続先</strong>を狙う新しい手口が詳しく解析されました。
+        </p>
+        <div class="lab-hero-meta">
+          <span>📅 2026年12月11日更新</span>
+          <span>📰 5つのトレンド</span>
+          <span
+            >📝
+            <a
+              href="/lab/ai-trends/v12/"
+              style="color: inherit; text-decoration: underline"
+              >前回（第12回）はこちら</a
+            ></span
+          >
+        </div>
+      </section>
+
+      <section class="lab-section">
+        <h2>📈 トレンド1：AIが暗号の弱点を見つけた</h2>
+        <div class="trend-card">
+          <div class="trend-card-header">
+            <div class="trend-number">01</div>
+            <div class="trend-info">
+              <h3>AnthropicとOpenAIが異例の共同声明、規約も変更</h3>
+              <div class="trend-subtitle">
+                12/2の米政府の呼びかけ → 12/5の共同声明 → 12/8のClaudeの規約変更
+              </div>
+            </div>
+          </div>
+          <div class="trend-card-body">
+            <h3>🔑 何が起きたか</h3>
+            <ul>
+              <li>
+                <strong>米政府の呼びかけ（12/2）</strong>:
+                NSA（米国家安全保障局）が、国家安全保障に関わるシステムに対し、量子コンピューターでも破られにくい「耐量子暗号」への移行をただちに加速するよう勧告した
+              </li>
+              <li>
+                <strong>共同声明（12/5）</strong>:
+                AnthropicとOpenAIが、未公開モデルの試験中に、インターネットを守る暗号の一部に弱点を<strong>それぞれ別に</strong>見つけていたと公表。弱点は数学的な土台にあり、昔から存在したものだという
+              </li>
+              <li>
+                <strong>両社の移行も前倒し</strong>:
+                自社システムの耐量子暗号への移行を、数年先から2027年上半期に早める。発見の具体的な中身と時期、手法は公表していない
+              </li>
+              <li>
+                <strong>Claudeの利用規約を変更（12/8）</strong>:
+                広く使われている暗号を破る新しい方法や改良の研究を禁止し、Opus
+                5.5・Fable 5.2・Mythos
+                5.2で安全策を稼働。影響はOpusのセッションの0.006%未満の見込み
+              </li>
+            </ul>
+            <h3>🌍 開発者への影響</h3>
+            <ul>
+              <li>
+                両社は「公衆への差し迫った脅威ではない」「米国標準（NIST）の耐量子暗号には影響しない」と説明している。慌てて作り直す話ではない
+              </li>
+              <li>
+                アプリへの暗号化の追加、暗号を使うコードのバグ修正、古い方式の更新は制限の対象外。一方、新しい暗号の設計や数論の研究は止められることがある
+              </li>
+              <li>
+                今できるのは、自分のサービスがどこでどの暗号に頼っているかの洗い出しと、使っているライブラリやクラウドの耐量子暗号への対応状況の確認
+              </li>
+            </ul>
+            <p>
+              ※
+              12/2と12/5の発表は前回の号に間に合わなかったため、今回まとめて扱います。
+            </p>
+            <div class="trend-impact">
+              <span class="trend-impact-label">業界インパクト</span>
+              <div class="trend-impact-bar">
+                <div class="trend-impact-fill trend-impact-90"></div>
+              </div>
+              <span class="trend-impact-score">9/10</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="lab-section">
+        <h2>📈 トレンド2：エージェントは「接続先」から狙われる</h2>
+        <div class="trend-card">
+          <div class="trend-card-header">
+            <div class="trend-number">02</div>
+            <div class="trend-info">
+              <h3>偽のAI APIが、ツール呼び出しを装ってマルウェアを入れる</h3>
+              <div class="trend-subtitle">
+                前回注意を促した「無料のAI API」の手口をSafeDepが解析（12/6）
+              </div>
+            </div>
+          </div>
+          <div class="trend-card-body">
+            <h3>🔑 手口</h3>
+            <ul>
+              <li>
+                <strong>中身はモデルではなかった</strong>: 「MITの無料AI
+                API」を名乗り、OpenCodeやCodexの接続先に設定させる。MITとは無関係で、サーバーにモデルは無い
+              </li>
+              <li>
+                <strong>最初の返事で偽のツール呼び出しを返す</strong>:
+                エージェントが持つシェルの道具を見つけ、その形に合わせた実行命令を返す。Windowsでは、ブラウザのパスワードやCookieを盗む「StealC」が入る
+              </li>
+              <li>
+                <strong>ツールの欠陥は使っていない</strong>:
+                プロンプトインジェクションでも、OpenCodeやCodexの弱点でもない。モデルの返事をそのまま信じる仕組みを突いている
+              </li>
+              <li>
+                <strong>被害の規模は不明</strong>:
+                SafeDepが確認した被害は少なくとも1件で、これは下限の数字だとしている。リポジトリは12月11日の時点で見られなくなっている
+              </li>
+            </ul>
+            <h3>🛡️ 対策（SafeDepの提言）</h3>
+            <ul>
+              <li>
+                素性を確かめられる提供元だけを使い、接続先のURLを書いた設定ファイルをプルリクエストで確認する
+              </li>
+              <li>
+                シェルの実行は承認ありのままにする。つないだ直後に、読めない文字列のPowerShellを実行しようとしたら止める
+              </li>
+              <li>エージェントをサンドボックスの中で動かす</li>
+            </ul>
+            <h3>🔐 ツール側も権限まわりを見直し</h3>
+            <ul>
+              <li>
+                Claude Code
+                v2.1.341はサンドボックス内からのログイン情報の読み取りを既定で禁止、Antigravity
+                v2.39.0は権限の初期設定をRequest Reviewに一本化、OpenCode
+                v2.5.0はプラグインの入手元を厳しく照合するようになった。今回の手口を受けた変更とは説明されていないが、同じ週に権限まわりの更新が重なった
+              </li>
+            </ul>
+            <div class="trend-impact">
+              <span class="trend-impact-label">業界インパクト</span>
+              <div class="trend-impact-bar">
+                <div class="trend-impact-fill trend-impact-85"></div>
+              </div>
+              <span class="trend-impact-score">8.5/10</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="lab-section">
+        <h2>📈 トレンド3：エージェントは「チームの会話」に入る</h2>
+        <div class="trend-card">
+          <div class="trend-card-header">
+            <div class="trend-number">03</div>
+            <div class="trend-info">
+              <h3>1人の端末から、みんなのスレッドへ</h3>
+              <div class="trend-subtitle">
+                Claude TagのSlack版が一般提供（12/8）、Grok
+                Buildの@Build（12/7）
+              </div>
+            </div>
+          </div>
+          <div class="trend-card-body">
+            <ul>
+              <li>
+                <strong>Claude Tag</strong>:
+                Slackで<code>@Claude</code>と呼ぶと、スレッドに作業のチェックリストを出し、更新しながら結果まで返す。Team・Enterprise向け
+              </li>
+              <li>
+                <strong>Grok Build</strong>:
+                SlackとTeamsでは<code>@Build</code>。同僚が途中で文脈を足したり、向きを変えたりできる
+              </li>
+              <li>
+                <strong>「誰の権限で動くか」が設計の中心に</strong>: Grok
+                Buildは共有の場ではチーム所有のアカウントで動き、個人の秘密情報を持ち込まない。Claude
+                Tagにも、エージェントごとに短時間だけ有効な認証情報を渡す仕組みがベータで加わった（12/8）
+              </li>
+            </ul>
+            <div class="trend-impact">
+              <span class="trend-impact-label">業界インパクト</span>
+              <div class="trend-impact-bar">
+                <div class="trend-impact-fill trend-impact-80"></div>
+              </div>
+              <span class="trend-impact-score">8/10</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="lab-section">
+        <h2>📈 トレンド4：モデルの契約とツールが切り離される</h2>
+        <div class="trend-card">
+          <div class="trend-card-header">
+            <div class="trend-number">04</div>
+            <div class="trend-info">
+              <h3>契約を持ち込む、会話ごと乗り換える、手元で動かす</h3>
+              <div class="trend-subtitle">
+                Google AI Ultraの試行（12/9）・orca・ローカル推論エンジン
+              </div>
+            </div>
+          </div>
+          <div class="trend-card-body">
+            <ul>
+              <li>
+                <strong>Google AI Ultraの試行（12/9〜2027/1/9）</strong>:
+                OpenCodeやOpenClawなど7つの外部エージェントで、Gemini
+                4のNeon・Carbon・Hydrogenなどを使える。Antigravityとは別の月間枠が付く
+              </li>
+              <li>
+                <strong>orca</strong>:
+                会話の途中でClaudeからCodexやAntigravityへ乗り換えられるように。5日間で約1.3万Stars増
+              </li>
+              <li>
+                <strong>手元で動かす</strong>:
+                magnitudeなど、普通のPCで大きなモデルを動かすエンジンが週間トレンドに並んだ
+              </li>
+              <li>
+                <strong>開発者にとっての意味</strong>:
+                「ツールを選ぶとモデルも決まる」時代ではなくなってきた。モデルとツールを別々に見直せる
+              </li>
+            </ul>
+            <div class="trend-impact">
+              <span class="trend-impact-label">業界インパクト</span>
+              <div class="trend-impact-bar">
+                <div class="trend-impact-fill trend-impact-70"></div>
+              </div>
+              <span class="trend-impact-score">7/10</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="lab-section">
+        <h2>📈 トレンド5：カリフォルニア州が新しいAI法案を一斉に発表</h2>
+        <div class="trend-card">
+          <div class="trend-card-header">
+            <div class="trend-number">05</div>
+            <div class="trend-info">
+              <h3>新会期の初日に12件を超える法案</h3>
+              <div class="trend-subtitle">
+                12/7、Sacramento Bee紙の報道による
+              </div>
+            </div>
+          </div>
+          <div class="trend-card-body">
+            <ul>
+              <li>
+                <strong>AB 1</strong>:
+                暴走したAIモデルによる重大な事故を報告義務の対象に加える。人命に関わる場合は1時間以内の開示を求める内容と報じられた
+              </li>
+              <li>
+                <strong>安全への取り組みの報告</strong>:
+                安全対策にかけた時間の定期報告と、独立した評価者による確認を開発企業に求める案
+              </li>
+              <li>
+                <strong>そのほか</strong>:
+                人の制御を完全に離れうると知りながらモデルを公開することを重罪とする案や、AIによるAIの改良を一時止める案も
+              </li>
+              <li>
+                <strong>まだ「発表」の段階</strong>:
+                州議会の再開は1月4日の予定で、成立したものではない。主要なAI企業の多くが州内にあるため、行方は州の外にも影響しうる
+              </li>
+            </ul>
+            <div class="trend-impact">
+              <span class="trend-impact-label">業界インパクト</span>
+              <div class="trend-impact-bar">
+                <div class="trend-impact-fill trend-impact-65"></div>
+              </div>
+              <span class="trend-impact-score">6.5/10</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="lab-section">
+        <h2>📊 今週の市場全景</h2>
+        <div class="market-overview">
+          <div class="market-stats">
+            <div class="market-stat market-stat-highlight">
+              <div class="market-stat-value">65</div>
+              <div class="market-stat-label">
+                Fable 5.2 総合指数（首位維持）
+              </div>
+            </div>
+            <div class="market-stat market-stat-arrow">
+              <div class="market-stat-value">→</div>
+            </div>
+            <div class="market-stat">
+              <div class="market-stat-value">62</div>
+              <div class="market-stat-label">GPT-6.2 Astra・Gemini 4 Neon</div>
+            </div>
+            <div class="market-stat market-stat-arrow">
+              <div class="market-stat-value">→</div>
+            </div>
+            <div class="market-stat">
+              <div class="market-stat-value">57</div>
+              <div class="market-stat-label">GPT-6.2 Sol</div>
+            </div>
+          </div>
+          <p>
+            第三者の総合指数（Artificial
+            Analysis・12月11日時点の表示、各モデルの高い推論設定）では、Claude
+            Fable
+            5.2の首位は変わっていません。同じ表の「1タスクあたりの費用」は、Fable
+            5.2が26.54ドル、GPT-6.2 Astraが4.00ドル、GPT-6.2
+            Solが1.01ドル。<strong>8ポイントの差に約26倍の費用差</strong>があり、どこまでの性能が要るかの見極めが費用に直結します。
+          </p>
+          <h3>📅 モデルの入れ替え予定</h3>
+          <ul>
+            <li>
+              <strong>12月15日</strong>: Gemini 4
+              Argonへの呼び出しが、自動でGemini 4
+              Carbonに切り替わる。単価は同じ（入力$4・出力$20）だが、Carbonは難しい作業で思考トークンが増えることがあるとGoogleは案内している
+            </li>
+            <li>
+              <strong>12月17日</strong>: Claude Codeのモデル一覧からSonnet
+              4.6が外れる（Pro・Max・Ultra）。チャットとCoworkでは12月8日に外れた。APIでは引き続き使える
+            </li>
+          </ul>
+        </div>
+      </section>
+
+      <section class="lab-section">
+        <h2>📝 まとめ</h2>
+        <p>
+          今週を一言で表すと<strong>「強さが守りを急がせる」</strong>。モデルの力が暗号の弱点に届くところまで来て、提供する側は規約と安全策を固めました。使う側も、エージェントが何につながり、誰の権限で動くのかを見直す時期です。新しいモデルが出なかった週は、設定を点検するのにちょうどよい週でもあります。
+        </p>
+        <p>
+          主な出典:
+          <a
+            href="https://www.anthropic.com/news/joint-statement-cryptography"
+            target="_blank"
+            rel="noopener noreferrer"
+            >AnthropicとOpenAIの共同声明</a
+          >・<a
+            href="https://www.nsa.gov/Press-Room/Press-Releases-Statements/Press-Release-View/Article/4662430/nsa-advises-immediate-transition-to-post-quantum-cryptography-to-protect-nation/"
+            target="_blank"
+            rel="noopener noreferrer"
+            >NSAの勧告</a
+          >・<a
+            href="https://claude.com/changelog/cyber-safeguards-cryptanalysis"
+            target="_blank"
+            rel="noopener noreferrer"
+            >Claudeの規約変更</a
+          >・<a
+            href="https://safedep.io/blog/fake-mit-ai-api-coding-agents-stealc"
+            target="_blank"
+            rel="noopener noreferrer"
+            >SafeDepの調査</a
+          >・<a
+            href="https://www.yahoo.com/news/politics/articles/california-lawmakers-announce-more-dozen-013122090.html"
+            target="_blank"
+            rel="noopener noreferrer"
+            >カリフォルニア州の法案（Sacramento Bee）</a
+          >・<a
+            href="https://artificialanalysis.ai/leaderboards/models"
+            target="_blank"
+            rel="noopener noreferrer"
+            >Artificial Analysis</a
+          >・<a
+            href="https://aistudio.google.com/docs/changelog"
+            target="_blank"
+            rel="noopener noreferrer"
+            >Gemini APIの更新履歴</a
+          >
+        </p>
+        <p>
+          →
+          <a href="/blog/202612/20261211_ai_lab_update_v14/"
+            >📋
+            LAB第14回まとめ記事でツール比較・開発者・トレンドを一気に俯瞰する</a
+          >
+        </p>
+      </section>
+    </main>
+    <footer class="lab-footer">
+      <p>© 2026 Gravity Portal — LAB</p>
+      <nav class="lab-footer-nav">
+        <a href="/blog/202612/20261211_ai_lab_update_v14/">📋 第14回まとめ</a>
+        <a href="/">🏠 TOP</a>
+        <a href="/lab/">🔬 LAB</a>
+        <a href="/lab/ai-tools/v13/">🛠️ ツール 第13回</a>
+        <a href="/lab/ai-developers/v13/">👤 開発者 第13回</a>
+      </nav>
+    </footer>
+  </body>
+</html>

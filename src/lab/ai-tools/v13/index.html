@@ -1,0 +1,536 @@
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>AI開発ツール比較 2026 第13回 | LAB | Gravity Portal</title>
+    <meta
+      name="description"
+      content="AI開発ツール比較 第13回（2026年12月11日更新）。Claude TagのSlack版が一般提供になり、Grok BuildはSlackやTeamsで@Buildと呼べるように。Claude Codeはサンドボックス内のコマンドから保存済みログイン情報を既定で読めなくし、CodexはCLI 0.175.0でクラウド実行をスクリプト化。12月6日からの1週間の変化を整理。"
+    />
+    <meta
+      property="og:title"
+      content="AI開発ツール比較 2026 第13回 — エージェントは「チームの会話から呼ぶ」へ、権限は見直し"
+    />
+    <meta
+      property="og:description"
+      content="Claude TagのSlack版が一般提供、Grok Buildは@Buildで呼び出し、Codexはcodex exec --cloud、Antigravityは会話のフォーク、Google AI Ultraは外部エージェントでも試用可能に。今週変わった主要AIコーディングツールを整理。"
+    />
+    <meta property="og:type" content="article" />
+    <meta
+      property="og:url"
+      content="https://antigravity-portal.com/lab/ai-tools/v13/"
+    />
+    <meta property="og:site_name" content="Gravity Portal" />
+    <meta
+      property="og:image"
+      content="https://antigravity-portal.com/og-lab-ai-tools.png"
+    />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link
+      rel="canonical"
+      href="https://antigravity-portal.com/lab/ai-tools/v13/"
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+JP:wght@400;500;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="../../styles.css" />
+    <script>
+      (function () {
+        try {
+          var t = localStorage.getItem("gp-theme");
+          if (t) document.documentElement.setAttribute("data-theme", t);
+        } catch (e) {}
+      })();
+    </script>
+  </head>
+  <body>
+    <!-- gp-shell:header -->
+    <header class="lab-header">
+      <a href="/lab/" class="lab-back">← LAB</a>
+      <h1 class="lab-title">🛠️ AI開発ツール比較 第13回</h1>
+    </header>
+    <main class="lab-content">
+      <section class="lab-hero">
+        <div class="lab-hero-icon">🛠️</div>
+        <h1>AI開発ツール — エージェントは「チームの会話から呼ぶ」へ 第13回</h1>
+        <p>
+          毎週金曜更新になって最初の号です。12月6日からの1週間は、新しい主力モデルの発表がない静かな週でしたが、ツールの使い方には2つの変化がありました。<br />
+          1つ目は<strong>呼び出す場所</strong>。Claude
+          TagのSlack版が一般提供になり、Grok
+          BuildもSlackやTeamsで<code>@Build</code>と呼べるようになりました。<br />
+          2つ目は<strong>権限の見直し</strong>。Claude
+          Code・Antigravity・OpenCodeが、そろって「任せる範囲」の既定値や条件を見直しています。
+        </p>
+        <div class="lab-hero-meta">
+          <span>📅 2026年12月11日更新</span>
+          <span>🔧 8ツールの今週</span>
+          <span
+            >📝
+            <a
+              href="/lab/ai-tools/v12/"
+              style="color: inherit; text-decoration: underline"
+              >前回（第12回）はこちら</a
+            ></span
+          >
+        </div>
+      </section>
+
+      <section class="lab-section">
+        <h2>🔥 今週の3大トピック</h2>
+        <p>
+          <strong>① エージェントを「チームの会話から呼ぶ」 💬</strong>
+          — 12月8日、<strong>Claude TagのSlack版</strong
+          >がTeam・Enterpriseプランで一般提供になりました。スレッドで<code>@Claude</code>と呼ぶと、チェックリストを投稿して進み具合を更新し、結果を同じスレッドに返します。前日の12月7日には<strong
+            >Grok Build</strong
+          >も、SlackとMicrosoft
+          Teamsでは<code>@Build</code>、GitHubのプルリクエストでは<code>@cursor</code>で呼べるクラウドエージェントを公開。途中で同僚が文脈を足したり、方向を変えたりできます。
+        </p>
+        <p>
+          <strong>② 「任せる範囲」の見直し 🔐</strong>
+          — Claude Code
+          v2.1.341は、サンドボックス内のコマンドが保存済みのSSHやクラウドのログイン情報を<strong>既定で読めない</strong>ように変更。Antigravity
+          v2.39.0は権限の初期設定を「Request Review」に一本化し、OpenCode
+          v2.5.0はプラグインの許可ルールを厳しくしました。自動化を進めながら、触れてよいものをはっきりさせる動きです。
+        </p>
+        <p>
+          <strong>③ 契約を外のツールに持ち込む 🔌</strong>
+          — Googleは12月9日、<strong>Google AI Ultra</strong
+          >の契約で、Amp・fx（Vercel）・Hermes
+          Agent・omp・OpenClaw・OpenCode・Piの7つの外部エージェントからGemini
+          4の各モデルを使える試行を始めました。期間は2027年1月9日まで。Antigravityの利用枠とは別の月間枠が付きます。
+        </p>
+      </section>
+
+      <section class="lab-section">
+        <h2>🔍 変化のあったツール（2026年12月6日〜11日）</h2>
+
+        <div class="tool-card">
+          <div class="tool-card-header">
+            <div class="tool-card-icon">🤖</div>
+            <div class="tool-card-info">
+              <h3>Claude Code</h3>
+              <div class="tool-maker">Anthropic</div>
+            </div>
+          </div>
+          <div class="tool-card-badges">
+            <span class="badge badge-hot">v2.1.341（12/9）</span>
+            <span class="badge badge-type">ログイン情報の保護</span>
+            <span class="badge badge-free">VS Codeの新デザイン</span>
+          </div>
+          <div class="tool-card-body">
+            <ul>
+              <li>
+                <strong>v2.1.341（12/9）</strong>:
+                サンドボックス内のコマンドは、保存済みのSSH・クラウドなどのログイン情報を既定で読めなくなった。必要なものだけ<code>sandbox.filesystem.allowRead</code>で許可する。<code>/compact</code>と自動圧縮も高速化
+              </li>
+              <li>
+                <strong>v2.1.340（12/8）</strong>:
+                acceptEditsモードで<code>mv</code>の前に必ず確認。無人実行では許可ルールが必要になったので、自動化している人は要確認。macOS
+                15以降のcomputer useは裏で動き、作業を続けながら任せられる
+              </li>
+              <li>
+                <strong>v2.1.339（12/7）</strong>: Code ModeにRemote
+                Control・<code>/background</code>・<code>/fork</code>を追加。Haiku
+                5.5がBedrock・Vertex・Foundryでも選べるように
+              </li>
+              <li>
+                <strong>VS Code拡張の「New Look」（12/7）</strong>:
+                チャット画面とセッション一覧を刷新。新規インストールでは既定で有効
+              </li>
+              <li>
+                <strong>Sonnet 4.6は12月17日に一覧から外れる</strong>:
+                Pro・Max・Ultraが対象で、公式の推奨はSonnet
+                5.5への切り替え。TeamとEnterprise、APIは対象外
+              </li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="tool-card">
+          <div class="tool-card-header">
+            <div class="tool-card-icon">🧑‍💼</div>
+            <div class="tool-card-info">
+              <h3>Claude（Tag・Desktop・Cowork）</h3>
+              <div class="tool-maker">Anthropic</div>
+            </div>
+          </div>
+          <div class="tool-card-badges">
+            <span class="badge badge-hot">Claude Tag 一般提供</span>
+            <span class="badge badge-type">Explore ベータ</span>
+          </div>
+          <div class="tool-card-body">
+            <ul>
+              <li>
+                <strong>Claude TagのSlack版が一般提供に（12/8）</strong>:
+                Team・Enterprise向け。管理者が設定し、Claudeを追加したチャンネルで呼べる。12/7にはGitHubの「読み取りだけ」の接続にも対応した
+              </li>
+              <li>
+                <strong>Exploreがベータ公開（12/9）</strong>:
+                同僚が共有したArtifactsを探して、それを土台に作れるページ。Webとデスクトップで利用可
+              </li>
+              <li>
+                <strong>Security Centerが一般提供に（12/9）</strong>:
+                Enterpriseの管理者が、チャット・Cowork・Claude
+                Codeの安全設定をまとめて点検できる
+              </li>
+              <li>
+                <strong>Sonnet 4.6がモデル選択から外れた（12/8）</strong>:
+                Free・Pro・Max・Ultraのチャットと
+                Coworkが対象。過去の会話は消えず、続けるとSonnet
+                5.5か既定のモデルに移る
+              </li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="tool-card">
+          <div class="tool-card-header">
+            <div class="tool-card-icon">🧠</div>
+            <div class="tool-card-info">
+              <h3>OpenAI Codex</h3>
+              <div class="tool-maker">OpenAI</div>
+            </div>
+          </div>
+          <div class="tool-card-badges">
+            <span class="badge badge-hot">CLI 0.175.0（12/9）</span>
+            <span class="badge badge-free">137.9K Stars</span>
+          </div>
+          <div class="tool-card-body">
+            <ul>
+              <li>
+                <strong><code>codex exec --cloud</code></strong
+                >:
+                クラウドのタスクをスクリプトから起動・再開し、結果をJSONで受け取れる。前回紹介した<code
+                  >codex --cloud</code
+                >の無人版にあたる
+              </li>
+              <li>
+                <strong><code>/diff</code>がワークツリー全体に</strong>:
+                下の階層にいても、ステージ済み・未ステージ・未追跡の変更をまとめて表示
+              </li>
+              <li>
+                <strong>廃止に注意</strong>: 旧<code>codex cloud</code>と<code
+                  >codex apply</code
+                >は削除、<code>-c</code> /
+                <code>--config</code
+                >は非推奨に。CIなどで使っている場合は書き換えが要る
+              </li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="tool-card">
+          <div class="tool-card-header">
+            <div class="tool-card-icon">⚡</div>
+            <div class="tool-card-info">
+              <h3>Grok Build（旧Cursor）</h3>
+              <div class="tool-maker">SpaceX傘下（旧Anysphere）</div>
+            </div>
+          </div>
+          <div class="tool-card-badges">
+            <span class="badge badge-hot">@Build（12/7）</span>
+            <span class="badge badge-type">チーム用サービスアカウント</span>
+          </div>
+          <div class="tool-card-body">
+            <ul>
+              <li>
+                <strong>チーム前提のクラウドエージェント</strong>:
+                Slack・Teams・GitHub・Linear・Jiraなどの共有の場では、チーム所有のサービスアカウントで動く
+              </li>
+              <li>
+                <strong>個人の秘密情報を持ち込まない</strong>:
+                個人の認証情報やファイルはクラウドの仮想マシンに付かない。一方で、認証・作業の記録・課金は呼んだ人ごとに付く
+              </li>
+              <li>
+                <strong>許可もスレッドの中で</strong>:
+                確認が要るときは、担当の人にスレッドで尋ねて待つ
+              </li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="tool-card">
+          <div class="tool-card-header">
+            <div class="tool-card-icon">🚀</div>
+            <div class="tool-card-info">
+              <h3>Antigravity</h3>
+              <div class="tool-maker">Google</div>
+            </div>
+          </div>
+          <div class="tool-card-badges">
+            <span class="badge badge-hot">v2.39.0（12/8）</span>
+            <span class="badge badge-type">会話のフォーク</span>
+          </div>
+          <div class="tool-card-body">
+            <ul>
+              <li>
+                <strong>会話を枝分かれさせる</strong>:
+                完了したやり取りから、今のフォルダか新しいGit
+                worktreeに会話をフォークし、元の会話と見比べられる
+              </li>
+              <li>
+                <strong>個人のGemini APIキーに対応</strong>:
+                手元の会話とコミットメッセージの生成を、自分のAPIキーで動かせる
+              </li>
+              <li>
+                <strong>権限の初期設定を一本化</strong>: DefaultとRequest
+                Reviewを「Request
+                Review」に統合。使える環境ではサンドボックス内で実行し、慎重さが要る操作の前に確認する
+              </li>
+              <li>
+                <strong>サイドバー刷新・設定の検索・OpenTelemetry出力</strong>
+                も追加
+              </li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="tool-card">
+          <div class="tool-card-header">
+            <div class="tool-card-icon">💻</div>
+            <div class="tool-card-info">
+              <h3>GitHub Copilot</h3>
+              <div class="tool-maker">Microsoft / GitHub</div>
+            </div>
+          </div>
+          <div class="tool-card-badges">
+            <span class="badge badge-type">CLI v1.0.124（12/9）</span>
+            <span class="badge badge-hot">画像生成が一般提供</span>
+          </div>
+          <div class="tool-card-body">
+            <ul>
+              <li>
+                <strong>画像生成が一般提供に（12/10）</strong>:
+                会話の中で画像を作り、そのままプロジェクトに保存できる。料金は会話のモデルとは別に計算され、AI
+                Creditsから引かれる
+              </li>
+              <li>
+                <strong>Copilot CLI v1.0.124（12/9）</strong>: Computer
+                UseがLinuxに対応。サンドボックスのファイルのルールをWindows・Linux・macOS別に書ける。質問への回答を音声で入力できる
+              </li>
+              <li>
+                <strong>アプリでWord・Excel・PowerPointを扱える（12/10）</strong
+                >、コードレビューの指摘を重大度で絞り込める（12/9）
+              </li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="tool-card">
+          <div class="tool-card-header">
+            <div class="tool-card-icon">🟢</div>
+            <div class="tool-card-info">
+              <h3>OpenCode</h3>
+              <div class="tool-maker">OSSコミュニティ</div>
+            </div>
+          </div>
+          <div class="tool-card-badges">
+            <span class="badge badge-hot">232K Stars</span>
+            <span class="badge badge-free">v2.5.1（12/9）</span>
+          </div>
+          <div class="tool-card-body">
+            <ul>
+              <li>
+                <strong>リモートMCPの接続を1本に共有（v2.5.0）</strong>:
+                開いているフォルダごとに張っていた接続をまとめた。サーバー単位で<code
+                  >pool: false</code
+                >にすれば元の動きに戻せる
+              </li>
+              <li>
+                <strong>プラグインの許可が厳格に（v2.5.0）</strong>:
+                GitやURLから入れるプラグインは、入手元を正確に書いた許可ルールが必要。ワイルドカードでは通らなくなった
+              </li>
+              <li>
+                <strong>音声・動画を読める（v2.4.6・12/8）</strong>:
+                GeminiのネイティブAPIを使う場合に対応
+              </li>
+              <li>
+                <strong
+                  >Rust製の新しい端末クライアントを試験公開（12/8〜）</strong
+                >: 見た目と操作は今のTUIと同じで、まだプレビュー段階
+              </li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <section class="lab-section">
+        <h2>📊 総合比較（2026年12月11日時点）</h2>
+        <div class="table-wrapper">
+          <table class="compare-table">
+            <thead>
+              <tr>
+                <th>ツール</th>
+                <th>最新版</th>
+                <th>今週の変化</th>
+                <th>確かめたいこと</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td class="tool-name">Claude Code</td>
+                <td>v2.1.341（12/9）</td>
+                <td>ログイン情報の保護・圧縮の高速化</td>
+                <td>無人実行でのmvの許可、Sonnet 4.6の指定</td>
+              </tr>
+              <tr>
+                <td class="tool-name">Claude Tag</td>
+                <td>一般提供（12/8）</td>
+                <td>Slackで@Claudeと呼べる</td>
+                <td>Team・Enterprise限定、管理者の設定が必要</td>
+              </tr>
+              <tr>
+                <td class="tool-name">OpenAI Codex</td>
+                <td>CLI 0.175.0（12/9）</td>
+                <td>codex exec --cloud</td>
+                <td>codex cloud・applyの削除</td>
+              </tr>
+              <tr>
+                <td class="tool-name">Grok Build</td>
+                <td>12/7の更新</td>
+                <td>@Buildでチームから呼べる</td>
+                <td>課金は呼んだ人ごとに付く</td>
+              </tr>
+              <tr>
+                <td class="tool-name">Antigravity</td>
+                <td>v2.39.0（12/8）</td>
+                <td>会話のフォーク・APIキー対応</td>
+                <td>権限の初期設定がRequest Reviewに</td>
+              </tr>
+              <tr>
+                <td class="tool-name">GitHub Copilot</td>
+                <td>CLI v1.0.124（12/9）</td>
+                <td>画像生成・LinuxのComputer Use</td>
+                <td>画像生成は別計算でAI Creditsを消費</td>
+              </tr>
+              <tr>
+                <td class="tool-name">OpenCode</td>
+                <td>v2.5.1（12/9）</td>
+                <td>MCP接続の共有・音声と動画</td>
+                <td>Git・URLプラグインの許可ルール</td>
+              </tr>
+              <tr>
+                <td class="tool-name">Devin Desktop</td>
+                <td>v3.17.16（12/9）</td>
+                <td>SSH・WSL先でもworktreeで開始</td>
+                <td>—</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="lab-section">
+        <h2>🎯 今週のおすすめ</h2>
+        <div class="summary-box">
+          <div class="summary-grid">
+            <div class="summary-item">
+              <div class="summary-label">💬 チームで使い始めたい</div>
+              <div class="summary-value">Claude Tag / Grok Build</div>
+              <p>
+                SlackならClaude Tag、TeamsやGitHubも含めるならGrok
+                Build。先に「誰の権限で動き、誰に課金されるか」を決めておきたい
+              </p>
+            </div>
+            <div class="summary-item">
+              <div class="summary-label">⚙️ 自動化に組み込みたい</div>
+              <div class="summary-value">OpenAI Codex</div>
+              <p>
+                <code>codex exec --cloud</code
+                >でクラウド実行をスクリプトから呼べる。旧コマンドからの書き換えも今のうちに
+              </p>
+            </div>
+            <div class="summary-item">
+              <div class="summary-label">🔀 別案を見比べたい</div>
+              <div class="summary-value">Antigravity</div>
+              <p>
+                会話を新しいworktreeにフォークすれば、元の作業を残したまま違う進め方を試せる
+              </p>
+            </div>
+            <div class="summary-item">
+              <div class="summary-label">🔌 Google AI Ultraの契約がある</div>
+              <div class="summary-value">OpenCodeなどで試行中</div>
+              <p>
+                1月9日までの試行。Antigravityの利用枠を減らさずに、Gemini
+                4を外部のエージェントで試せる
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="lab-section">
+        <h2>📝 調査にあたって</h2>
+        <p>
+          本記事は<strong>2026年12月11日時点</strong>の各社の公式チェンジログ・公式ブログ・GitHubのリリースを参照してまとめました。日付は各社の表記に従っています（GitHubのリリースはUTC）。当サイトはClaude
+          Codeで開発中です。<a href="/lab/">アーカイブはこちら</a>。
+        </p>
+        <p>
+          主な出典:
+          <a
+            href="https://claude.com/changelog"
+            target="_blank"
+            rel="noopener noreferrer"
+            >Claude changelog</a
+          >・<a
+            href="https://github.com/anthropics/claude-code/releases"
+            target="_blank"
+            rel="noopener noreferrer"
+            >Claude Code</a
+          >・<a
+            href="https://github.com/openai/codex/releases/tag/rust-v0.175.0"
+            target="_blank"
+            rel="noopener noreferrer"
+            >Codex 0.175.0</a
+          >・<a
+            href="https://cursor.com/changelog/multiplayer-slack"
+            target="_blank"
+            rel="noopener noreferrer"
+            >Grok Build</a
+          >・<a
+            href="https://antigravity.google/changelog"
+            target="_blank"
+            rel="noopener noreferrer"
+            >Antigravity</a
+          >・<a
+            href="https://github.com/github/copilot-cli/releases"
+            target="_blank"
+            rel="noopener noreferrer"
+            >Copilot CLI</a
+          >・<a
+            href="https://github.com/anomalyco/opencode/releases"
+            target="_blank"
+            rel="noopener noreferrer"
+            >OpenCode</a
+          >・<a
+            href="https://blog.google/innovation-and-ai/technology/developers-tools/google-ai-ultra-eligible-coding-agents/"
+            target="_blank"
+            rel="noopener noreferrer"
+            >Google AI Ultraの試行</a
+          >
+        </p>
+        <p>
+          →
+          <a href="/blog/202612/20261211_ai_lab_update_v14/"
+            >📋
+            LAB第14回まとめ記事でツール比較・開発者・トレンドを一気に俯瞰する</a
+          >
+        </p>
+      </section>
+    </main>
+    <footer class="lab-footer">
+      <p>© 2026 Gravity Portal — LAB</p>
+      <nav class="lab-footer-nav">
+        <a href="/blog/202612/20261211_ai_lab_update_v14/">📋 第14回まとめ</a>
+        <a href="/">🏠 TOP</a>
+        <a href="/lab/">🔬 LAB</a>
+        <a href="/lab/ai-developers/v13/">👤 開発者 第13回</a>
+        <a href="/lab/ai-trends/v13/">📊 トレンド 第13回</a>
+      </nav>
+    </footer>
+  </body>
+</html>

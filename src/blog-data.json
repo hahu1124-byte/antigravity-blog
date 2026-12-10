@@ -1,5 +1,17 @@
 [
   {
+    "slug": "202612/20261211_ai_lab_update_v14",
+    "title": "🔬 LAB第14回 — AIが暗号の弱点を発見、エージェントは「チームで呼ぶ」へ",
+    "date": "2026-12-11 03:15",
+    "excerpt": "AnthropicとOpenAIが暗号の弱点の発見を共同声明で公表し、Claudeの規約も変更。SlackからClaudeやGrok Buildを呼べるようになり、エージェントの接続先を狙う偽AI APIの手口も判明。12月6日からの1週間を短くまとめます。",
+    "tags": [
+      "LAB",
+      "AI開発",
+      "Claude Code"
+    ],
+    "ogImage": "og/202612/20261211_ai_lab_update_v14.webp"
+  },
+  {
     "slug": "202612/20261210_uber_daily",
     "title": "🚴 フードデリバリー情報 🌧️ 20261210 雨の日は需要UP",
     "date": "2026-12-10 06:00",
@@ -7,8 +19,7 @@
     "tags": [
       "フードデリバリー"
     ],
-    "ogImage": "og/202612/20261210_uber_daily.webp",
-    "gear": "rainy"
+    "ogImage": "og/202612/20261210_uber_daily.webp"
   },
   {
     "slug": "202612/20261209_uber_daily",
@@ -18,8 +29,7 @@
     "tags": [
       "フードデリバリー"
     ],
-    "ogImage": "og/202612/20261209_uber_daily.webp",
-    "gear": "cloudy"
+    "ogImage": "og/202612/20261209_uber_daily.webp"
   },
   {
     "slug": "202612/20261208_uber_daily",

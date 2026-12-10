@@ -1,0 +1,433 @@
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>AI開発者ピックアップ 2026 第13回 | LAB | Gravity Portal</title>
+    <meta
+      name="description"
+      content="AI開発者ピックアップ 第13回（2026年12月11日更新）。複数のコーディングエージェントを束ねるorcaが5日で約1.3万Stars増の17.2万Starsに。普通のPCで大きなモデルを動かすmagnitude、Andrew Ngのopenworker、生成UIのopenuiなど、今週伸びたOSSを整理。"
+    />
+    <meta
+      property="og:title"
+      content="AI開発者ピックアップ 2026 第13回 — orcaが5日で1.3万Stars増、「手元で動かす」も台頭"
+    />
+    <meta
+      property="og:description"
+      content="orca 17.2万Stars（5日で約+1.3万）、magnitude・omlx・basaltのローカル推論エンジン、Andrew Ngのopenworker、生成UIのopenui。12月6日からの1週間で伸びたOSSと、主要10リポジトリの増減を整理。"
+    />
+    <meta property="og:type" content="article" />
+    <meta
+      property="og:url"
+      content="https://antigravity-portal.com/lab/ai-developers/v13/"
+    />
+    <meta property="og:site_name" content="Gravity Portal" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link
+      rel="canonical"
+      href="https://antigravity-portal.com/lab/ai-developers/v13/"
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+JP:wght@400;500;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="../../styles.css" />
+    <script>
+      (function () {
+        try {
+          var t = localStorage.getItem("gp-theme");
+          if (t) document.documentElement.setAttribute("data-theme", t);
+        } catch (e) {}
+      })();
+    </script>
+  </head>
+  <body>
+    <!-- gp-shell:header -->
+    <header class="lab-header">
+      <a href="/lab/" class="lab-back">← LAB</a>
+      <h1 class="lab-title">👤 AI開発者ピックアップ 第13回</h1>
+    </header>
+    <main class="lab-content">
+      <section class="lab-hero">
+        <div class="lab-hero-icon">👥</div>
+        <h1>
+          AI開発者 — orcaが5日で1.3万Stars増、「手元で動かす」も台頭 第13回
+        </h1>
+        <p>
+          前回（12月6日）に追いかけた10のリポジトリを、5日後に数え直しました。<br />
+          いちばん伸びたのは、複数のエージェントを束ねる「操作盤」の<strong>orca</strong>。5日で約1.3万増えて17.2万Starsです。<br />
+          GitHubの週間トレンドでは、普通のPCで大きなモデルを動かす<strong>ローカル推論エンジン</strong>が並びました。<br />
+          一方で今週は、<strong>作られた人気</strong>でマルウェアを配るリポジトリの手口も明らかになっています。
+        </p>
+        <div class="lab-hero-meta">
+          <span>📅 2026年12月11日更新</span>
+          <span>🐙 Stars数は12月11日時点</span>
+          <span
+            >📝
+            <a
+              href="/lab/ai-developers/v12/"
+              style="color: inherit; text-decoration: underline"
+              >前回（第12回）はこちら</a
+            ></span
+          >
+        </div>
+      </section>
+
+      <section class="lab-section">
+        <h2>🔥 第13回の主役：stablyai/orca — 束ねる道具が今週の最大の伸び</h2>
+        <div class="tool-card">
+          <div class="tool-card-header">
+            <div class="tool-card-icon">🐳</div>
+            <div class="tool-card-info">
+              <h3>stablyai/orca</h3>
+              <div class="tool-maker">Stably AI</div>
+            </div>
+          </div>
+          <div class="tool-card-badges">
+            <span class="badge badge-hot">172,292 Stars</span>
+            <span class="badge badge-type">5日で+12,967</span>
+          </div>
+          <div class="tool-card-body">
+            <h3>📢 今週の動き</h3>
+            <ul>
+              <li>
+                <strong
+                  >会話の途中でエージェントを乗り換え（v1.4.302・12/9）</strong
+                >: Claudeで始めた会話を、Codexや
+                Antigravityなど入れてある別のエージェントに移して続けられる
+              </li>
+              <li>
+                <strong>利用上限に達したらアカウントを自動で切り替え</strong>:
+                Claudeの端末に続き、v1.4.304（12/10）でCodexとAntigravityの端末にも対応した。複数アカウントの使い方は、各社の利用規約を確かめてからにしたい
+              </li>
+              <li>
+                <strong>更新の速さ</strong>:
+                12月8日から10日の3日間だけで、デスクトップ版の安定リリースが7回あった
+              </li>
+              <li>
+                <strong>開発者にとっての意味</strong>:
+                エージェントは「どれか1つを選ぶ」ものから、「会話を持ったまま乗り換える」ものになりつつある
+              </li>
+            </ul>
+            <p>
+              ※
+              GitHubの週間トレンドの表示は+17,969です。当サイトの+12,967は12月6日と11日の差で、数えた期間が違います。
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <section class="lab-section">
+        <h2>🔥 注目の顔ぶれ（今週の新顔）</h2>
+
+        <div class="tool-card">
+          <div class="tool-card-header">
+            <div class="tool-card-icon">💾</div>
+            <div class="tool-card-info">
+              <h3>ローカル推論エンジン — magnitude・omlx・basalt</h3>
+              <div class="tool-maker">magnitudedev / jundot / jesdga95</div>
+            </div>
+          </div>
+          <div class="tool-card-badges">
+            <span class="badge badge-hot">magnitude 16,093 Stars</span>
+            <span class="badge badge-type">omlx 25,352 Stars</span>
+            <span class="badge badge-type">basalt 5,563 Stars</span>
+          </div>
+          <div class="tool-card-body">
+            <ul>
+              <li>
+                <strong>magnitude（週間+4,609）</strong>:
+                モデルをGPU・メモリ・SSDに分けて置き、普通のMacやPCで動かす。6月公開のRust製・Apache-2.0で、OpenCodeやCodexなど今使っているエージェントにつなげられる
+              </li>
+              <li>
+                <strong>omlx（週間+1,097）</strong>: Apple
+                Silicon向けの推論サーバー。SSDへのキャッシュを備え、メニューバーから操作できる
+              </li>
+              <li>
+                <strong>basalt（週間+2,308）</strong>: NVIDIA
+                Blackwell世代に絞って最適化した、10月公開のエンジン
+              </li>
+              <li>
+                <strong>開発者にとっての意味</strong>:
+                クラウドの最上位モデルとは別に、軽い作業や外に出せないデータを手元で処理する選択肢が増えている
+              </li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="tool-card">
+          <div class="tool-card-header">
+            <div class="tool-card-icon">🧑‍🏫</div>
+            <div class="tool-card-info">
+              <h3>andrewyng/openworker</h3>
+              <div class="tool-maker">Andrew Ng</div>
+            </div>
+          </div>
+          <div class="tool-card-badges">
+            <span class="badge badge-hot">22,836 Stars</span>
+            <span class="badge badge-type">週間+2,660・MIT</span>
+          </div>
+          <div class="tool-card-body">
+            <ul>
+              <li>
+                <strong>日常業務向けの「AIの同僚」アプリ</strong>:
+                調べもの・文書作成・コードレビューなどを手元のPCで任せる。クラウドのモデルのほか、Ollamaで手元のモデルも使える
+              </li>
+              <li>
+                <strong>承認の仕組みが中心</strong>:
+                どの操作に人の承認が要るかを自分で決められ、コマンドはサンドボックス内で実行できる
+              </li>
+              <li>
+                <strong>部品としても使える</strong>:
+                エージェントの土台だけを取り出したSDKがあり、自作アプリに組み込める
+              </li>
+              <li>
+                <strong>まだ公開ベータ</strong>:
+                READMEによると、Windows版は署名前のため、起動時に警告が出る
+              </li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="tool-card">
+          <div class="tool-card-header">
+            <div class="tool-card-icon">🎨</div>
+            <div class="tool-card-info">
+              <h3>thesysdev/openui</h3>
+              <div class="tool-maker">Thesys</div>
+            </div>
+          </div>
+          <div class="tool-card-badges">
+            <span class="badge badge-hot">22,381 Stars</span>
+            <span class="badge badge-type">週間+6,157・MIT</span>
+          </div>
+          <div class="tool-card-body">
+            <ul>
+              <li>
+                <strong>AIの答えを「文章」ではなく「画面」で返す</strong>:
+                グラフ・フォーム・表などの部品を、モデルが組み立てて表示する生成UIの枠組み
+              </li>
+              <li>
+                <strong>独自の短い言語を使う</strong>:
+                開発元によると、JSONで書くより最大67%少ないトークンで済む
+              </li>
+              <li>
+                <strong>Webの外にも</strong>:
+                React・Vue・SwiftUIなどに加え、SlackやTeamsのメッセージとしても表示できる
+              </li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="tool-card">
+          <div class="tool-card-header">
+            <div class="tool-card-icon">⚠️</div>
+            <div class="tool-card-info">
+              <h3>今週の注意 — 「人気」は作れる</h3>
+              <div class="tool-maker">SafeDepの調査（12/6）より</div>
+            </div>
+          </div>
+          <div class="tool-card-badges">
+            <span class="badge badge-hot">偽のStars</span>
+            <span class="badge badge-type">偽のIssue</span>
+          </div>
+          <div class="tool-card-body">
+            <ul>
+              <li>
+                <strong>前回注意を促した「無料のAI API」の続報</strong>:
+                MITを名乗るリポジトリが2日ほどで約1,500
+                Starsを集めたが、調査したSafeDepは、自動生成されたアカウントによる偽の人気だとしている
+              </li>
+              <li>
+                <strong>Issueまで偽物</strong>:
+                別の実在プロジェクトのIssueを1時間に1件ほど書き写して活発に見せ、本物の警告を埋もれさせていた
+              </li>
+              <li>
+                <strong>見分けるには</strong>:
+                Issueの中身がそのリポジトリの話になっているか、作成日とStarsの釣り合い、名乗っている組織の公式サイトからリンクされているかを見る
+              </li>
+            </ul>
+            <p>
+              手口と対策の詳細は
+              <a href="/lab/ai-trends/v13/">トレンド 第13回</a>
+              にまとめました。
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <section class="lab-section">
+        <h2>📊 主要OSSの5日間の増減（12月6日→11日）</h2>
+        <div class="table-wrapper">
+          <table class="compare-table">
+            <thead>
+              <tr>
+                <th>プロジェクト</th>
+                <th>GitHub Stars</th>
+                <th>5日間の差</th>
+                <th>系統</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>stablyai/orca</strong></td>
+                <td>172,292</td>
+                <td>+12,967</td>
+                <td>操作盤</td>
+              </tr>
+              <tr>
+                <td><strong>pingdotgg/t3code</strong></td>
+                <td>95,615</td>
+                <td>+4,911</td>
+                <td>操作盤</td>
+              </tr>
+              <tr>
+                <td><strong>morluto/rea</strong></td>
+                <td>495,549</td>
+                <td>+4,607</td>
+                <td>リバースエンジニアリング</td>
+              </tr>
+              <tr>
+                <td><strong>mattpocock/skills</strong></td>
+                <td>344,280</td>
+                <td>+3,384</td>
+                <td>スキル集</td>
+              </tr>
+              <tr>
+                <td><strong>DietrichGebert/ponytail</strong></td>
+                <td>208,413</td>
+                <td>+2,736</td>
+                <td>スキル</td>
+              </tr>
+              <tr>
+                <td><strong>deepseek-ai/deepseek-harness</strong></td>
+                <td>293,053</td>
+                <td>+1,613</td>
+                <td>エージェント基盤</td>
+              </tr>
+              <tr>
+                <td><strong>cloudflare/security-audit-skill</strong></td>
+                <td>84,127</td>
+                <td>+1,478</td>
+                <td>セキュリティ監査スキル</td>
+              </tr>
+              <tr>
+                <td><strong>anomalyco/opencode</strong></td>
+                <td>232,274</td>
+                <td>+942</td>
+                <td>コーディングエージェント</td>
+              </tr>
+              <tr>
+                <td><strong>openai/codex</strong></td>
+                <td>137,865</td>
+                <td>+415</td>
+                <td>コーディングエージェント</td>
+              </tr>
+              <tr>
+                <td><strong>openclaw/openclaw</strong></td>
+                <td>395,967</td>
+                <td>+241</td>
+                <td>エージェント</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <p>
+          上位2つはどちらも「操作盤」です。エージェント本体の伸びは落ち着き、それを束ねる側に関心が移っている流れが、今週の数字にも表れました。
+        </p>
+      </section>
+
+      <section class="lab-section">
+        <h2>🔧 今週の開発者スキルトレンド</h2>
+        <div class="tool-card">
+          <div class="tool-card-header">
+            <div class="tool-card-icon">🔎</div>
+            <div class="tool-card-info">
+              <h3>「つなぐ前に確かめる力」</h3>
+              <div class="tool-maker">2026年12月第2週</div>
+            </div>
+          </div>
+          <div class="tool-card-body">
+            <p>
+              エージェントを乗り換え、手元のモデルや外部の契約をつなぐのが簡単になるほど、「何につないでいるか」を自分で説明できることが大事になります。
+            </p>
+            <ul>
+              <li>
+                <strong>接続先をレビューする</strong>:
+                モデルの接続先URLを書いた設定ファイルは、依存パッケージと同じ重さで見る
+              </li>
+              <li>
+                <strong>Starsを根拠にしない</strong>:
+                作者・履歴・Issueの中身・導入スクリプトの中身で判断する
+              </li>
+              <li>
+                <strong>手元とクラウドを使い分ける</strong>:
+                外に出せないデータや軽い作業は手元、難しい判断はクラウドの上位モデルへ
+              </li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <section class="lab-section">
+        <h2>📝 まとめ</h2>
+        <p>
+          今週のOSSを一言で表すと<strong>「乗り換えやすく、手元でも」</strong>。orcaは会話を持ったままエージェントを替えられるようになり、magnitudeなどのエンジンは手元のPCという選択肢を広げました。選べる先が増えた分だけ、つなぐ前に確かめる習慣が効いてきます。
+        </p>
+        <p>
+          主な出典:
+          <a
+            href="https://github.com/trending?since=weekly"
+            target="_blank"
+            rel="noopener noreferrer"
+            >GitHub Trending（週間）</a
+          >・<a
+            href="https://github.com/stablyai/orca/releases"
+            target="_blank"
+            rel="noopener noreferrer"
+            >orcaのリリース</a
+          >・<a
+            href="https://github.com/magnitudedev/magnitude"
+            target="_blank"
+            rel="noopener noreferrer"
+            >magnitude</a
+          >・<a
+            href="https://github.com/andrewyng/openworker"
+            target="_blank"
+            rel="noopener noreferrer"
+            >openworker</a
+          >・<a
+            href="https://github.com/thesysdev/openui"
+            target="_blank"
+            rel="noopener noreferrer"
+            >openui</a
+          >・<a
+            href="https://safedep.io/blog/fake-mit-ai-api-coding-agents-stealc"
+            target="_blank"
+            rel="noopener noreferrer"
+            >SafeDepの調査</a
+          >
+        </p>
+        <p>
+          →
+          <a href="/blog/202612/20261211_ai_lab_update_v14/"
+            >📋
+            LAB第14回まとめ記事でツール比較・開発者・トレンドを一気に俯瞰する</a
+          >
+        </p>
+      </section>
+    </main>
+    <footer class="lab-footer">
+      <p>© 2026 Gravity Portal — LAB</p>
+      <nav class="lab-footer-nav">
+        <a href="/blog/202612/20261211_ai_lab_update_v14/">📋 第14回まとめ</a>
+        <a href="/">🏠 TOP</a>
+        <a href="/lab/">🔬 LAB</a>
+        <a href="/lab/ai-tools/v13/">🛠️ ツール 第13回</a>
+        <a href="/lab/ai-trends/v13/">📊 トレンド 第13回</a>
+      </nav>
+    </footer>
+  </body>
+</html>
