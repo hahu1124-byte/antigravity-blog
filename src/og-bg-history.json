@@ -1,5 +1,10 @@
 [
   {
+    "date": "2026-12-16",
+    "slug": "202612/20261216_uber_daily",
+    "key": "winter_cloudy_04"
+  },
+  {
     "date": "2026-12-15",
     "slug": "202612/20261215_uber_daily",
     "key": "winter_cloudy_18"
@@ -223,11 +228,6 @@
     "date": "2026-11-07",
     "slug": "202611/20261107_uber_daily",
     "key": "autumn_sunny_21"
-  },
-  {
-    "date": "2026-11-06",
-    "slug": "202611/20261106_uber_daily",
-    "key": "autumn_cloudy_36"
   },
   {
     "date": "2026-11-01",
