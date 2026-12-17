@@ -14,7 +14,7 @@
     />
     <meta
       property="og:description"
-      content="GPT-6.3 AstraにCodex・Copilotが即日対応、Codexは持続モード、Claude Codeはrmの歯止めとTLS・xargsの破壊的変更、Claude DesktopはDesign・Slides・SSHが一般提供、OpenCodeはRust製デスクトップへ。今週変わった主要AIコーディングツールを整理。"
+      content="GPT-6.3 AstraにCodex・Copilotが即日対応、Codexは持続モード、Claude Codeはrmの歯止めとTLS・xargsの破壊的変更、ClaudeはDesignを本体に統合、OpenCodeはRust製デスクトップへ。今週変わった主要AIコーディングツールを整理。"
     />
     <meta property="og:type" content="article" />
     <meta
@@ -97,8 +97,7 @@
           <strong>③ 破壊的変更が重なった 🔧</strong>
           — 同じv2.1.347で、<code>xargs</code>経由のコマンドには<code
             >Bash(rm *)</code
-          >のような許可ルールが効かなくなり、認証局の印がない証明書はTLSで拒否されるようになりました。Claude
-          Desktopの12月15日の版にも同じTLSの変更が入っています。社内の証明書や自動化の設定を使っている人は要確認です。
+          >のような許可ルールが効かなくなり、認証局の印がない証明書はTLSで拒否されるようになりました。社内の証明書や自動化の設定を使っている人は要確認です。
         </p>
       </section>
 
@@ -158,8 +157,8 @@
             </div>
           </div>
           <div class="tool-card-badges">
-            <span class="badge badge-hot">Design・Slides 一般提供</span>
-            <span class="badge badge-type">SSHセッション 一般提供</span>
+            <span class="badge badge-hot">Designを本体に統合</span>
+            <span class="badge badge-type">組織向けDesktopで一般提供</span>
           </div>
           <div class="tool-card-body">
             <ul>
@@ -169,8 +168,10 @@
                 Code側でも<code>/design-login</code>などが削除された
               </li>
               <li>
-                <strong>Desktopの12月15日の版</strong>:
-                DesignとSlides、CodeタブのSSHセッションが一般提供に。どれも既定はオフのままで、管理者が設定で有効にする
+                <strong>組織向けDesktopの12月15日の版</strong>: Amazon
+                BedrockやGoogle
+                Cloudなど外部の推論基盤で使う、組織が管理するClaude
+                Desktopで、DesignとSlides、CodeタブのSSHセッションが一般提供に。どれも既定はオフのままで、管理者が設定で有効にする
               </li>
               <li>
                 <strong>Claude Codeで音声会話（ベータ・12/15）</strong
@@ -341,10 +342,10 @@
                 <td>xargs・TLS・CLAUDE_CONFIG_DIRの変更</td>
               </tr>
               <tr>
-                <td class="tool-name">Claude Desktop</td>
+                <td class="tool-name">Claude Desktop（組織向け）</td>
                 <td>12/15の版</td>
                 <td>Design・Slides・SSHが一般提供</td>
-                <td>既定はオフ、管理者の設定が必要</td>
+                <td>外部の推論基盤で使う版。既定はオフ</td>
               </tr>
               <tr>
                 <td class="tool-name">OpenAI Codex</td>
