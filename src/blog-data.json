@@ -1,5 +1,17 @@
 [
   {
+    "slug": "202612/20261218_ai_lab_update_v15",
+    "title": "🔬 LAB第15回 — GPT-6.3 Astraは長時間へ、スキルの導入コマンドに落とし穴",
+    "date": "2026-12-18 03:15",
+    "excerpt": "OpenAIがGPT-6.3 Astraを公開し、何時間も取り組む持続モードにCodexとCopilotが即日対応。エージェントのスキルが指すnpmの名前784件が第三者に取られていた調査や、Claude Codeのrmの歯止めと破壊的変更も。12月11日からの1週間をまとめます。",
+    "tags": [
+      "LAB",
+      "AI開発",
+      "Claude Code"
+    ],
+    "ogImage": "og/202612/20261218_ai_lab_update_v15.webp"
+  },
+  {
     "slug": "202612/20261217_uber_daily",
     "title": "🚴 フードデリバリー情報 🌧️ 20261217 雨の日は需要UP",
     "date": "2026-12-17 06:00",
@@ -7,8 +19,7 @@
     "tags": [
       "フードデリバリー"
     ],
-    "ogImage": "og/202612/20261217_uber_daily.webp",
-    "gear": "rainy"
+    "ogImage": "og/202612/20261217_uber_daily.webp"
   },
   {
     "slug": "202612/20261216_uber_daily",
@@ -18,8 +29,7 @@
     "tags": [
       "フードデリバリー"
     ],
-    "ogImage": "og/202612/20261216_uber_daily.webp",
-    "gear": "cloudy"
+    "ogImage": "og/202612/20261216_uber_daily.webp"
   },
   {
     "slug": "202612/20261215_uber_daily",
@@ -29,8 +39,7 @@
     "tags": [
       "フードデリバリー"
     ],
-    "ogImage": "og/202612/20261215_uber_daily.webp",
-    "gear": "cloudy"
+    "ogImage": "og/202612/20261215_uber_daily.webp"
   },
   {
     "slug": "202612/20261214_uber_daily",
@@ -40,8 +49,7 @@
     "tags": [
       "フードデリバリー"
     ],
-    "ogImage": "og/202612/20261214_uber_daily.webp",
-    "gear": "rainy"
+    "ogImage": "og/202612/20261214_uber_daily.webp"
   },
   {
     "slug": "202612/20261214_weekly_trend_w51",
@@ -62,8 +70,7 @@
     "tags": [
       "フードデリバリー"
     ],
-    "ogImage": "og/202612/20261213_uber_daily.webp",
-    "gear": "rainy"
+    "ogImage": "og/202612/20261213_uber_daily.webp"
   },
   {
     "slug": "202612/20261212_uber_daily",
@@ -73,8 +80,7 @@
     "tags": [
       "フードデリバリー"
     ],
-    "ogImage": "og/202612/20261212_uber_daily.webp",
-    "gear": "cloudy"
+    "ogImage": "og/202612/20261212_uber_daily.webp"
   },
   {
     "slug": "202612/20261211_uber_daily",
@@ -84,8 +90,7 @@
     "tags": [
       "フードデリバリー"
     ],
-    "ogImage": "og/202612/20261211_uber_daily.webp",
-    "gear": "cloudy"
+    "ogImage": "og/202612/20261211_uber_daily.webp"
   },
   {
     "slug": "202612/20261211_ai_lab_update_v14",

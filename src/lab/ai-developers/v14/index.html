@@ -1,0 +1,452 @@
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>AI開発者ピックアップ 2026 第14回 | LAB | Gravity Portal</title>
+    <meta
+      name="description"
+      content="AI開発者ピックアップ 第14回（2026年12月18日更新）。複数のエージェントを束ねるorcaが1週間で約1.9万Stars増の19.2万Starsに。t3codeは10万、reaは50万Starsを突破。契約を束ねるmagpie、自律ペンテストのARTEX、専門分野へ広がるスキル集など、今週のOSSを整理。"
+    />
+    <meta
+      property="og:title"
+      content="AI開発者ピックアップ 2026 第14回 — orcaが1週間で1.9万Stars増、t3codeは10万突破"
+    />
+    <meta
+      property="og:description"
+      content="orca 19.2万Stars（1週間で約+1.9万）、t3code 10万突破、rea 50万突破。契約を束ねるmagpie、自律ペンテストのARTEX、Blender用スキル94本など。12月11日からの1週間で伸びたOSSと、主要13リポジトリの増減を整理。"
+    />
+    <meta property="og:type" content="article" />
+    <meta
+      property="og:url"
+      content="https://antigravity-portal.com/lab/ai-developers/v14/"
+    />
+    <meta property="og:site_name" content="Gravity Portal" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link
+      rel="canonical"
+      href="https://antigravity-portal.com/lab/ai-developers/v14/"
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+JP:wght@400;500;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="../../styles.css" />
+    <script>
+      (function () {
+        try {
+          var t = localStorage.getItem("gp-theme");
+          if (t) document.documentElement.setAttribute("data-theme", t);
+        } catch (e) {}
+      })();
+    </script>
+  </head>
+  <body>
+    <!-- gp-shell:header -->
+    <header class="lab-header">
+      <a href="/lab/" class="lab-back">← LAB</a>
+      <h1 class="lab-title">👤 AI開発者ピックアップ 第14回</h1>
+    </header>
+    <main class="lab-content">
+      <section class="lab-hero">
+        <div class="lab-hero-icon">👥</div>
+        <h1>AI開発者 — orcaが1週間で1.9万Stars増、t3codeは10万突破 第14回</h1>
+        <p>
+          前回（12月11日）に追いかけた13のリポジトリを、1週間後に数え直しました。<br />
+          いちばん伸びたのは、今週も複数のエージェントを束ねる<strong>orca</strong>。1週間で約1.9万増えて19.2万Starsです。2番目も同じ「操作盤」の<strong>t3code</strong>で、10万Starsを超えました。<br />
+          新顔では、いくつもの<strong>AIの契約を束ねて使う</strong>道具と、<strong>専門分野向けのスキル集</strong>が目立ちました。
+        </p>
+        <div class="lab-hero-meta">
+          <span>📅 2026年12月18日更新</span>
+          <span>🐙 Stars数は12月18日時点</span>
+          <span
+            >📝
+            <a
+              href="/lab/ai-developers/v13/"
+              style="color: inherit; text-decoration: underline"
+              >前回（第13回）はこちら</a
+            ></span
+          >
+        </div>
+      </section>
+
+      <section class="lab-section">
+        <h2>
+          🔥 第14回の主役：stablyai/orca —
+          窓を分け、端末ごとにアカウントを切り替える
+        </h2>
+        <div class="tool-card">
+          <div class="tool-card-header">
+            <div class="tool-card-icon">🐳</div>
+            <div class="tool-card-info">
+              <h3>stablyai/orca</h3>
+              <div class="tool-maker">Stably AI</div>
+            </div>
+          </div>
+          <div class="tool-card-badges">
+            <span class="badge badge-hot">191,528 Stars</span>
+            <span class="badge badge-type">1週間で+19,236</span>
+          </div>
+          <div class="tool-card-body">
+            <h3>📢 今週の動き</h3>
+            <ul>
+              <li>
+                <strong>新モデルがすぐ出る（v1.4.306・12/11）</strong>: GPT-6.3
+                Astraのような新しいモデルが一覧に出るまで最大6時間かかっていたのを、もっと頻繁に読み直すように改めた
+              </li>
+              <li>
+                <strong>複数のウィンドウ（v1.4.310〜311）</strong>:
+                タブ・ワークスペース・ボットを、窓の端の外へ引き出すと別のウィンドウで開ける
+              </li>
+              <li>
+                <strong>端末ごとのアカウント切り替え（v1.4.313・12/17）</strong
+                >:
+                利用上限に達した端末だけが次のアカウントに移り、1つのモデルの上限がほかのモデルに響かない。v1.4.311ではCodexの会話にも自動の切り替えが入った。複数アカウントの使い方は、各社の利用規約を確かめてからにしたい
+              </li>
+              <li>
+                <strong>チャットアプリへファイルを送る（v1.4.313）</strong>:
+                ボットが、作業中の画像やファイルをTelegram・Feishu/Lark・iMessageに直接送れるように
+              </li>
+            </ul>
+            <p>
+              ※
+              2週続けての主役です。前回の+12,967は5日間の差、今回の+19,236は12月11日と18日の7日間の差です。
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <section class="lab-section">
+        <h2>🔥 注目の顔ぶれ（今週の新顔）</h2>
+
+        <div class="tool-card">
+          <div class="tool-card-header">
+            <div class="tool-card-icon">🧺</div>
+            <div class="tool-card-info">
+              <h3>yetone/magpie</h3>
+              <div class="tool-maker">yetone</div>
+            </div>
+          </div>
+          <div class="tool-card-badges">
+            <span class="badge badge-hot">49,868 Stars</span>
+            <span class="badge badge-type">9月公開・MIT</span>
+          </div>
+          <div class="tool-card-body">
+            <ul>
+              <li>
+                <strong>払っている契約を束ねる</strong>:
+                リポジトリの説明によると、Claude・ChatGPT・Copilot・Kimi
+                Codeなどの契約をまとめ、Claude
+                CodeやCodexなど好きなエージェントから使う。1つが上限に達したら次の契約が引き継ぐ
+              </li>
+              <li>
+                <strong>orcaと同じ方向</strong>:
+                「上限に達したら切り替える」は、今週のorcaの更新とも重なる。エージェントと契約を切り離して使う流れが続いている
+              </li>
+              <li>
+                <strong>使う前に</strong>:
+                契約を別のツールから使ってよいかは、提供元ごとに規約が違う。各社の利用規約を確かめてから試したい
+              </li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="tool-card">
+          <div class="tool-card-header">
+            <div class="tool-card-icon">🛡️</div>
+            <div class="tool-card-info">
+              <h3>BaaRai/ARTEX</h3>
+              <div class="tool-maker">コミュニティによる継続版</div>
+            </div>
+          </div>
+          <div class="tool-card-badges">
+            <span class="badge badge-hot">44,861 Stars</span>
+            <span class="badge badge-type">10月公開・AGPL-3.0</span>
+          </div>
+          <div class="tool-card-body">
+            <ul>
+              <li>
+                <strong>AIによる自律的な侵入テスト</strong>:
+                自前のサーバーで動かし、モデルを選ばず、見つけた弱点を証拠付きで報告するとしている。元のプロジェクトをコミュニティが引き継いだもの
+              </li>
+              <li>
+                <strong>モデル側の制限と表裏</strong>: 今週のGPT-6.3
+                Astraは、サイバー分野を社内基準の最も高い区分に置いたまま、サイバー関連の既定の制限を強めた（正当な作業も止まることがあるとOpenAIは説明）。攻撃を自動化する道具が伸びる一方で、提供する側は線を引き直している
+              </li>
+              <li>
+                <strong>使ってよい相手</strong>:
+                侵入テストは、許可を得たシステムにだけ行うもの。自分の持ち物か、書面で許可を得た相手に限りたい
+              </li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="tool-card">
+          <div class="tool-card-header">
+            <div class="tool-card-icon">🧩</div>
+            <div class="tool-card-info">
+              <h3>専門分野へ広がるスキル集</h3>
+              <div class="tool-maker">KKKKhazix / arjun988 ほか</div>
+            </div>
+          </div>
+          <div class="tool-card-badges">
+            <span class="badge badge-hot">khazix-skills 24,091 Stars</span>
+            <span class="badge badge-type">blender-skills 8,406 Stars</span>
+          </div>
+          <div class="tool-card-body">
+            <ul>
+              <li>
+                <strong>khazix-skills</strong>:
+                中国語圏の発信者によるスキル集。複数のモデルに協力させるスキルや、文章を書くスキルなどを、Claude
+                CodeやCodexなど40を超えるエージェントで使えるとしている
+              </li>
+              <li>
+                <strong>blender-skills</strong>:
+                Blenderの作業に特化したスキル94本。MCPでつなぎ、下書きの形づくりからゲームエンジンへの書き出しまでを扱う
+              </li>
+              <li>
+                <strong>開発者にとっての意味</strong>:
+                スキルは「コードを書く道具」から、3DCGや文章などの専門の仕事を任せる部品へ広がっている
+              </li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="tool-card">
+          <div class="tool-card-header">
+            <div class="tool-card-icon">⚠️</div>
+            <div class="tool-card-info">
+              <h3>今週の注意 — スキルが指す「誰も持っていない名前」</h3>
+              <div class="tool-maker">AIR Securityの調査（12/15）より</div>
+            </div>
+          </div>
+          <div class="tool-card-badges">
+            <span class="badge badge-hot">784件</span>
+            <span class="badge badge-type">npmの名前</span>
+          </div>
+          <div class="tool-card-body">
+            <ul>
+              <li>
+                <strong>導入コマンドが指す名前が空いていた</strong>:
+                スキル・プラグイン・MCPの設定が<code>npx</code>で呼ぶパッケージ名のうち、作者が登録していなかった784件が、第三者に取られていた
+              </li>
+              <li>
+                <strong>今のところ害は見つかっていない</strong>:
+                760件はあるセキュリティ会社が名前を押さえたもので、中身は空に近い。ただし持ち主はいつでも新しい版を出せ、エージェントはそれを入れて動かす
+              </li>
+              <li>
+                <strong>見分けるには</strong>:
+                入れたスキルの導入コマンドを読み、そのパッケージが実在するか、誰のものかを確かめる
+              </li>
+            </ul>
+            <p>
+              手口と対策の詳細は
+              <a href="/lab/ai-trends/v14/">トレンド 第14回</a>
+              にまとめました。
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <section class="lab-section">
+        <h2>📊 主要OSSの1週間の増減（12月11日→18日）</h2>
+        <div class="table-wrapper">
+          <table class="compare-table">
+            <thead>
+              <tr>
+                <th>プロジェクト</th>
+                <th>GitHub Stars</th>
+                <th>7日間の差</th>
+                <th>系統</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>stablyai/orca</strong></td>
+                <td>191,528</td>
+                <td>+19,236</td>
+                <td>操作盤</td>
+              </tr>
+              <tr>
+                <td><strong>pingdotgg/t3code</strong></td>
+                <td>103,765</td>
+                <td>+8,150</td>
+                <td>操作盤</td>
+              </tr>
+              <tr>
+                <td><strong>morluto/rea</strong></td>
+                <td>502,714</td>
+                <td>+7,165</td>
+                <td>リバースエンジニアリング</td>
+              </tr>
+              <tr>
+                <td><strong>DietrichGebert/ponytail</strong></td>
+                <td>215,262</td>
+                <td>+6,849</td>
+                <td>スキル</td>
+              </tr>
+              <tr>
+                <td><strong>mattpocock/skills</strong></td>
+                <td>350,618</td>
+                <td>+6,338</td>
+                <td>スキル集</td>
+              </tr>
+              <tr>
+                <td><strong>magnitudedev/magnitude</strong></td>
+                <td>21,649</td>
+                <td>+5,556</td>
+                <td>ローカル推論</td>
+              </tr>
+              <tr>
+                <td><strong>cloudflare/security-audit-skill</strong></td>
+                <td>88,511</td>
+                <td>+4,384</td>
+                <td>セキュリティ監査スキル</td>
+              </tr>
+              <tr>
+                <td><strong>deepseek-ai/deepseek-harness</strong></td>
+                <td>296,623</td>
+                <td>+3,570</td>
+                <td>エージェント基盤</td>
+              </tr>
+              <tr>
+                <td><strong>thesysdev/openui</strong></td>
+                <td>24,297</td>
+                <td>+1,916</td>
+                <td>生成UI</td>
+              </tr>
+              <tr>
+                <td><strong>anomalyco/opencode</strong></td>
+                <td>233,841</td>
+                <td>+1,567</td>
+                <td>コーディングエージェント</td>
+              </tr>
+              <tr>
+                <td><strong>openai/codex</strong></td>
+                <td>138,929</td>
+                <td>+1,064</td>
+                <td>コーディングエージェント</td>
+              </tr>
+              <tr>
+                <td><strong>andrewyng/openworker</strong></td>
+                <td>23,808</td>
+                <td>+972</td>
+                <td>業務向けエージェント</td>
+              </tr>
+              <tr>
+                <td><strong>openclaw/openclaw</strong></td>
+                <td>396,360</td>
+                <td>+393</td>
+                <td>エージェント</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <p>
+          上位2つは2週続けて「操作盤」です。t3codeは「どのPCやスマホからでもClaude
+          CodeやCodexを操作する」道具で、10万Starsを超えました。reaは50万Starsに届き、スキルでは伸びの幅でponytailがmattpocock/skillsを上回りました。前回の新顔ではmagnitudeが1週間で+5,556と伸び続けています。
+        </p>
+        <p>
+          ※ 新顔のmagpie・ARTEXなどは前回の数字がないため、表に入れていません。
+        </p>
+      </section>
+
+      <section class="lab-section">
+        <h2>🔧 今週の開発者スキルトレンド</h2>
+        <div class="tool-card">
+          <div class="tool-card-header">
+            <div class="tool-card-icon">🔎</div>
+            <div class="tool-card-info">
+              <h3>「入れる部品の中身を読む力」</h3>
+              <div class="tool-maker">2026年12月第3週</div>
+            </div>
+          </div>
+          <div class="tool-card-body">
+            <p>
+              スキルやプラグインが専門分野に広がり、数も増えました。便利な部品ほど、裏で何を取ってきて動かすのかを読めることが大事になります。
+            </p>
+            <ul>
+              <li>
+                <strong>導入コマンドを読む</strong>:
+                スキルの説明にある<code>npx</code>などのコマンドが、実在するパッケージを指しているかを確かめる
+              </li>
+              <li>
+                <strong>版を固定する</strong>:
+                名前だけで最新版を取りにいく書き方は、持ち主が変わったときにそのまま新しい版を動かしてしまう
+              </li>
+              <li>
+                <strong>一度で終わらせない</strong>:
+                今は空いている名前も後で取られうる。入れているスキルの依存先は、ときどき見直す
+              </li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <section class="lab-section">
+        <h2>📝 まとめ</h2>
+        <p>
+          今週のOSSを一言で表すと<strong>「束ねる道具が伸び、部品は専門へ」</strong>。orcaとt3codeの操作盤、契約を束ねるmagpieが伸び、スキルは3DCGや文章の仕事にまで広がりました。部品が増えるほど、入れる前に中身と依存先を読む習慣が効いてきます。
+        </p>
+        <p>
+          主な出典:
+          <a
+            href="https://github.com/stablyai/orca/releases"
+            target="_blank"
+            rel="noopener noreferrer"
+            >orcaのリリース</a
+          >・<a
+            href="https://github.com/pingdotgg/t3code"
+            target="_blank"
+            rel="noopener noreferrer"
+            >t3code</a
+          >・<a
+            href="https://github.com/yetone/magpie"
+            target="_blank"
+            rel="noopener noreferrer"
+            >magpie</a
+          >・<a
+            href="https://github.com/BaaRai/ARTEX"
+            target="_blank"
+            rel="noopener noreferrer"
+            >ARTEX</a
+          >・<a
+            href="https://github.com/KKKKhazix/khazix-skills"
+            target="_blank"
+            rel="noopener noreferrer"
+            >khazix-skills</a
+          >・<a
+            href="https://github.com/arjun988/blender-skills"
+            target="_blank"
+            rel="noopener noreferrer"
+            >blender-skills</a
+          >・<a
+            href="https://www.air.security/blog-posts/finders-keepers"
+            target="_blank"
+            rel="noopener noreferrer"
+            >AIR Securityの調査</a
+          >
+        </p>
+        <p>
+          →
+          <a href="/blog/202612/20261218_ai_lab_update_v15/"
+            >📋
+            LAB第15回まとめ記事でツール比較・開発者・トレンドを一気に俯瞰する</a
+          >
+        </p>
+      </section>
+    </main>
+    <footer class="lab-footer">
+      <p>© 2026 Gravity Portal — LAB</p>
+      <nav class="lab-footer-nav">
+        <a href="/blog/202612/20261218_ai_lab_update_v15/">📋 第15回まとめ</a>
+        <a href="/">🏠 TOP</a>
+        <a href="/lab/">🔬 LAB</a>
+        <a href="/lab/ai-tools/v14/">🛠️ ツール 第14回</a>
+        <a href="/lab/ai-trends/v14/">📊 トレンド 第14回</a>
+      </nav>
+    </footer>
+  </body>
+</html>

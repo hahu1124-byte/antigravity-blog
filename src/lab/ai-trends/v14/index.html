@@ -1,0 +1,418 @@
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>AI開発トレンド 2026 第14回 | LAB | Gravity Portal</title>
+    <meta
+      name="description"
+      content="AI開発トレンド 第14回（2026年12月18日更新）。OpenAIがGPT-6.3 Astraを公開し、音声と動画の直接処理と、何時間も取り組む持続モードを追加。エージェントのスキルが指すnpmの名前784件が第三者に取られていた調査、Claude Codeのrmの歯止めと破壊的変更、契約とエージェントの切り離しまで、今週の4つの動きを整理。"
+    />
+    <meta
+      property="og:title"
+      content="AI開発トレンド 2026 第14回 — GPT-6.3 Astraは長時間へ、スキルの導入コマンドに落とし穴"
+    />
+    <meta
+      property="og:description"
+      content="GPT-6.3 Astraの持続モードと音声・動画、スキルやMCPの設定が指す未登録のnpm名784件、ホームフォルダを消すrmを拒否する歯止め、契約を束ねる道具。12月11日からの1週間を4つのトレンドで整理。"
+    />
+    <meta property="og:type" content="article" />
+    <meta
+      property="og:url"
+      content="https://antigravity-portal.com/lab/ai-trends/v14/"
+    />
+    <meta property="og:site_name" content="Gravity Portal" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link
+      rel="canonical"
+      href="https://antigravity-portal.com/lab/ai-trends/v14/"
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+JP:wght@400;500;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="../../styles.css" />
+    <script>
+      (function () {
+        try {
+          var t = localStorage.getItem("gp-theme");
+          if (t) document.documentElement.setAttribute("data-theme", t);
+        } catch (e) {}
+      })();
+    </script>
+  </head>
+  <body>
+    <!-- gp-shell:header -->
+    <header class="lab-header">
+      <a href="/lab/" class="lab-back">← LAB</a>
+      <h1 class="lab-title">📊 AI開発トレンド 第14回</h1>
+    </header>
+    <main class="lab-content">
+      <section class="lab-hero">
+        <div class="lab-hero-icon">📈</div>
+        <h1>
+          AI開発トレンド — GPT-6.3
+          Astraは長時間へ、スキルの導入コマンドに落とし穴 第14回
+        </h1>
+        <p>
+          12月11日からの1週間は、OpenAIの<strong>GPT-6.3 Astra</strong
+          >で始まりました。音声と動画をそのまま扱い、1つの依頼に何時間もかける<strong>持続モード</strong>を持つモデルです。<br />
+          一方で、エージェントに入れる<strong>スキルやMCPの設定</strong>が、誰も登録していないパッケージ名を指していた——という調査も出ました。<br />
+          任せる時間が延びるほど、何を取ってきて動かすのかを確かめる重みが増しています。
+        </p>
+        <div class="lab-hero-meta">
+          <span>📅 2026年12月18日更新</span>
+          <span>📰 4つのトレンド</span>
+          <span
+            >📝
+            <a
+              href="/lab/ai-trends/v13/"
+              style="color: inherit; text-decoration: underline"
+              >前回（第13回）はこちら</a
+            ></span
+          >
+        </div>
+      </section>
+
+      <section class="lab-section">
+        <h2>📈 トレンド1：GPT-6.3 Astra — 長時間と音声・動画へ</h2>
+        <div class="trend-card">
+          <div class="trend-card-header">
+            <div class="trend-number">01</div>
+            <div class="trend-info">
+              <h3>1つの依頼に何時間もかけるモデル</h3>
+              <div class="trend-subtitle">
+                12/11公開。Codex・GitHub Copilot・orcaが同じ日に対応
+              </div>
+            </div>
+          </div>
+          <div class="trend-card-body">
+            <h3>🔑 何が変わったか</h3>
+            <ul>
+              <li>
+                <strong>音声と動画をそのまま扱う</strong>:
+                文字起こしや静止画の抜き出しを挟まずに処理する。動画は必要な場面だけ細かく見直せる
+              </li>
+              <li>
+                <strong>持続モード</strong>: CodexとResponses
+                APIで、1つの依頼に何時間も、場合によっては1日以上かけて取り組む。Codexでは<code>/goal</code>で目標を決めて使う
+              </li>
+              <li>
+                <strong>料金は据え置き、量は3倍</strong>:
+                APIは100万トークンあたり入力8ドル・出力40ドルでGPT-6.2
+                Astraと同じ。ChatGPTのPlus・Pro・Businessでは使える量が3倍に
+              </li>
+              <li>
+                <strong>OpenAIの発表による比較</strong>: Terminal-Bench
+                4.1で67.3%（1タスク4.40ドル）。Claude Opus 5.5とFable
+                5.2はどちらも65.8%（14.30ドル・49.98ドル）。自社の発表で、第三者による確認ではない
+              </li>
+            </ul>
+            <h3>🛡️ 安全面</h3>
+            <ul>
+              <li>
+                OpenAIの社内基準では、サイバーが最も高い「Critical」、生物・化学とAIの自己改良が「High」で、GPT-6.2
+                Astraと同じ区分
+              </li>
+              <li>
+                サイバー関連の既定の制限を強めた。正当な作業も止まることがあり、今後調整するとしている。セキュリティの研究者向けには申請制の枠がある
+              </li>
+            </ul>
+            <div class="trend-impact">
+              <span class="trend-impact-label">業界インパクト</span>
+              <div class="trend-impact-bar">
+                <div class="trend-impact-fill trend-impact-85"></div>
+              </div>
+              <span class="trend-impact-score">8.5/10</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="lab-section">
+        <h2>📈 トレンド2：スキルの導入コマンドが「空いた名前」を指していた</h2>
+        <div class="trend-card">
+          <div class="trend-card-header">
+            <div class="trend-number">02</div>
+            <div class="trend-info">
+              <h3>npmの名前784件が、作者ではない人に取られていた</h3>
+              <div class="trend-subtitle">
+                AIR Securityの調査「Finders Keepers」（12/15）
+              </div>
+            </div>
+          </div>
+          <div class="trend-card-body">
+            <h3>🔑 何が見つかったか</h3>
+            <ul>
+              <li>
+                <strong>調べた対象</strong>:
+                エージェントのスキル・プラグイン・MCPの設定が、<code>npx</code>などで呼ぶnpmのパッケージ名
+              </li>
+              <li>
+                <strong>784件が第三者のもの</strong>:
+                作者が登録していなかった名前のうち、760件は1つのアカウント（あるセキュリティ会社）が12月13〜14日の31時間で押さえ、残る24件は匿名の3アカウントが取っていた
+              </li>
+              <li>
+                <strong>例</strong>:
+                AzureのSDKのスキルが認証のために呼ぶ名前は12月13日に登録されていた。DocumentDB用のエージェントキットのMCP設定は、データベースの接続情報を渡す先の名前を、匿名のアカウントが11月24日に公開した動くサーバーに頼っていた
+              </li>
+              <li>
+                <strong>今のところ害は見つかっていない</strong>:
+                760件は中身が空に近く、24件も今の版に有害なコードはなかった。ただし持ち主はいつでも新しい版を出せ、エージェントはそれを入れて動かす
+              </li>
+            </ul>
+            <h3>🛡️ 対策（AIR Securityの提言）</h3>
+            <ul>
+              <li>
+                入れているスキル・プラグインの導入コマンドを洗い出し、パッケージが実在するか、誰のものかを確かめる
+              </li>
+              <li>
+                作者が意図したパッケージに直す、版を固定する、不要ならコマンドを消す。lockfileやnpmのキャッシュに名前が残っていないかも見る
+              </li>
+              <li>名前は後で取られうるので、一度きりでなく、ときどき見直す</li>
+            </ul>
+            <p>
+              ※ 前回取り上げた「偽のAI
+              API」は接続先を狙う手口でした。今回は、エージェントが取ってきて動かす部品の名前が狙われうるという話です。
+            </p>
+            <div class="trend-impact">
+              <span class="trend-impact-label">業界インパクト</span>
+              <div class="trend-impact-bar">
+                <div class="trend-impact-fill trend-impact-80"></div>
+              </div>
+              <span class="trend-impact-score">8/10</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="lab-section">
+        <h2>📈 トレンド3：任せる量が増え、歯止めも増える</h2>
+        <div class="trend-card">
+          <div class="trend-card-header">
+            <div class="trend-number">03</div>
+            <div class="trend-info">
+              <h3>消してはいけないものを守り、黙って外へ出さない</h3>
+              <div class="trend-subtitle">
+                Claude Code v2.1.346〜349（12/11〜16）ほか
+              </div>
+            </div>
+          </div>
+          <div class="trend-card-body">
+            <ul>
+              <li>
+                <strong>rmの歯止め</strong>: Claude Code
+                v2.1.347は、ホームフォルダやディスク全体、システムの最上位フォルダへの<code>rm</code>を、スクリプトの中でも拒否する。v2.1.348でWindowsのGit
+                Bashにも広げた
+              </li>
+              <li>
+                <strong>外への通信はまず止める</strong>:
+                v2.1.349のサンドボックスは、許可していないサイトへの通信をすぐ失敗させ、作業のあとで許可するかを尋ねる
+              </li>
+              <li>
+                <strong>許可ルールの抜け道をふさぐ</strong>:
+                <code>xargs</code>経由で動くコマンドには、<code>Bash(rm *)</code
+                >のような許可ルールが効かなくなった
+              </li>
+              <li>
+                <strong>お金の歯止めも</strong>: Codex CLI
+                0.178.0の<code>/status</code>は月の支出を表示し、上限の70%と85%で知らせる
+              </li>
+              <li>
+                <strong>その代わり、破壊的変更が多い</strong>:
+                認証局の印がない証明書の拒否（Claude CodeとClaude
+                Desktop）、<code>CLAUDE_CONFIG_DIR</code>を設定したときの指示の読み込みなど、黙って止まりうる変更が同じ週に重なった
+              </li>
+            </ul>
+            <div class="trend-impact">
+              <span class="trend-impact-label">業界インパクト</span>
+              <div class="trend-impact-bar">
+                <div class="trend-impact-fill trend-impact-70"></div>
+              </div>
+              <span class="trend-impact-score">7/10</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="lab-section">
+        <h2>📈 トレンド4：契約とエージェントの切り離しが進む</h2>
+        <div class="trend-card">
+          <div class="trend-card-header">
+            <div class="trend-number">04</div>
+            <div class="trend-info">
+              <h3>束ねる、切り替える、どこからでも呼ぶ</h3>
+              <div class="trend-subtitle">
+                orca・magpie・t3code、各ツールのモデルの追加
+              </div>
+            </div>
+          </div>
+          <div class="trend-card-body">
+            <ul>
+              <li>
+                <strong>orca（v1.4.313・12/17）</strong>:
+                利用上限に達した端末だけが次のアカウントに移り、1つのモデルの上限がほかのモデルに響かない
+              </li>
+              <li>
+                <strong>magpie</strong>:
+                ClaudeやChatGPT、Copilotなどの契約を束ね、好きなエージェントから使う。約5万Stars
+              </li>
+              <li>
+                <strong>t3code</strong>: どのPCやスマホからでもClaude
+                CodeやCodexを操作する道具が、10万Starsを超えた
+              </li>
+              <li>
+                <strong>ツールの側もモデルを増やす</strong>: GitHub
+                CopilotはGPT-6.3 AstraとKimi K3.1 Proを追加し、CodexはGPT-6.3
+                AstraをAmazon BedrockとGoogle Vertex AIでも使えるようにした
+              </li>
+              <li>
+                <strong>注意</strong>:
+                契約を別のツールから使う、複数のアカウントを切り替えるといった使い方は、提供元の規約で扱いが違う。始める前に確かめたい
+              </li>
+            </ul>
+            <div class="trend-impact">
+              <span class="trend-impact-label">業界インパクト</span>
+              <div class="trend-impact-bar">
+                <div class="trend-impact-fill trend-impact-60"></div>
+              </div>
+              <span class="trend-impact-score">6/10</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="lab-section">
+        <h2>📊 今週の市場全景</h2>
+        <div class="market-overview">
+          <div class="market-stats">
+            <div class="market-stat market-stat-highlight">
+              <div class="market-stat-value">65</div>
+              <div class="market-stat-label">
+                Fable 5.2 総合指数（首位維持）
+              </div>
+            </div>
+            <div class="market-stat market-stat-arrow">
+              <div class="market-stat-value">→</div>
+            </div>
+            <div class="market-stat">
+              <div class="market-stat-value">64</div>
+              <div class="market-stat-label">GPT-6.3 Astra（新登場）</div>
+            </div>
+            <div class="market-stat market-stat-arrow">
+              <div class="market-stat-value">→</div>
+            </div>
+            <div class="market-stat">
+              <div class="market-stat-value">62</div>
+              <div class="market-stat-label">Gemini 4 Neon</div>
+            </div>
+          </div>
+          <p>
+            第三者の総合指数（Artificial
+            Analysis・12月18日時点の表示、各モデルの高い推論設定）では、Claude
+            Fable 5.2が65で首位を保ち、GPT-6.3
+            Astraが64で2位に入りました。前回のGPT-6.2
+            Astraは62でした。同じ表の「1タスクあたりの費用」は、Fable
+            5.2が26.54ドル、GPT-6.3 Astraが6.13ドル、Gemini 4
+            Neonが6.44ドル。<strong>1ポイントの差に約4倍の費用差</strong>があり、首位との差は縮まりました。
+          </p>
+          <h3>📅 モデルと料金の予定</h3>
+          <ul>
+            <li>
+              <strong>12月15日（実施済み）</strong>: Gemini 4
+              Argonの提供が終わり、既存のプロジェクトからの呼び出しはGemini 4
+              Carbonに自動で転送されるようになった
+            </li>
+            <li>
+              <strong>2027年1月9日</strong>: Google AI
+              Ultraの契約を外部のエージェントで使う試行が終わる（前回紹介）
+            </li>
+            <li>
+              <strong>2027年1月12日</strong>: Gemini
+              4のプロンプトキャッシュの書き込みが、基本の入力料金の1.25倍になる
+            </li>
+            <li>
+              <strong>2027年1月14日</strong>: GitHub
+              Copilotのコードレビューの既定の強さが、BalancedからAdaptiveに変わる
+            </li>
+            <li>
+              <strong>2027年3月30日</strong>:
+              MCPの次の仕様の公開目標（以前の2026年12月から延期。ロードマップの更新は11月16日）
+            </li>
+          </ul>
+        </div>
+      </section>
+
+      <section class="lab-section">
+        <h2>📝 まとめ</h2>
+        <p>
+          今週を一言で表すと<strong>「任せる時間が延び、確かめる重みが増す」</strong>。GPT-6.3
+          Astraは何時間も取り組めるようになり、各ツールはその日のうちに使えるようにしました。長く任せるほど、エージェントが取ってきて動かす部品と、触れてよい範囲を先に決めておくことが効いてきます。なお、規制と標準化については、期間内に公式の発表で確かめられた新しい動きはありませんでした。
+        </p>
+        <p>
+          主な出典:
+          <a
+            href="https://openai.com/index/introducing-gpt-6-3-astra/"
+            target="_blank"
+            rel="noopener noreferrer"
+            >GPT-6.3 Astraの発表</a
+          >・<a
+            href="https://www.air.security/blog-posts/finders-keepers"
+            target="_blank"
+            rel="noopener noreferrer"
+            >AIR Security「Finders Keepers」</a
+          >・<a
+            href="https://github.com/anthropics/claude-code/releases"
+            target="_blank"
+            rel="noopener noreferrer"
+            >Claude Code</a
+          >・<a
+            href="https://github.com/openai/codex/releases/tag/rust-v0.178.0"
+            target="_blank"
+            rel="noopener noreferrer"
+            >Codex 0.178.0</a
+          >・<a
+            href="https://github.com/stablyai/orca/releases"
+            target="_blank"
+            rel="noopener noreferrer"
+            >orcaのリリース</a
+          >・<a
+            href="https://artificialanalysis.ai/leaderboards/models"
+            target="_blank"
+            rel="noopener noreferrer"
+            >Artificial Analysis</a
+          >・<a
+            href="https://aistudio.google.com/docs/changelog"
+            target="_blank"
+            rel="noopener noreferrer"
+            >Gemini APIの更新履歴</a
+          >・<a
+            href="https://modelcontextprotocol.io/development/roadmap"
+            target="_blank"
+            rel="noopener noreferrer"
+            >MCPのロードマップ</a
+          >
+        </p>
+        <p>
+          →
+          <a href="/blog/202612/20261218_ai_lab_update_v15/"
+            >📋
+            LAB第15回まとめ記事でツール比較・開発者・トレンドを一気に俯瞰する</a
+          >
+        </p>
+      </section>
+    </main>
+    <footer class="lab-footer">
+      <p>© 2026 Gravity Portal — LAB</p>
+      <nav class="lab-footer-nav">
+        <a href="/blog/202612/20261218_ai_lab_update_v15/">📋 第15回まとめ</a>
+        <a href="/">🏠 TOP</a>
+        <a href="/lab/">🔬 LAB</a>
+        <a href="/lab/ai-tools/v14/">🛠️ ツール 第14回</a>
+        <a href="/lab/ai-developers/v14/">👤 開発者 第14回</a>
+      </nav>
+    </footer>
+  </body>
+</html>

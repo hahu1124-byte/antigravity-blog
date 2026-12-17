@@ -1,0 +1,487 @@
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>AI開発ツール比較 2026 第14回 | LAB | Gravity Portal</title>
+    <meta
+      name="description"
+      content="AI開発ツール比較 第14回（2026年12月18日更新）。12月11日に出たGPT-6.3 Astraに、Codex・GitHub Copilotが同じ日に対応。Claude Codeはホームフォルダを消すrmを拒否する歯止めと破壊的変更が重なり、OpenCodeはElectronをやめてRust製のデスクトップ版に。12月11日からの1週間の変化を整理。"
+    />
+    <meta
+      property="og:title"
+      content="AI開発ツール比較 2026 第14回 — 新モデルに即日対応、歯止めと破壊的変更が重なった週"
+    />
+    <meta
+      property="og:description"
+      content="GPT-6.3 AstraにCodex・Copilotが即日対応、Codexは持続モード、Claude Codeはrmの歯止めとTLS・xargsの破壊的変更、Claude DesktopはDesign・Slides・SSHが一般提供、OpenCodeはRust製デスクトップへ。今週変わった主要AIコーディングツールを整理。"
+    />
+    <meta property="og:type" content="article" />
+    <meta
+      property="og:url"
+      content="https://antigravity-portal.com/lab/ai-tools/v14/"
+    />
+    <meta property="og:site_name" content="Gravity Portal" />
+    <meta
+      property="og:image"
+      content="https://antigravity-portal.com/og-lab-ai-tools.png"
+    />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link
+      rel="canonical"
+      href="https://antigravity-portal.com/lab/ai-tools/v14/"
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+JP:wght@400;500;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="../../styles.css" />
+    <script>
+      (function () {
+        try {
+          var t = localStorage.getItem("gp-theme");
+          if (t) document.documentElement.setAttribute("data-theme", t);
+        } catch (e) {}
+      })();
+    </script>
+  </head>
+  <body>
+    <!-- gp-shell:header -->
+    <header class="lab-header">
+      <a href="/lab/" class="lab-back">← LAB</a>
+      <h1 class="lab-title">🛠️ AI開発ツール比較 第14回</h1>
+    </header>
+    <main class="lab-content">
+      <section class="lab-hero">
+        <div class="lab-hero-icon">🛠️</div>
+        <h1>AI開発ツール — 新モデルに即日対応、歯止めも増えた 第14回</h1>
+        <p>
+          12月11日、OpenAIが<strong>GPT-6.3 Astra</strong
+          >を出しました。CodexとGitHub
+          Copilotはその日のうちに使えるようにしています。<br />
+          もう1つの動きは<strong>歯止めと破壊的変更</strong>です。Claude
+          Codeは4つの版で、ホームフォルダを消す<code>rm</code>を拒否する仕組みを入れる一方、TLSや許可ルールの扱いを変えました。自動化している人ほど、更新の中身を読んでおきたい週です。
+        </p>
+        <div class="lab-hero-meta">
+          <span>📅 2026年12月18日更新</span>
+          <span>🔧 6ツールの今週</span>
+          <span
+            >📝
+            <a
+              href="/lab/ai-tools/v13/"
+              style="color: inherit; text-decoration: underline"
+              >前回（第13回）はこちら</a
+            ></span
+          >
+        </div>
+      </section>
+
+      <section class="lab-section">
+        <h2>🔥 今週の3大トピック</h2>
+        <p>
+          <strong>① GPT-6.3 Astraに即日対応 ⚡</strong>
+          — 12月11日に公開された<strong>GPT-6.3 Astra</strong
+          >は、音声と動画をそのまま扱え、1つの依頼に何時間もかけて取り組む<strong>持続モード</strong>を備えます。Codexは同日のCLIで既定のモデルに加え、GitHub
+          Copilotも同日に一般提供を始めました。API料金はGPT-6.2
+          Astraと同じ（100万トークンあたり入力8ドル・出力40ドル）です。
+        </p>
+        <p>
+          <strong>② 消してはいけないものを守る歯止め 🛑</strong>
+          — Claude Code
+          v2.1.347は、macOS・Linux・WSLでホームフォルダやディスク全体、システムの最上位フォルダへの<code>rm</code>を、スクリプトの中でも拒否するようになりました。v2.1.348ではWindowsのGit
+          Bashで直接打った場合にも広げています。
+        </p>
+        <p>
+          <strong>③ 破壊的変更が重なった 🔧</strong>
+          — 同じv2.1.347で、<code>xargs</code>経由のコマンドには<code
+            >Bash(rm *)</code
+          >のような許可ルールが効かなくなり、認証局の印がない証明書はTLSで拒否されるようになりました。Claude
+          Desktopの12月15日の版にも同じTLSの変更が入っています。社内の証明書や自動化の設定を使っている人は要確認です。
+        </p>
+      </section>
+
+      <section class="lab-section">
+        <h2>🔍 変化のあったツール（2026年12月11日〜18日）</h2>
+
+        <div class="tool-card">
+          <div class="tool-card-header">
+            <div class="tool-card-icon">🤖</div>
+            <div class="tool-card-info">
+              <h3>Claude Code</h3>
+              <div class="tool-maker">Anthropic</div>
+            </div>
+          </div>
+          <div class="tool-card-badges">
+            <span class="badge badge-hot">v2.1.351（12/16）</span>
+            <span class="badge badge-type">rmの歯止め</span>
+            <span class="badge badge-free">破壊的変更あり</span>
+          </div>
+          <div class="tool-card-body">
+            <ul>
+              <li>
+                <strong>v2.1.347（12/14）</strong>:
+                ホームフォルダやディスク全体への<code>rm</code>を拒否。auto
+                modeが止めた操作を、その場で「常に許可」「今回だけ許可」できるようになった。<code>/eval-builder</code>（ベータ）で、過去のプルリクエストを使って<code>/code-review</code>の効き目を試せる
+              </li>
+              <li>
+                <strong>v2.1.347の破壊的変更</strong>:
+                <code>CLAUDE_CONFIG_DIR</code
+                >を設定すると<code>~/.claude</code>の指示が読まれなくなる。<code>xargs</code>経由のコマンドに許可ルールが効かない。認証局の印がない証明書はTLSで拒否
+              </li>
+              <li>
+                <strong>v2.1.348（12/15）</strong>:
+                <code>UserPromptSubmit</code
+                >フックに添付ファイルの情報が渡るように。<code>/code-review</code>はOpus
+                5.5とFableで見逃しを探し、軽い指摘を既定で隠す
+              </li>
+              <li>
+                <strong>v2.1.349（12/16）</strong>:
+                MCPサーバーからのイベントを購読できる（ベータ）。同時に動かせるサブエージェントの既定の上限は20から64に。サンドボックスの外へ出る通信は、許可していなければすぐ失敗し、あとで許可を尋ねる形に
+              </li>
+              <li>
+                <strong>v2.1.346（12/11）</strong>:
+                <code>claude mcp get</code
+                >が秘密のヘッダーを伏せて表示。Linuxのサンドボックスはシステムの<code>bwrap</code>・<code>socat</code>を使う（破壊的変更）
+              </li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="tool-card">
+          <div class="tool-card-header">
+            <div class="tool-card-icon">🧑‍💼</div>
+            <div class="tool-card-info">
+              <h3>Claude（Desktop・Design・Cowork）</h3>
+              <div class="tool-maker">Anthropic</div>
+            </div>
+          </div>
+          <div class="tool-card-badges">
+            <span class="badge badge-hot">Design・Slides 一般提供</span>
+            <span class="badge badge-type">SSHセッション 一般提供</span>
+          </div>
+          <div class="tool-card-body">
+            <ul>
+              <li>
+                <strong>Claude DesignをClaudeに統合（12/14）</strong>:
+                単体のclaude.ai/designは終了。Claude
+                Code側でも<code>/design-login</code>などが削除された
+              </li>
+              <li>
+                <strong>Desktopの12月15日の版</strong>:
+                DesignとSlides、CodeタブのSSHセッションが一般提供に。どれも既定はオフのままで、管理者が設定で有効にする
+              </li>
+              <li>
+                <strong>Claude Codeで音声会話（ベータ・12/15）</strong
+                >、MCPのイベント購読（ベータ・12/15）
+              </li>
+              <li>
+                <strong>Plugins APIが一般提供（12/14）</strong>、Claude
+                APIのRust SDKが公開ベータ（12/16）
+              </li>
+              <li>
+                <strong>CoworkのDispatchを廃止（12/11）</strong>
+              </li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="tool-card">
+          <div class="tool-card-header">
+            <div class="tool-card-icon">🧠</div>
+            <div class="tool-card-info">
+              <h3>OpenAI Codex</h3>
+              <div class="tool-maker">OpenAI</div>
+            </div>
+          </div>
+          <div class="tool-card-badges">
+            <span class="badge badge-hot">CLI 0.178.0（12/15）</span>
+            <span class="badge badge-type">GPT-6.3 Astra</span>
+            <span class="badge badge-free">138.9K Stars</span>
+          </div>
+          <div class="tool-card-body">
+            <ul>
+              <li>
+                <strong>GPT-6.3 Astraに即日対応（12/11）</strong>: CLI
+                0.177.3で同梱のモデル一覧の既定になり、Amazon BedrockとGoogle
+                Vertex AIでも使える
+              </li>
+              <li>
+                <strong>持続モード（CLI 0.178.0）</strong>:
+                <code>/goal</code
+                >で有効にし、<code>/persistent</code>で切り替える。1つの依頼に何時間も、場合によっては1日以上かけて取り組む
+              </li>
+              <li>
+                <strong>利用量が3倍</strong>:
+                OpenAIによると、ChatGPTのPlus・Pro・Businessでは、GPT-6.2
+                Astraのときより使える量が3倍になった
+              </li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="tool-card">
+          <div class="tool-card-header">
+            <div class="tool-card-icon">💻</div>
+            <div class="tool-card-info">
+              <h3>GitHub Copilot</h3>
+              <div class="tool-maker">Microsoft / GitHub</div>
+            </div>
+          </div>
+          <div class="tool-card-badges">
+            <span class="badge badge-hot">GPT-6.3 Astra（12/11）</span>
+            <span class="badge badge-type">CLI v1.0.128（12/16）</span>
+          </div>
+          <div class="tool-card-body">
+            <ul>
+              <li>
+                <strong>GPT-6.3 Astraが一般提供（12/11）</strong>:
+                Pro+・Max・Business・Enterpriseで利用でき、従量課金。BusinessとEnterpriseは管理者がモデルの方針で制御できる
+              </li>
+              <li>
+                <strong>クラウドのセッションでcomputer use（12/15）</strong>:
+                デスクトップアプリやブラウザを操作し、画面写真や動画を共有する
+              </li>
+              <li>
+                <strong>コードレビューの一般提供が5つ（12/15）</strong>:
+                Adaptive・Maxなど。Adaptiveの自動レビューは12月31日まで30%引き。2027年1月14日に、既定の強さがBalancedからAdaptiveに変わる
+              </li>
+              <li>
+                <strong>Kimi K3.1 Proを追加（12/15）</strong>:
+                BusinessとEnterpriseでは既定でオフ。<strong>Xcodeの内蔵アシスタントで一般提供（12/16）</strong>、全プランが対象
+              </li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="tool-card">
+          <div class="tool-card-header">
+            <div class="tool-card-icon">🚀</div>
+            <div class="tool-card-info">
+              <h3>Antigravity</h3>
+              <div class="tool-maker">Google</div>
+            </div>
+          </div>
+          <div class="tool-card-badges">
+            <span class="badge badge-hot">v2.41.2（12/15）</span>
+            <span class="badge badge-type">CLI v1.5.30（12/12）</span>
+          </div>
+          <div class="tool-card-body">
+            <ul>
+              <li>
+                <strong>v2.40.0（12/11）</strong>:
+                内蔵ブラウザのタブのミュート、長い会話の先頭へのスクロール、パートナーのプラグイン7件
+              </li>
+              <li>
+                <strong>v2.40.1（12/14）</strong>:
+                裏でのディスクへの書き込みを減らした
+              </li>
+              <li>
+                <strong>v2.41.1〜2.41.2（12/15）</strong>:
+                プランと利用枠を手動で更新できるように。プラグイン4件を追加し、予期しないサインアウトを修正
+              </li>
+              <li>
+                <strong>CLI v1.5.29〜1.5.30</strong>:
+                <code>/diff</code
+                >をファイルのパスで絞り込める。残りのコンテキストを割合で表示
+              </li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="tool-card">
+          <div class="tool-card-header">
+            <div class="tool-card-icon">🟢</div>
+            <div class="tool-card-info">
+              <h3>OpenCode</h3>
+              <div class="tool-maker">OSSコミュニティ</div>
+            </div>
+          </div>
+          <div class="tool-card-badges">
+            <span class="badge badge-hot">v2.6.0（12/17）</span>
+            <span class="badge badge-free">233.8K Stars</span>
+          </div>
+          <div class="tool-card-body">
+            <ul>
+              <li>
+                <strong>Electronをやめた（v2.6.0）</strong>:
+                デスクトップ版とWeb版を、Rust製の「Rune」で作り直した。開発元は、最大100倍速く、インストーラーは最大40%小さいとしている。v2.5.1からは自動で移行する
+              </li>
+              <li>
+                <strong>v2.6.1（12/17）</strong>:
+                Web版で、v2.5.1のタブと設定を戻す修正。大きな作り直しの直後なので、不具合の報告を見てから更新してもよい
+              </li>
+              <li>
+                <strong>Rust製の端末クライアント</strong>:
+                前回紹介した試験公開版は、12月11日にpreview.6が出た
+              </li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <section class="lab-section">
+        <h2>📊 総合比較（2026年12月18日時点）</h2>
+        <div class="table-wrapper">
+          <table class="compare-table">
+            <thead>
+              <tr>
+                <th>ツール</th>
+                <th>最新版</th>
+                <th>今週の変化</th>
+                <th>確かめたいこと</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td class="tool-name">Claude Code</td>
+                <td>v2.1.351（12/16）</td>
+                <td>rmの歯止め・MCPのイベント購読</td>
+                <td>xargs・TLS・CLAUDE_CONFIG_DIRの変更</td>
+              </tr>
+              <tr>
+                <td class="tool-name">Claude Desktop</td>
+                <td>12/15の版</td>
+                <td>Design・Slides・SSHが一般提供</td>
+                <td>既定はオフ、管理者の設定が必要</td>
+              </tr>
+              <tr>
+                <td class="tool-name">OpenAI Codex</td>
+                <td>CLI 0.178.0（12/15）</td>
+                <td>GPT-6.3 Astra・持続モード</td>
+                <td>長時間の作業の利用量</td>
+              </tr>
+              <tr>
+                <td class="tool-name">GitHub Copilot</td>
+                <td>CLI v1.0.128（12/16）</td>
+                <td>GPT-6.3 Astra・クラウドのcomputer use</td>
+                <td>1/14にレビューの既定がAdaptiveへ</td>
+              </tr>
+              <tr>
+                <td class="tool-name">Antigravity</td>
+                <td>v2.41.2（12/15）</td>
+                <td>ディスク書き込みの削減・プラグイン</td>
+                <td>—</td>
+              </tr>
+              <tr>
+                <td class="tool-name">OpenCode</td>
+                <td>v2.6.1（12/17）</td>
+                <td>Rust製のデスクトップ・Web</td>
+                <td>作り直し直後の不具合</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="lab-section">
+        <h2>🎯 今週のおすすめ</h2>
+        <div class="summary-box">
+          <div class="summary-grid">
+            <div class="summary-item">
+              <div class="summary-label">⏳ 長い作業を任せたい</div>
+              <div class="summary-value">Codex（持続モード）</div>
+              <p>
+                <code>/goal</code
+                >で目標を決めて、何時間もかかる作業を任せられる。利用量の減り方は最初に小さな作業で確かめたい
+              </p>
+            </div>
+            <div class="summary-item">
+              <div class="summary-label">🧪 新モデルを試したい</div>
+              <div class="summary-value">GitHub Copilot</div>
+              <p>
+                GPT-6.3 Astraに加えてKimi K3.1
+                Proも選べる。いつものエディタのまま、モデルだけを見比べられる
+              </p>
+            </div>
+            <div class="summary-item">
+              <div class="summary-label">🔧 自動化を回している</div>
+              <div class="summary-value">Claude Codeの更新を確認</div>
+              <p>
+                <code>xargs</code
+                >経由の許可ルール、社内の証明書、<code>CLAUDE_CONFIG_DIR</code>のどれかを使っていれば、v2.1.347の破壊的変更の影響を受ける
+              </p>
+            </div>
+            <div class="summary-item">
+              <div class="summary-label">🪶 軽いデスクトップ版が欲しい</div>
+              <div class="summary-value">OpenCode v2.6</div>
+              <p>
+                Electronをやめて軽くなった。作り直した直後なので、急がない人は次の修正版を待ってもよい
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="lab-section">
+        <h2>📝 調査にあたって</h2>
+        <p>
+          本記事は<strong>2026年12月18日時点</strong>の各社の公式チェンジログ・公式ブログ・GitHubのリリースを参照してまとめました。日付は各社の表記に従っています（GitHubのリリースはUTC）。当サイトはClaude
+          Codeで開発中です。<a href="/lab/">アーカイブはこちら</a>。
+        </p>
+        <p>
+          主な出典:
+          <a
+            href="https://claude.com/changelog"
+            target="_blank"
+            rel="noopener noreferrer"
+            >Claude changelog</a
+          >・<a
+            href="https://github.com/anthropics/claude-code/releases"
+            target="_blank"
+            rel="noopener noreferrer"
+            >Claude Code</a
+          >・<a
+            href="https://claude.com/docs/cowork/claude-desktop-changelog"
+            target="_blank"
+            rel="noopener noreferrer"
+            >Claude Desktop</a
+          >・<a
+            href="https://openai.com/index/introducing-gpt-6-3-astra/"
+            target="_blank"
+            rel="noopener noreferrer"
+            >GPT-6.3 Astraの発表</a
+          >・<a
+            href="https://github.com/openai/codex/releases/tag/rust-v0.178.0"
+            target="_blank"
+            rel="noopener noreferrer"
+            >Codex 0.178.0</a
+          >・<a
+            href="https://github.blog/changelog/"
+            target="_blank"
+            rel="noopener noreferrer"
+            >GitHub Changelog</a
+          >・<a
+            href="https://antigravity.google/changelog"
+            target="_blank"
+            rel="noopener noreferrer"
+            >Antigravity</a
+          >・<a
+            href="https://github.com/anomalyco/opencode/releases"
+            target="_blank"
+            rel="noopener noreferrer"
+            >OpenCode</a
+          >
+        </p>
+        <p>
+          →
+          <a href="/blog/202612/20261218_ai_lab_update_v15/"
+            >📋
+            LAB第15回まとめ記事でツール比較・開発者・トレンドを一気に俯瞰する</a
+          >
+        </p>
+      </section>
+    </main>
+    <footer class="lab-footer">
+      <p>© 2026 Gravity Portal — LAB</p>
+      <nav class="lab-footer-nav">
+        <a href="/blog/202612/20261218_ai_lab_update_v15/">📋 第15回まとめ</a>
+        <a href="/">🏠 TOP</a>
+        <a href="/lab/">🔬 LAB</a>
+        <a href="/lab/ai-developers/v14/">👤 開発者 第14回</a>
+        <a href="/lab/ai-trends/v14/">📊 トレンド 第14回</a>
+      </nav>
+    </footer>
+  </body>
+</html>

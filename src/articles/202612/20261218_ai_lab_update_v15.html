@@ -1,0 +1,202 @@
+<!--
+title: 🔬 LAB第15回 — GPT-6.3 Astraは長時間へ、スキルの導入コマンドに落とし穴
+date: 2026-12-18 03:15
+excerpt: OpenAIがGPT-6.3 Astraを公開し、何時間も取り組む持続モードにCodexとCopilotが即日対応。エージェントのスキルが指すnpmの名前784件が第三者に取られていた調査や、Claude Codeのrmの歯止めと破壊的変更も。12月11日からの1週間をまとめます。
+tags: ["LAB","AI開発","Claude Code"]
+ogImage: og/202612/20261218_ai_lab_update_v15.webp
+-->
+<p>
+  12月11日からの1週間は、OpenAIの新しい主力モデル<strong>GPT-6.3 Astra</strong
+  >で始まりました。各ツールがその日のうちに対応した一方で、エージェントに入れる<strong>スキルの導入コマンド</strong>に思わぬ落とし穴が見つかり、Claude
+  Codeには<strong>歯止めと破壊的変更</strong>が重なりました。第15回はこの3つを中心に振り返ります。
+</p>
+
+<h2>🔥 今週の3大トピック</h2>
+
+<h3>⚡ ① GPT-6.3 Astra — 1つの依頼に何時間もかけるモデル</h3>
+<p>
+  OpenAIは12月11日にGPT-6.3
+  Astraを公開しました。音声と動画をそのまま扱え、CodexとResponses
+  APIでは、1つの依頼に何時間も、場合によっては1日以上かけて取り組む<strong>持続モード</strong>が使えます。API料金はGPT-6.2
+  Astraと同じ（100万トークンあたり入力8ドル・出力40ドル）で、ChatGPTのPlus・Pro・Businessでは使える量が3倍になりました。OpenAIの発表では、Terminal-Bench
+  4.1でClaude Fable
+  5.2を上回り、1タスクの費用は約10分の1としています（自社の発表で、第三者の確認ではありません）。第三者の総合指数では、Fable
+  5.2の65に対して64の2位です。CodexとGitHub Copilotは同じ日に対応しました。
+</p>
+
+<h3>🧩 ② スキルの導入コマンドが「空いた名前」を指していた</h3>
+<p>
+  セキュリティ企業のAIR
+  Securityは12月15日、エージェントのスキル・プラグイン・MCPの設定が<code>npx</code>などで呼ぶnpmのパッケージ名のうち、作者が登録していなかった<strong>784件が第三者に取られていた</strong>と公表しました。760件はあるセキュリティ会社が名前を押さえたもので、今のところ有害なコードは見つかっていません。ただし持ち主はいつでも新しい版を出せ、エージェントはそれを入れて動かします。入れているスキルの導入コマンドを読み、パッケージが実在するか、誰のものかを確かめておきたいところです。
+</p>
+
+<h3>🛑 ③ 歯止めと破壊的変更が重なった</h3>
+<p>
+  Claude Code
+  v2.1.347は、ホームフォルダやディスク全体への<code>rm</code>をスクリプトの中でも拒否するようになりました。同じ版で、<code>xargs</code>経由のコマンドに許可ルールが効かなくなり、認証局の印がない証明書はTLSで拒否されるようになっています。Claude
+  Desktopの12月15日の版にも同じTLSの変更が入りました。自動化や社内の証明書を使っている人は、更新の中身を確かめておきましょう。
+</p>
+
+<h2>🛠️ AI開発ツール — 第14回（2026年12月18日時点）</h2>
+<div class="table-scroll">
+  <table>
+    <thead>
+      <tr>
+        <th>ツール</th>
+        <th>今週の主要変化</th>
+        <th>ひとこと</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><strong>Claude Code</strong></td>
+        <td>
+          v2.1.351・rmの歯止め・MCPのイベント購読・サブエージェントの上限64
+        </td>
+        <td>✅ 当サイト本番稼働中</td>
+      </tr>
+      <tr>
+        <td><strong>Claude Desktop</strong></td>
+        <td>Design・Slides・SSHセッションが一般提供（12/15）</td>
+        <td>⚙️ 既定はオフ</td>
+      </tr>
+      <tr>
+        <td><strong>OpenAI Codex</strong></td>
+        <td>CLI 0.178.0・GPT-6.3 Astraが既定・持続モード</td>
+        <td>⏳ 長い作業を任せられる</td>
+      </tr>
+      <tr>
+        <td><strong>GitHub Copilot</strong></td>
+        <td>GPT-6.3 Astra・クラウドのcomputer use・Xcodeで一般提供</td>
+        <td>💰 レビューのAdaptiveは12/31まで30%引き</td>
+      </tr>
+      <tr>
+        <td><strong>Antigravity</strong></td>
+        <td>v2.41.2・ディスク書き込みの削減・プラグイン</td>
+        <td>🔧 細かな改善の週</td>
+      </tr>
+      <tr>
+        <td><strong>OpenCode</strong></td>
+        <td>v2.6・ElectronをやめてRust製に</td>
+        <td>🪶 軽くなったが作り直し直後</td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+<p>
+  詳細は
+  <a href="/lab/ai-tools/v14/">AI開発ツール比較 第14回</a> をご覧ください。
+</p>
+
+<h2>👤 AI開発者ピックアップ — 「束ねる道具が伸び、部品は専門へ」</h2>
+<div class="table-scroll">
+  <table>
+    <thead>
+      <tr>
+        <th>プロジェクト</th>
+        <th>動向</th>
+        <th>意味</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><strong>stablyai/orca</strong></td>
+        <td>191,528★（1週間で+19,236）</td>
+        <td>複数のウィンドウ・端末ごとのアカウント切り替え</td>
+      </tr>
+      <tr>
+        <td><strong>pingdotgg/t3code</strong></td>
+        <td>103,765★（1週間で+8,150）</td>
+        <td>どこからでもClaude CodeやCodexを操作。10万突破</td>
+      </tr>
+      <tr>
+        <td><strong>yetone/magpie</strong></td>
+        <td>49,868★</td>
+        <td>払っている契約を束ねて、好きなエージェントから使う</td>
+      </tr>
+      <tr>
+        <td><strong>arjun988/blender-skills</strong></td>
+        <td>8,406★</td>
+        <td>Blender用のスキル94本。スキルが専門分野へ</td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+<p>
+  主要13リポジトリの1週間の増減は
+  <a href="/lab/ai-developers/v14/">AI開発者ピックアップ 第14回</a>
+  をご覧ください。
+</p>
+
+<h2>📊 4つのトレンド — 任せる時間が延び、確かめる重みが増す</h2>
+<div class="table-scroll">
+  <table>
+    <thead>
+      <tr>
+        <th>#</th>
+        <th>トレンド</th>
+        <th>ポイント</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>01</td>
+        <td><strong>GPT-6.3 Astraは長時間と音声・動画へ</strong></td>
+        <td>持続モード・料金据え置き・総合指数で2位</td>
+      </tr>
+      <tr>
+        <td>02</td>
+        <td><strong>スキルの導入コマンドに空いた名前</strong></td>
+        <td>npmの784件が第三者に。今のところ害はない</td>
+      </tr>
+      <tr>
+        <td>03</td>
+        <td><strong>任せる量が増え、歯止めも増える</strong></td>
+        <td>rmの拒否・外への通信の確認・支出の警告</td>
+      </tr>
+      <tr>
+        <td>04</td>
+        <td><strong>契約とエージェントの切り離し</strong></td>
+        <td>orca・magpie・t3code。規約の確認を忘れずに</td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+<p>
+  詳細は
+  <a href="/lab/ai-trends/v14/">AI開発トレンド 第14回</a> をご覧ください。
+</p>
+
+<h2>🎯 第15回の結論 — 今週やっておきたいこと</h2>
+<ul>
+  <li>
+    <strong>スキルの導入コマンドを読む</strong>:
+    入れているスキル・プラグイン・MCPの設定が呼ぶパッケージが実在し、作者のものかを確かめ、できれば版を固定する
+  </li>
+  <li>
+    <strong>Claude Codeの破壊的変更を確かめる</strong>:
+    <code>xargs</code
+    >経由の許可ルール、社内の証明書、<code>CLAUDE_CONFIG_DIR</code>のどれかを使っていれば影響がある
+  </li>
+  <li>
+    <strong>長時間の作業は小さく試す</strong>:
+    持続モードは便利な一方で、利用量の減り方が読みにくい。まず小さな作業で確かめる
+  </li>
+  <li>
+    <strong>モデルの指定を見直す</strong>: 12月15日にGemini 4
+    Argonの提供が終わり、Carbonに転送されるようになった。1月12日にはGemini
+    4のキャッシュの書き込み料金も変わる
+  </li>
+</ul>
+
+<p>
+  当サイトもClaude
+  Codeで開発しています。任せる時間が延びる今こそ、エージェントが何を取ってきて動かすのかを一度見直しておきたい週です。次回も金曜にお届けします。
+</p>
+
+<p><strong>LAB第14回の全ページ:</strong></p>
+<ul>
+  <li><a href="/lab/ai-tools/v14/">🛠️ AI開発ツール比較 第14回</a></li>
+  <li><a href="/lab/ai-developers/v14/">👤 AI開発者ピックアップ 第14回</a></li>
+  <li><a href="/lab/ai-trends/v14/">📊 AI開発トレンド 第14回</a></li>
+</ul>
