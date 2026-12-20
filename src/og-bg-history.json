@@ -1,6 +1,11 @@
 [
   {
     "date": "2026-12-20",
+    "slug": "202612/20261220_weekly_trend_w51",
+    "key": "tech_01"
+  },
+  {
+    "date": "2026-12-20",
     "slug": "202612/20261220_uber_daily",
     "key": "any_heavyrain_04"
   },
@@ -233,10 +238,5 @@
     "date": "2026-11-01",
     "slug": "202611/20261101_weekly_trend_w44",
     "key": "tech_10"
-  },
-  {
-    "date": "2026-10-25",
-    "slug": "202610/20261025_weekly_trend_w43",
-    "key": "tech_06"
   }
 ]

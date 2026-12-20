@@ -1,20 +1,20 @@
 ---
 name: weekly-trend-w51
-description: 週間テックトレンド W51（2026年12月8日〜12月14日）
+description: 週間テックトレンド W51（2026年12月14日〜12月20日）
 tags: [週間トレンド, テック, AI開発, Webデザイン, UI/UX, 個人開発]
-created: 2026-12-14
+created: 2026-12-20
 week: W51
-period: 2026-12-08〜2026-12-14
-source: https://antigravity-portal.com/blog/202612/20261214_weekly_trend_w51/
-total_articles: 159
-top_category: 🤖 AI開発（46件）
+period: 2026-12-14〜2026-12-20
+source: https://antigravity-portal.com/blog/202612/20261220_weekly_trend_w51/
+total_articles: 246
+top_category: 🤖 AI開発（80件）
 ---
 
-# 週間テックトレンド W51（12/08〜12/14）
+# 週間テックトレンド W51（12/14〜12/20）
 
 [[INDEX]]
 
-今週（12/08〜12/14）のトレンドRSSから収集した記事をピックアップ。ユニーク記事数: **159件**。最も盛り上がったカテゴリは **🤖 AI開発（46件）**。
+今週（12/14〜12/20）のトレンドRSSから収集した記事をピックアップ。ユニーク記事数: **246件**。最も盛り上がったカテゴリは **🤖 AI開発（80件）**。
 
 ---
 
@@ -22,66 +22,66 @@ top_category: 🤖 AI開発（46件）
 
 週内で複数回トレンドに登場した注目記事（⭐ マークは2日以上登場）。
 
-- [How To Make Your Design System Documentation AI-Ready](https://smashingmagazine.com/2026/12/how-make-design-system-documentation-ai-ready/)（7日間 / Smashing Magazine）
-- [Vue Fes Japan 2026に参加しました](https://zenn.dev/asura146/articles/74882e389ecb04)（7日間 / Zenn UI/UX）
-- [Next.js 15 × Cloudflare Pages で計算ツールサイトを個人開発してハマった4つのこと](https://zenn.dev/shu_webtools/articles/0204e136087c00)（7日間 / Zenn UI/UX）
-- [【連載第2回】複雑なAIチーム運用を「3つの関所」「L1〜L5の案件前提管理」「10語のUI」に落とし込んだ設計図](https://zenn.dev/kaeyuki/articles/a48432926156d9)（7日間 / Zenn UI/UX）
-- [【セミナーレポート】SNS×生成AI活用、成功と炎上の分かれ目 ── 国内外の事例から学ぶ「攻め」と「守り」](https://gaiax-socialmedialab.jp/post-154904/)（7日間 / Gaiax SNS Lab）
+- [The Secret Of Tomorrow: Moving Beyond Flat Design To Interactive Experiences](https://smashingmagazine.com/2026/12/moving-beyond-flat-design-interactive-experiences/)（12日間 / Smashing Magazine）
+- [Vue Fes Japan 2026に参加しました](https://zenn.dev/asura146/articles/74882e389ecb04)（12日間 / Zenn UI/UX）
+- [Next.js 15 × Cloudflare Pages で計算ツールサイトを個人開発してハマった4つのこと](https://zenn.dev/shu_webtools/articles/0204e136087c00)（12日間 / Zenn UI/UX）
+- [【セミナーレポート】SNS×生成AI活用、成功と炎上の分かれ目 ── 国内外の事例から学ぶ「攻め」と「守り」](https://gaiax-socialmedialab.jp/post-154904/)（12日間 / Gaiax SNS Lab）
+- [2026年12月版！性別・年齢別 SNSユーザー数（X、Instagram、TikTokなど13媒体）](https://gaiax-socialmedialab.jp/socialmedia/435)（12日間 / Gaiax SNS Lab）
 
 ---
 
 ## 🎨 Webデザイン
 
-- [2026年、日本語の新作フリーフォントのまとめ！ 今年も新しいフリーフォントがたくさんリリースされました](https://coliss.com/articles/freebies/japanese-free-fonts-dec-2026.html) ⭐ — Coliss
-- [フリーランスの困りごと、契約やフリーランス法の法律面、確定申告やインボイス制度の税金面についてしっかり学べる一冊 -フリーランスの仕事のルール](https://coliss.com/articles/book-review/isbn-9784297159672.html) ⭐ — Coliss
-- [Web制作者は要チェック！ accent-colorやスクロールスナップなど、Chrome 159で新しく追加された4つのCSSの機能](https://coliss.com/articles/build-websites/operation/work/chrome-159-adds-4-new-css-feature.html) ⭐ — Coliss
-- [シンプルなHTMLで、モダンなWebサイトをすばやく簡単に作成できる超軽量CSSコンポーネントライブラリ -modest-ui](https://coliss.com/articles/build-websites/operation/css/minimal-css-component-library.html) ⭐ — Coliss
-- [2026年のAmazon ブラックフライデーもいよいよ最終日！ 私が購入したもの、超目玉お買い得品を紹介します](https://coliss.com/articles/products/amazon-black-friday-20261207.html) ⭐ — Coliss
+- [スマホでよく見かける下部からスライドして表示されるボトムシートをCSSで実装 -pure-web-bottom-sheet](https://coliss.com/articles/build-websites/operation/css/pure-web-bottom-sheet.html) ⭐ — Coliss
+- [有料レベルの高品質なテクスチャ素材がすべて完全に無料！ デザインやイラストでいくらでも使える -ResourceBoy](https://coliss.com/articles/freebies/textures-by-resourceboy-202612.html) ⭐ — Coliss
+- [商用利用無料のバリアブルフォント、Interをベースにサンセリフ・セリフ・ラウンド・テキスト・等幅が揃った -Katagami 型紙](https://coliss.com/articles/freebies/variable-5-style-font-katagami.html) ⭐ — Coliss
+- [新しいデザインのきっかけとひらめきがある！ 文字や紙のデザイナー・ハンドメイド作家にお勧めの一冊 -脳内デザインボックス](https://coliss.com/articles/book-review/isbn-9784295026235.html) ⭐ — Coliss
+- [ベストセラーのデザイン書もセール初登場！ Kindle本 クリスマスセールでデザイン・Web制作・イラストの良書がお買い得です](https://coliss.com/articles/products/kindle-sales-20261214.html) ⭐ — Coliss
 
 ## 🖌️ UI/UXトレンド
 
-- [How To Make Your Design System Documentation AI-Ready](https://smashingmagazine.com/2026/12/how-make-design-system-documentation-ai-ready/) ⭐ — Smashing Magazine
+- [The Secret Of Tomorrow: Moving Beyond Flat Design To Interactive Experiences](https://smashingmagazine.com/2026/12/moving-beyond-flat-design-interactive-experiences/) ⭐ — Smashing Magazine
 - [Vue Fes Japan 2026に参加しました](https://zenn.dev/asura146/articles/74882e389ecb04) ⭐ — Zenn UI/UX
 - [Next.js 15 × Cloudflare Pages で計算ツールサイトを個人開発してハマった4つのこと](https://zenn.dev/shu_webtools/articles/0204e136087c00) ⭐ — Zenn UI/UX
-- [【連載第2回】複雑なAIチーム運用を「3つの関所」「L1〜L5の案件前提管理」「10語のUI」に落とし込んだ設計図](https://zenn.dev/kaeyuki/articles/a48432926156d9) ⭐ — Zenn UI/UX
-- [Razorpay Sprint26: The Future of Payments.](https://www.awwwards.com/razorpay-sprint26-the-future-of-payments.html) ⭐ — Awwwards Blog
+- [Clarifying random() Cache](https://css-tricks.com/css-random-cache/) ⭐ — CSS-Tricks
+- [Debugging Mobile Applications On Real Devices](https://smashingmagazine.com/2026/12/debugging-mobile-applications-real-devices/) ⭐ — Smashing Magazine
 
 ## 💻 技術
 
-- [徳丸本第3版発刊のお知らせ](https://qiita.com/ockeghem/items/4299d694903a32296018?utm_campaign=popular_items&amp;utm_medium=feed&amp;utm_source=popular_items) ⭐ — Qiita Popular
-- [技術力という枷にハマった学生エンジニアへ](https://qiita.com/Inlet-back/items/b1384c396ce80add81a1?utm_campaign=popular_items&amp;utm_medium=feed&amp;utm_source=popular_items) ⭐ — Qiita Popular
-- [【15選】こんなGitはやだ、引き継ぎで出会ったら白目をむくやつ](https://qiita.com/sapi_kawahara/items/f51d16b001651ccdbdbf?utm_campaign=popular_items&amp;utm_medium=feed&amp;utm_source=popular_items) ⭐ — Qiita Popular
-- [開発環境から実行したバッチで本番DBを全消しした話](https://qiita.com/ishi720/items/25cd3edca0e01dfaa6f0?utm_campaign=popular_items&amp;utm_medium=feed&amp;utm_source=popular_items) ⭐ — Qiita Popular
-- [富岳を超えて：1000GPU超の計算基盤「Gaggle Cluster 2」を構成する技術](https://zenn.dev/turing_motors/articles/60be102bac7cb4) ⭐ — Zenn Trending
+- [確信した。「日本人はAIに対する考え方を間違えている」](https://qiita.com/stella44/items/e477bcd2042477273b66?utm_campaign=popular_items&amp;utm_medium=feed&amp;utm_source=popular_items) ⭐ — Qiita Popular
+- [シマウマってバーコードリーダーで読み取れるのでは...?](https://qiita.com/oyashimi_c/items/82b7c66f88d19788bbb9?utm_campaign=popular_items&amp;utm_medium=feed&amp;utm_source=popular_items) ⭐ — Qiita Popular
+- [AI slopを直すのは、自分がムカつくからか、相手のためか](https://qiita.com/kskwtnk/items/1ad6d5ee5c7ecac61c64?utm_campaign=popular_items&amp;utm_medium=feed&amp;utm_source=popular_items) ⭐ — Qiita Popular
+- [開発チームの朝会に「雑談する時間」を作ってみた ― 朝の10分間から始めるチームビルディング](https://qiita.com/kb14s/items/e9e697aa15e107d51c59?utm_campaign=popular_items&amp;utm_medium=feed&amp;utm_source=popular_items) ⭐ — Qiita Popular
+- [PDFの広告がうざいので調べていたら入れた覚えのないVPNが動いてて流石に激鬱](https://qiita.com/Sabakan0123/items/cc7fee4a8901f321d8b8?utm_campaign=popular_items&amp;utm_medium=feed&amp;utm_source=popular_items) ⭐ — Qiita Popular
 
 ## 🚀 個人開発
 
-- [PR580本超でも回る、常駐AI執事の開発と運用 ― 台帳・自動デプロイ・異常検知](https://zenn.dev/ferretbites/articles/36e21fa59d33ca) ⭐ — Zenn 個人開発
-- [チャートの「続き」をランダムに作るサイトを作った ── 本物っぽさのために足したもの](https://zenn.dev/multiversesouba/articles/6187b9162a6b88) — Zenn 個人開発
-- [マナーモードの友達や恋人を遠隔で起こせる目覚ましアプリ「PingPal」を個人開発した話【iOS / Android対応】](https://zenn.dev/pingpal/articles/6b57f6fce18378) — Zenn 個人開発
-- [人間の作業は約 12 時間。キー設定と仕様の決定だけで、Claude にアプリを作らせて App Store 審査に出した](https://zenn.dev/tyler_ai/articles/7ee77f42a5f92c) — Zenn 個人開発
-- [ロックファイルが溜まる原因をworktreeだと思っていたら、増やしていたのはテストだった話](https://zenn.dev/itaraiguma/articles/lock-files-piled-up-by-tests) — Zenn 個人開発
+- [売買ルールは「仕様書」として書く：曖昧な文を、検証可能な条件に変換する](https://zenn.dev/shin773/articles/719ea85f2a8b5b) — Zenn 個人開発
+- [Astro 6×Cloudflare Workers/D1×国交省18万件で全国4,700棟のマンション相場DBを個人開発した話](https://zenn.dev/taiga_corp/articles/0327c47056173a) — Zenn 個人開発
+- [楽天・Yahoo!の商品を「確認済みの行だけ」画面に入ったときにプレビューする（Laravel + Alpine.js）](https://zenn.dev/ausssxi/articles/0ddfb6761aa059) — Zenn 個人開発
+- [インタビュー・講義・勉強会の長時間録音を破綻させない設計：Apple Watch 打点×iPhone オフライン文字起こし＆話者識別](https://zenn.dev/ronnie_hey/articles/interview-lecture-offline-transcription-workflow) — Zenn 個人開発
+- [現役建築士がC#で「クラウド不要のiPad直書き＆ベクター朱書きPDF比較」Windowsアプリを個人開発した設計記録](https://zenn.dev/kamidesk/articles/20bfeb13e48d52) — Zenn 個人開発
 
 ## 🤖 AI開発
 
-- [The Open Data Behind Nemotron Models](https://huggingface.co/blog/nvidia/open-data-behind-nemotron-models) ⭐ — Hugging Face Blog
-- [Swarms, Solos, Messageboards, and Artifactory: When does it help to let a swarm talk?](https://huggingface.co/blog/training-swarms-part-2) ⭐ — Hugging Face Blog
-- [Petabyte-scale streaming copy from Amazon S3 to Hugging Face Buckets](https://huggingface.co/blog/hf-s3ream) ⭐ — Hugging Face Blog
-- [AIエージェントを決定論的に制御する：知覚と裁定を分ける3つのDNA](https://zenn.dev/gospel/articles/ilang-v5-deterministic-ai-governance) ⭐ — Zenn LLM
-- [Agent Frameworkのシェルは、作業フォルダの外も読み書きできる](https://zenn.dev/kazu_aiengineer/articles/agent-framework-shell-workdir) ⭐ — Zenn LLM
+- [Adding segmentation and text-free pointing to vLLM for Molmo 3](https://huggingface.co/blog/allenai/molmo3-vllm) ⭐ — Hugging Face Blog
+- [Arabic ASR with NVIDIA Nemotron 3.5 Transcribe: Why the Prompt Language Matters](https://huggingface.co/blog/nvidia/nemotron-transcribe-arabic-prompts) ⭐ — Hugging Face Blog
+- [The finest Qwen4 harness adapters: a single LoRA adapter for efficient agentic coding at every reasoning level](https://huggingface.co/blog/qwen4-harness-adapters) ⭐ — Hugging Face Blog
+- [NVIDIA Kumo-Labs Tabular Language Prediction Model Brings Tabular In-Context Learning to LLMs](https://huggingface.co/blog/nvidia/nvidia-kumo-labs-tabular-language-prediction-model) ⭐ — Hugging Face Blog
+- [Hugging Face Memo Series](https://huggingface.co/blog/huggingface/hugging-face-memo-series-security) ⭐ — Hugging Face Blog
 
 ## 📢 SNS運用
 
 - [【セミナーレポート】SNS×生成AI活用、成功と炎上の分かれ目 ── 国内外の事例から学ぶ「攻め」と「守り」](https://gaiax-socialmedialab.jp/post-154904/) ⭐ — Gaiax SNS Lab
-- [2026年11月版！性別・年齢別 SNSユーザー数（X、Instagram、TikTokなど13媒体）](https://gaiax-socialmedialab.jp/socialmedia/435) ⭐ — Gaiax SNS Lab
+- [2026年12月版！性別・年齢別 SNSユーザー数（X、Instagram、TikTokなど13媒体）](https://gaiax-socialmedialab.jp/socialmedia/435) ⭐ — Gaiax SNS Lab
 - [地上波化・海外展開・グッズ化まで――2026年上期、ショートドラマはどこまで広がったのか](https://gaiax-socialmedialab.jp/post-154798/) ⭐ — Gaiax SNS Lab
-- [Threadsの予約投稿をGASで組む — 二重投稿させないキュー設計とトークン更新](https://zenn.dev/sigeta1098/articles/30b2dbac15d9bf) ⭐ — Zenn SNS運用
-- [AIは自分から見に来ない ― ペアSNS「きみときみ」運用4日目の発見](https://zenn.dev/misorajima/articles/4fb39010cd6696) ⭐ — Zenn SNS運用
+- [フォロワーが少なくても止まるサムネの型 — 実例から数えた好奇心ギャップ4型](https://zenn.dev/growl/articles/6f963fb7d2e170) ⭐ — Zenn SNS運用
+- [公開Instagramプロフィールから読み取れること――断片より「文脈」を見る](https://zenn.dev/packet_explorer/articles/c08d515bd1f00d) ⭐ — Zenn SNS運用
 
 ## 🛠️ 無料Webツール
 
-- [「0点でもプレゼント箱になる」クリスマス診断ツリー Who Knows Me Tree とブラウザ完結サンタ帽ツールが面白い](https://zenn.dev/yuzudaily/articles/cc9173b279a5b5) ⭐ — Zenn Webサービス
-- [世界中のウェブサイトを「国×カテゴリ」で探せるディレクトリ fwfw.app を作りました](https://zenn.dev/qoder/articles/fwfw-discovery-directory) ⭐ — Zenn Webサービス
-- [私を構成する9つのゲームを3分で作ってXに投稿する手順](https://zenn.dev/myninegames/articles/0b6e0ce9cda7ac) ⭐ — Zenn Webサービス
-- [2026年版 AI動画ウォーターマーク除去ツール7選：機能・料金・使いやすさを比較](https://zenn.dev/coderlim/articles/4e4282594b7fd0) ⭐ — Zenn Webサービス
+- [「動画を送ってください」とお願いする側が、先にリンクを作れるようにしました](https://zenn.dev/danielpark90/articles/d2535fcf4b7bf9) ⭐ — Zenn Webサービス
+- [0.1 + 0.2 が 0.3 にならない問題を、電卓アプリでどう避けるか](https://zenn.dev/kantandentaku/articles/db79a27122571a) ⭐ — Zenn Webサービス
+- [個人開発で一番つらいのは「誰にも見てもらえない」ことだった。だから作品の見せ場「ミセバ」を作った](https://zenn.dev/shohs26/articles/861e0d7241e5ca) ⭐ — Zenn Webサービス
+- [「みんなで0時」はひとつじゃない：年越しは各自の0時、誕生日はひとつの瞬間にした理由](https://zenn.dev/secretadvent/articles/f0d06f4fb1ee36) ⭐ — Zenn Webサービス
 - [個人開発のWebサービスに電気通信事業の届出は必要？総務省に聞いてみた](https://zenn.dev/segfault/articles/1b2a7b938b59f1) ⭐ — Zenn Webサービス
