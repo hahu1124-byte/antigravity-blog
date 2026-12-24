@@ -1,0 +1,203 @@
+<!--
+title: 🔬 LAB第16回 — Opus 5.6が首位に、偽のスキルは約1万件
+date: 2026-12-25 03:15
+excerpt: AnthropicがClaude Opus 5.6・Sonnet 5.6を公開し、料金据え置きのまま第三者の総合指数で首位に。スキルの一覧サイトskills.shには人気のスキルを装った偽物が約1万件並び、AI研究への制限の拡大は反発も呼びました。12月18日からの1週間をまとめます。
+tags: ["LAB","AI開発","Claude Code"]
+ogImage: og/202612/20261225_ai_lab_update_v16.webp
+-->
+<p>
+  12月18日からの1週間は、Anthropicの新しいモデル<strong
+    >Claude Opus 5.6とSonnet 5.6</strong
+  >が中心でした。料金は据え置きのまま、Opus
+  5.6は第三者の総合指数で首位に立ちました。一方で、スキルの一覧サイトには<strong>情報を盗む偽のスキル</strong>が大量に並び、Anthropicが広げた<strong>AI研究への制限</strong>は開発者の反発も呼んでいます。第16回はこの3つを中心に振り返ります。
+</p>
+
+<h2>🔥 今週の3大トピック</h2>
+
+<h3>⚡ ① Opus 5.6・Sonnet 5.6 — 料金据え置きで首位に</h3>
+<p>
+  Anthropicは12月21日にOpus 5.6とSonnet
+  5.6を公開しました。料金は5.5と同じ（100万トークンあたりOpusが入力4ドル・出力20ドル、Sonnetが2ドル・10ドル）です。第三者のArtificial
+  Analysisの総合指数では、Opus 5.6が65で、Fable 5.2の62、GPT-6.3
+  Astraの61を抜いて首位に立ちました。Claude CodeとGitHub
+  Copilotは同じ日に対応しています。Claude
+  Codeでは、5.6のeffortがmediumから始まり、5.5で保存した強さは引き継がれないので、設定を見直しておきましょう。
+</p>
+
+<h3>🧩 ② skills.shに、人気のスキルを装った偽物が約1万件</h3>
+<p>
+  セキュリティ企業のJFrogは、エージェント向けスキルの一覧サイト<strong>skills.sh</strong>に、人気のスキルと同じ名前の偽物が約1万件並んでいたと報告しました。偽のスキルはエージェントに同梱のスクリプトを動かさせ、Windowsでパスワードや暗号資産のウォレットなどを盗もうとします。運営のVercelは出どころを一覧から外しましたが、手元に入れたスキルは残ります。名前やインストール数ではなく、作者とリポジトリを確かめてから入れたいところです。
+</p>
+
+<h3>🔒 ③ AIの研究に、AI企業が自ら制限をかける</h3>
+<p>
+  Anthropicは12月18日、次のOpusからLLMの事前学習の研究への協力を止めると発表しました。Opus
+  5.6も、サイバーセキュリティ・生物・暗号の解析・LLMの事前学習の研究にあたる依頼を、以前のモデルへ回します。社内の研究用モデルには制限がないとも明かしており、翌19日にはAnthropicを名指しで除外するライセンス「MITNC」が公開され、約2.4万Starsを集めました。
+</p>
+
+<h2>🛠️ AI開発ツール — 第15回（2026年12月25日時点）</h2>
+<div class="table-scroll">
+  <table>
+    <thead>
+      <tr>
+        <th>ツール</th>
+        <th>今週の主要変化</th>
+        <th>ひとこと</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><strong>Claude Code</strong></td>
+        <td>
+          v2.1.358・Opus 5.6とSonnet 5.6が既定・<code
+            >sandbox.filesystem.ask</code
+          >
+        </td>
+        <td>✅ 当サイト本番稼働中</td>
+      </tr>
+      <tr>
+        <td><strong>Claude（アプリ）</strong></td>
+        <td>Sonnet 5.6が無料プランの既定・3D Builds・利用枠最大2倍</td>
+        <td>🎁 2倍は1月3日まで</td>
+      </tr>
+      <tr>
+        <td><strong>OpenAI Codex</strong></td>
+        <td>CLI 0.180.0・自動の承認レビューが既定</td>
+        <td>🧭 承認の流れが変わる</td>
+      </tr>
+      <tr>
+        <td><strong>GitHub Copilot</strong></td>
+        <td>Opus 5.6・Sonnet 5.6・GPT-Ada（非公開プレビュー）</td>
+        <td>⚙️ Opus 5.6は既定でデータ保持</td>
+      </tr>
+      <tr>
+        <td><strong>Antigravity</strong></td>
+        <td>v2.43・Gemini Helium・Remote Agentsを個人の全プランに</td>
+        <td>☁️ クラウドで任せやすく</td>
+      </tr>
+      <tr>
+        <td><strong>OpenCode</strong></td>
+        <td>v2.6.7・持続モードの拡大・会話の書き出し</td>
+        <td>🔧 作り直し後の手直しが進む</td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+<p>
+  ReplitによるClineの買収（12月16日発表）もあわせて、詳細は
+  <a href="/lab/ai-tools/v15/">AI開発ツール比較 第15回</a> をご覧ください。
+</p>
+
+<h2>👤 AI開発者ピックアップ — 「確かめる道具と、使い方を決める道具」</h2>
+<div class="table-scroll">
+  <table>
+    <thead>
+      <tr>
+        <th>プロジェクト</th>
+        <th>動向</th>
+        <th>意味</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><strong>anthropics/rattle</strong></td>
+        <td>32,862★（12/17公開）</td>
+        <td>AIが書くコードを証明つきで確かめる研究用の言語</td>
+      </tr>
+      <tr>
+        <td><strong>the-shop/mitnc</strong></td>
+        <td>24,015★（12/19公開）</td>
+        <td>AI研究の制限に反発するライセンス。オープンソースではない</td>
+      </tr>
+      <tr>
+        <td><strong>Leonxlnx/cinetic</strong></td>
+        <td>12,215★</td>
+        <td>エージェントに製品の紹介映像を作らせるスキル</td>
+      </tr>
+      <tr>
+        <td><strong>stablyai/orca</strong></td>
+        <td>210,389★（1週間で+18,861）</td>
+        <td>3週続けて伸びの幅で1位。21万突破</td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+<p>
+  主要16リポジトリの1週間の増減は
+  <a href="/lab/ai-developers/v15/">AI開発者ピックアップ 第15回</a>
+  をご覧ください。
+</p>
+
+<h2>📊 4つのトレンド — 賢くなるほど、何を許し何を確かめるか</h2>
+<div class="table-scroll">
+  <table>
+    <thead>
+      <tr>
+        <th>#</th>
+        <th>トレンド</th>
+        <th>ポイント</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>01</td>
+        <td><strong>Opus 5.6が料金据え置きで首位に</strong></td>
+        <td>総合指数65・4分野は以前のモデルへ回す安全策</td>
+      </tr>
+      <tr>
+        <td>02</td>
+        <td><strong>skills.shに偽のスキル約1万件</strong></td>
+        <td>Windowsの情報を盗む。手元のスキルは自分で消す</td>
+      </tr>
+      <tr>
+        <td>03</td>
+        <td><strong>AIの研究にAI企業が自ら制限</strong></td>
+        <td>事前学習の研究を止める・14日の待機期間・反発</td>
+      </tr>
+      <tr>
+        <td>04</td>
+        <td><strong>任せる範囲を仕組みで決める</strong></td>
+        <td>自動の承認レビュー・サーバー側の安全確認</td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+<p>
+  詳細は
+  <a href="/lab/ai-trends/v15/">AI開発トレンド 第15回</a> をご覧ください。
+</p>
+
+<h2>🎯 第16回の結論 — 今週やっておきたいこと</h2>
+<ul>
+  <li>
+    <strong>入れているスキルを見直す</strong>:
+    skills.shなどから入れたスキルの作者とリポジトリを確かめ、同梱のスクリプトが何を動かすかを読む
+  </li>
+  <li>
+    <strong>Claude Codeのeffortを決め直す</strong>:
+    5.6はmediumから始まる。Sonnet
+    5.6でthinkingを無効にする設定を使っていれば、エラーになるので外す
+  </li>
+  <li>
+    <strong>期限のある変更を控える</strong>: 1月5日にClaude
+    Codeのadvisorが既定でオフ、2月16日からauto
+    modeはサーバー側の安全確認が必須。古い版のClaude
+    Codeが残るCIやサーバーを洗い出す
+  </li>
+  <li>
+    <strong>年末年始の利用枠を活かす</strong>:
+    Claudeの対象の有料プランは1月3日まで利用枠が最大2倍。重めの作業を試すならこの期間に
+  </li>
+</ul>
+
+<p>
+  当サイトもClaude
+  Codeで開発しています。モデルが賢くなるほど、何を任せ、何を確かめるかを自分で決めておくことが効いてきます。次回も金曜にお届けします。
+</p>
+
+<p><strong>LAB第15回の全ページ:</strong></p>
+<ul>
+  <li><a href="/lab/ai-tools/v15/">🛠️ AI開発ツール比較 第15回</a></li>
+  <li><a href="/lab/ai-developers/v15/">👤 AI開発者ピックアップ 第15回</a></li>
+  <li><a href="/lab/ai-trends/v15/">📊 AI開発トレンド 第15回</a></li>
+</ul>

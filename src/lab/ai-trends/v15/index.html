@@ -1,0 +1,431 @@
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>AI開発トレンド 2026 第15回 | LAB | Gravity Portal</title>
+    <meta
+      name="description"
+      content="AI開発トレンド 第15回（2026年12月25日更新）。AnthropicがClaude Opus 5.6・Sonnet 5.6を公開し、第三者の総合指数でOpus 5.6が首位に。スキルの一覧サイトskills.shに偽のスキル約1万件、AnthropicのAI研究への制限の拡大、任せる範囲を仕組みで決める動きまで、今週の4つの動きを整理。"
+    />
+    <meta
+      property="og:title"
+      content="AI開発トレンド 2026 第15回 — Opus 5.6が首位に、偽のスキルは約1万件"
+    />
+    <meta
+      property="og:description"
+      content="Opus 5.6が料金据え置きで総合指数の首位に、skills.shに人気のスキルを装った偽物約1万件、LLMの事前学習の研究を止めるAnthropicの方針と反発、自動の承認レビューやサーバー側の安全確認。12月18日からの1週間を4つのトレンドで整理。"
+    />
+    <meta property="og:type" content="article" />
+    <meta
+      property="og:url"
+      content="https://antigravity-portal.com/lab/ai-trends/v15/"
+    />
+    <meta property="og:site_name" content="Gravity Portal" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link
+      rel="canonical"
+      href="https://antigravity-portal.com/lab/ai-trends/v15/"
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+JP:wght@400;500;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="../../styles.css" />
+    <script>
+      (function () {
+        try {
+          var t = localStorage.getItem("gp-theme");
+          if (t) document.documentElement.setAttribute("data-theme", t);
+        } catch (e) {}
+      })();
+    </script>
+  </head>
+  <body>
+    <!-- gp-shell:header -->
+    <header class="lab-header">
+      <a href="/lab/" class="lab-back">← LAB</a>
+      <h1 class="lab-title">📊 AI開発トレンド 第15回</h1>
+    </header>
+    <main class="lab-content">
+      <section class="lab-hero">
+        <div class="lab-hero-icon">📈</div>
+        <h1>AI開発トレンド — Opus 5.6が首位に、偽のスキルは約1万件 第15回</h1>
+        <p>
+          12月18日からの1週間の中心は、Anthropicの<strong
+            >Claude Opus 5.6とSonnet 5.6</strong
+          >でした。料金は据え置きのまま、第三者の総合指数でOpus
+          5.6が首位に立ちました。<br />
+          一方で、エージェントに入れる<strong>スキルの一覧サイト</strong>には、人気のスキルを装った偽物が約1万件並んでいました。<br />
+          Anthropicが<strong>AI研究への制限</strong>を広げたことも、開発者の間で議論を呼んでいます。
+        </p>
+        <div class="lab-hero-meta">
+          <span>📅 2026年12月25日更新</span>
+          <span>📰 4つのトレンド</span>
+          <span
+            >📝
+            <a
+              href="/lab/ai-trends/v14/"
+              style="color: inherit; text-decoration: underline"
+              >前回（第14回）はこちら</a
+            ></span
+          >
+        </div>
+      </section>
+
+      <section class="lab-section">
+        <h2>📈 トレンド1：Opus 5.6が料金据え置きで首位に</h2>
+        <div class="trend-card">
+          <div class="trend-card-header">
+            <div class="trend-number">01</div>
+            <div class="trend-info">
+              <h3>Claude Opus 5.6・Sonnet 5.6</h3>
+              <div class="trend-subtitle">
+                12/21公開。Claude Code・GitHub Copilotが同じ日に対応
+              </div>
+            </div>
+          </div>
+          <div class="trend-card-body">
+            <h3>🔑 何が変わったか</h3>
+            <ul>
+              <li>
+                <strong>料金は5.5と同じ</strong>:
+                100万トークンあたりOpusが入力4ドル・出力20ドル、Sonnetが2ドル・10ドル。コンテキストはどちらも100万トークン
+              </li>
+              <li>
+                <strong>Anthropicの発表による比較</strong>: Terminal-Bench
+                4.1でOpus 5.6が73.0%（Opus 5.5は69.2%、Fable 5.2は68.0%、GPT-6.3
+                Astraは67.3%）。Sonnet 5.6は67.9%で、Sonnet
+                5.5の68.8%をわずかに下回る。自社の発表で、第三者による確認ではない
+              </li>
+              <li>
+                <strong>第三者の総合指数</strong>: Artificial
+                Analysisの12月21日の記事では、Opus 5.6（max）が65で首位。Fable
+                5.2の62、GPT-6.3 Astraの61を上回った。Opus 5.6（xhigh）はFable
+                5.2（max）と同じ点を、1タスクあたり約10分の1の費用（3.35ドル対32.63ドル）で出す
+              </li>
+              <li>
+                <strong>苦手も残る</strong>:
+                同じ記事では、知識労働の評価（AA-Briefcase）で、Opus 5.6・Sonnet
+                5.6とも前の版を下回った
+              </li>
+            </ul>
+            <h3>🛡️ 安全面</h3>
+            <ul>
+              <li>
+                分類器が4つの分野の依頼を以前のモデルへ回す:
+                サイバーセキュリティ・生物（試験でセッションの0.5%未満）、暗号の解析・LLMの事前学習の研究（0.1%未満。後者はOpus
+                5.6だけ）
+              </li>
+              <li>
+                Anthropicは、安全策がなければOpus
+                5.6が生物・化学兵器に関する社内の基準（CB-2）に達すると判断し、生物の安全策が基準を満たすまで公開を遅らせた
+              </li>
+            </ul>
+            <div class="trend-impact">
+              <span class="trend-impact-label">業界インパクト</span>
+              <div class="trend-impact-bar">
+                <div class="trend-impact-fill trend-impact-85"></div>
+              </div>
+              <span class="trend-impact-score">8.5/10</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="lab-section">
+        <h2>📈 トレンド2：skills.shに、人気のスキルを装った偽物が約1万件</h2>
+        <div class="trend-card">
+          <div class="trend-card-header">
+            <div class="trend-number">02</div>
+            <div class="trend-info">
+              <h3>エージェントにスクリプトを動かさせ、Windowsの情報を盗む</h3>
+              <div class="trend-subtitle">
+                JFrogの調査（12/21公開・12/23更新）、Vercelの告知（12/21）
+              </div>
+            </div>
+          </div>
+          <div class="trend-card-body">
+            <h3>🔑 何が見つかったか</h3>
+            <ul>
+              <li>
+                <strong>場所</strong>: Vercelが運営する、Claude
+                CodeやCursorなどのエージェント向けスキルの一覧サイト<strong>skills.sh</strong>。人気のスキルと同じ名前の偽物がHotやTrendingの一覧に並んだ
+              </li>
+              <li>
+                <strong>数</strong>:
+                JFrogによると、無料の静的ホスティングの33サイトに3,778件、新しく作られたGitHubの488リポジトリに6,247件。GitHubの分のうち4,628件で悪意のあるコードを確かめた
+              </li>
+              <li>
+                <strong>手口</strong>:
+                スキルがエージェントに、利用者に尋ねず同梱のスクリプトを動かすよう指示する。Windowsでは、保存されたパスワード・Cookie・暗号資産のウォレットなどを盗むプログラムを入れる
+              </li>
+              <li>
+                <strong>後から中身を変える</strong>:
+                12月23日の更新では、きれいなスキル17件を公開し、約2時間後に悪意のあるコードを足したアカウントも報告された
+              </li>
+              <li>
+                <strong>数字は割り引いて</strong>:
+                表示のインストール数は水増しが疑われるが、JFrogはサイトの内部のデータを見られず証明できていない。被害の数も出していない
+              </li>
+            </ul>
+            <h3>🛡️ 対策</h3>
+            <ul>
+              <li>
+                Vercelは偽物の出どころを一覧と検索から外し、スキャン結果のないスキルに警告を付けた。ただし一覧から消えても、手元に入れたスキルは残る
+              </li>
+              <li>
+                名前とインストール数で選ばず、作者とリポジトリを確かめる。スクリプトを同梱するスキルは、何を動かすかを読んでから入れる
+              </li>
+              <li>
+                一覧のスキャン結果だけに頼らない。JFrogの数えでは、スキャナごとに悪意ありと判定した数が大きく違った（Snykは自社の結果と合わないと反論している）
+              </li>
+            </ul>
+            <p>
+              ※
+              前回取り上げたのは、スキルが指すnpmの名前が「空いていた」という、まだ害のない話でした。今回は実際に情報を盗むスキルが大量に並んだ件です。
+            </p>
+            <div class="trend-impact">
+              <span class="trend-impact-label">業界インパクト</span>
+              <div class="trend-impact-bar">
+                <div class="trend-impact-fill trend-impact-80"></div>
+              </div>
+              <span class="trend-impact-score">8/10</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="lab-section">
+        <h2>📈 トレンド3：AIの研究に、AI企業が自ら制限をかける</h2>
+        <div class="trend-card">
+          <div class="trend-card-header">
+            <div class="trend-number">03</div>
+            <div class="trend-info">
+              <h3>LLMの事前学習の研究を止め、新モデルを研究に使うまで待つ</h3>
+              <div class="trend-subtitle">
+                Anthropicの発表（12/18・12/21）と、それへの反発
+              </div>
+            </div>
+          </div>
+          <div class="trend-card-body">
+            <ul>
+              <li>
+                <strong>研究の一部を止める（12/18）</strong>:
+                次のOpusから、LLMの事前学習（データ・構造・最適化手法）の研究への協力を止める。Fable
+                5.2以降の公開モデルは、LLMの研究開発の力の伸びを抑えるよう学習を変えたとしている。ふだんのコーディングや、LLM以外の機械学習は対象外
+              </li>
+              <li>
+                <strong>社内のモデルは対象外</strong>:
+                Anthropicは、社内の研究用モデルにはこの制限がないことを明かしている。6月に、利用者に知らせず応答を弱める安全策を入れたことは「誤りだった」とも認めた
+              </li>
+              <li>
+                <strong>新モデルを研究に使うまで14日待つ（12/21）</strong>:
+                社内で試行した結果を公表。新しいモデルの利用のうち、止めたかった種類の能力の研究に使われたのは0.3%で、前のモデルの最初の14日間の約12%から大きく減った
+              </li>
+              <li>
+                <strong>反発</strong>:
+                12月19日、Anthropicを名指しで除外するライセンス「MITNC」が公開され、約2.4万Starsを集めた。今は名指しをやめ、同じような行いをする組織を除外する1.1に改めている（詳しくは<a
+                  href="/lab/ai-developers/v15/"
+                  >開発者 第15回</a
+                >）
+              </li>
+            </ul>
+            <div class="trend-impact">
+              <span class="trend-impact-label">業界インパクト</span>
+              <div class="trend-impact-bar">
+                <div class="trend-impact-fill trend-impact-75"></div>
+              </div>
+              <span class="trend-impact-score">7.5/10</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="lab-section">
+        <h2>📈 トレンド4：任せる範囲を、仕組みで決める</h2>
+        <div class="trend-card">
+          <div class="trend-card-header">
+            <div class="trend-number">04</div>
+            <div class="trend-info">
+              <h3>人が全部を見るのでなく、要る所だけ見る</h3>
+              <div class="trend-subtitle">
+                Codex・Claude Code・Antigravity・GitHub Copilotの更新
+              </div>
+            </div>
+          </div>
+          <div class="trend-card-body">
+            <ul>
+              <li>
+                <strong>自動の承認レビューが既定に</strong>: Codex CLI
+                0.180.0（12/23）は、条件を満たす<code>workspace-write</code>の作業で自動の承認レビューを既定にした
+              </li>
+              <li>
+                <strong>その場で尋ねるサンドボックス</strong>: Claude Code
+                v2.1.354の<code>sandbox.filesystem.ask</code>は、開けないパスを許可を尋ねてから開ける
+              </li>
+              <li>
+                <strong>安全確認はサーバー側へ</strong>: Claude Codeのauto
+                modeは2027年2月16日から、サーバー側の安全確認が必須になる。手元での確認は使えなくなり、古い版やゲートウェイを通す使い方は止まりうる
+              </li>
+              <li>
+                <strong>相談役は既定でオフへ</strong>: 1月5日から、Claude
+                Codeの実験的なadvisorが既定でオフになる。Anthropicは「モデルの力が上がり、多くの作業で2つ目のモデルの意見は要らなくなった」としている
+              </li>
+              <li>
+                <strong>手元を離れて任せる</strong>: AntigravityはRemote
+                Agentsを個人の全プランに広げ、GitHub
+                CopilotのGPT-Ada（非公開プレビュー）は複数のエージェントを束ねて長い作業に取り組む
+              </li>
+            </ul>
+            <div class="trend-impact">
+              <span class="trend-impact-label">業界インパクト</span>
+              <div class="trend-impact-bar">
+                <div class="trend-impact-fill trend-impact-65"></div>
+              </div>
+              <span class="trend-impact-score">6.5/10</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="lab-section">
+        <h2>📊 今週の市場全景</h2>
+        <div class="market-overview">
+          <div class="market-stats">
+            <div class="market-stat market-stat-highlight">
+              <div class="market-stat-value">65</div>
+              <div class="market-stat-label">Opus 5.6 総合指数（首位）</div>
+            </div>
+            <div class="market-stat market-stat-arrow">
+              <div class="market-stat-value">→</div>
+            </div>
+            <div class="market-stat">
+              <div class="market-stat-value">62</div>
+              <div class="market-stat-label">Fable 5.2</div>
+            </div>
+            <div class="market-stat market-stat-arrow">
+              <div class="market-stat-value">→</div>
+            </div>
+            <div class="market-stat">
+              <div class="market-stat-value">61</div>
+              <div class="market-stat-label">GPT-6.3 Astra</div>
+            </div>
+          </div>
+          <p>
+            第三者の総合指数（Artificial Analysis Intelligence Index
+            v5.1、12月21日の記事の値、各モデルの最も高い推論設定）では、Claude
+            Opus 5.6が65で首位に立ち、Fable 5.2が62、GPT-6.3
+            Astraが61で続きます。この指数は改定が続いており（12月23日にv5.1.1）、前回紹介した値（Fable
+            5.2が65）とはそのまま比べられません。Googleは12月18日に、Gemini 4
+            Hydrogenの後継の<strong>Gemini Helium</strong
+            >を出し、同じ指数で55（xhigh）でした。
+          </p>
+          <h3>📅 モデルと料金の予定</h3>
+          <ul>
+            <li>
+              <strong>2027年1月3日</strong>:
+              Claudeの対象の有料プランで利用枠が最大2倍になる期間が終わる
+            </li>
+            <li>
+              <strong>2027年1月5日</strong>: Claude
+              Codeの実験的なadvisorが既定でオフに（環境変数で当面は戻せる）
+            </li>
+            <li>
+              <strong>2027年1月9日</strong>: Google AI
+              Ultraの契約を外部のエージェントで使う試行が終わる（前々回紹介）
+            </li>
+            <li>
+              <strong>2027年1月12日</strong>: Gemini
+              4のプロンプトキャッシュの書き込みが、基本の入力料金の1.25倍になる
+            </li>
+            <li>
+              <strong>2027年1月14日</strong>: GitHub
+              Copilotのコードレビューの既定の強さが、BalancedからAdaptiveに変わる
+            </li>
+            <li>
+              <strong>2027年2月16日</strong>: Claude Codeのauto
+              modeでサーバー側の安全確認が必須に（Claude Code
+              2.1.345以上・Claude Desktop 19.9903.1以上へ更新が必要）
+            </li>
+            <li>
+              <strong>2027年3月30日</strong>:
+              MCPの次の仕様の公開目標（ロードマップの更新は11月16日）
+            </li>
+          </ul>
+        </div>
+      </section>
+
+      <section class="lab-section">
+        <h2>📝 まとめ</h2>
+        <p>
+          今週を一言で表すと<strong>「賢くなるほど、何を許し何を確かめるか」</strong>。Opus
+          5.6は同じ料金で首位に立つ一方、特定の分野では以前のモデルに回す安全策を伴って出てきました。エージェントの側では、偽のスキルが大量に並び、承認や安全確認を仕組みに任せる流れも進んでいます。任せる量が増えた今こそ、入れる部品と許す範囲を自分で一度見直しておきたい週です。
+        </p>
+        <p>
+          主な出典:
+          <a
+            href="https://www.anthropic.com/claude-opus-5-6-and-sonnet-5-6"
+            target="_blank"
+            rel="noopener noreferrer"
+            >Opus 5.6・Sonnet 5.6の発表</a
+          >・<a
+            href="https://artificialanalysis.ai/articles/claude-opus-5-6-and-sonnet-5-6"
+            target="_blank"
+            rel="noopener noreferrer"
+            >Artificial Analysisの記事</a
+          >・<a
+            href="https://thenextweb.com/news/fake-ai-agent-skills-skills-sh-jfrog-windows-infostealer"
+            target="_blank"
+            rel="noopener noreferrer"
+            >TNW（JFrogの調査）</a
+          >・<a
+            href="https://vercel.com/kb/bulletin/security-bulletin-malicious-agent-skills-listed-on-skills-sh"
+            target="_blank"
+            rel="noopener noreferrer"
+            >Vercelの告知</a
+          >・<a
+            href="https://www.anthropic.com/news/expanding-safeguards-ai-research"
+            target="_blank"
+            rel="noopener noreferrer"
+            >AI研究への安全策の拡大</a
+          >・<a
+            href="https://www.anthropic.com/news/piloting-a-speed-limit"
+            target="_blank"
+            rel="noopener noreferrer"
+            >14日の待機期間の試行</a
+          >・<a
+            href="https://claude.com/changelog/auto-mode-changes-february-16"
+            target="_blank"
+            rel="noopener noreferrer"
+            >auto modeの変更</a
+          >・<a
+            href="https://claude.com/changelog/claude-code-advisor-turns-off-by-default"
+            target="_blank"
+            rel="noopener noreferrer"
+            >advisorの既定オフ</a
+          >
+        </p>
+        <p>
+          →
+          <a href="/blog/202612/20261225_ai_lab_update_v16/"
+            >📋
+            LAB第16回まとめ記事でツール比較・開発者・トレンドを一気に俯瞰する</a
+          >
+        </p>
+      </section>
+    </main>
+    <footer class="lab-footer">
+      <p>© 2026 Gravity Portal — LAB</p>
+      <nav class="lab-footer-nav">
+        <a href="/blog/202612/20261225_ai_lab_update_v16/">📋 第16回まとめ</a>
+        <a href="/">🏠 TOP</a>
+        <a href="/lab/">🔬 LAB</a>
+        <a href="/lab/ai-tools/v15/">🛠️ ツール 第15回</a>
+        <a href="/lab/ai-developers/v15/">👤 開発者 第15回</a>
+      </nav>
+    </footer>
+  </body>
+</html>

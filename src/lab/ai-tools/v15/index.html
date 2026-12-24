@@ -1,0 +1,503 @@
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>AI開発ツール比較 2026 第15回 | LAB | Gravity Portal</title>
+    <meta
+      name="description"
+      content="AI開発ツール比較 第15回（2026年12月25日更新）。12月21日に出たClaude Opus 5.6・Sonnet 5.6に、Claude CodeとGitHub Copilotが同じ日に対応。Codexは自動の承認レビューが既定に、AntigravityはRemote Agentsを個人の全プランへ。12月18日からの1週間の変化を整理。"
+    />
+    <meta
+      property="og:title"
+      content="AI開発ツール比較 2026 第15回 — Opus 5.6が既定に、任せる範囲の決め方も変わった週"
+    />
+    <meta
+      property="og:description"
+      content="Claude Opus 5.6・Sonnet 5.6にClaude Code・Copilotが即日対応、Claude Codeは保存したeffortが引き継がれない点に注意。Codexは自動の承認レビューが既定、AntigravityはRemote Agentsを個人の全プランへ、ClineはReplitが買収。今週変わった主要AIコーディングツールを整理。"
+    />
+    <meta property="og:type" content="article" />
+    <meta
+      property="og:url"
+      content="https://antigravity-portal.com/lab/ai-tools/v15/"
+    />
+    <meta property="og:site_name" content="Gravity Portal" />
+    <meta
+      property="og:image"
+      content="https://antigravity-portal.com/og-lab-ai-tools.png"
+    />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link
+      rel="canonical"
+      href="https://antigravity-portal.com/lab/ai-tools/v15/"
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+JP:wght@400;500;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="../../styles.css" />
+    <script>
+      (function () {
+        try {
+          var t = localStorage.getItem("gp-theme");
+          if (t) document.documentElement.setAttribute("data-theme", t);
+        } catch (e) {}
+      })();
+    </script>
+  </head>
+  <body>
+    <!-- gp-shell:header -->
+    <header class="lab-header">
+      <a href="/lab/" class="lab-back">← LAB</a>
+      <h1 class="lab-title">🛠️ AI開発ツール比較 第15回</h1>
+    </header>
+    <main class="lab-content">
+      <section class="lab-hero">
+        <div class="lab-hero-icon">🛠️</div>
+        <h1>
+          AI開発ツール — Opus 5.6が既定に、任せる範囲の決め方も変わった 第15回
+        </h1>
+        <p>
+          12月21日、Anthropicが<strong>Claude Opus 5.6とSonnet 5.6</strong
+          >を出しました。Claude CodeとGitHub
+          Copilotはその日のうちに使えるようにしています。<br />
+          もう1つの動きは、<strong>エージェントに任せる範囲を誰が決めるか</strong>です。Codexは条件を満たす作業で自動の承認レビューを既定にし、Claude
+          Codeはサンドボックスで開けないパスをその場で尋ねられるようにしました。
+        </p>
+        <div class="lab-hero-meta">
+          <span>📅 2026年12月25日更新</span>
+          <span>🔧 6ツールの今週</span>
+          <span
+            >📝
+            <a
+              href="/lab/ai-tools/v14/"
+              style="color: inherit; text-decoration: underline"
+              >前回（第14回）はこちら</a
+            ></span
+          >
+        </div>
+      </section>
+
+      <section class="lab-section">
+        <h2>🔥 今週の3大トピック</h2>
+        <p>
+          <strong>① Opus 5.6・Sonnet 5.6に即日対応 ⚡</strong>
+          — 12月21日のClaude Code
+          v2.1.354で、多くのプランと提供元の既定のOpusとSonnetが5.6になりました。料金は5.5と同じ（100万トークンあたりOpusが入力4ドル・出力20ドル、Sonnetが2ドル・10ドル）。GitHub
+          Copilotも同じ日に一般提供を始めています。
+        </p>
+        <p>
+          <strong>② 更新したら設定を見直す 🔧</strong>
+          —
+          5.6ではeffortがmediumから始まり、5.5で保存した強さは引き継がれません。Sonnet
+          5.6は、<code>CLAUDE_CODE_EXTRA_BODY</code>でthinkingを<code>disabled</code>にしているとエラーになります（破壊的変更）。既定のOpusはデータの保持が必要なモデルになりました。
+        </p>
+        <p>
+          <strong>③ 任せる範囲を、その場で・自動で決める 🧭</strong>
+          — Codex CLI
+          0.180.0は、条件を満たす<code>workspace-write</code>の作業で自動の承認レビューを既定にしました。Claude
+          Codeの<code>sandbox.filesystem.ask</code>は、サンドボックスの中のコマンドが開けないパスを、許可を尋ねてから開けるようにします。
+        </p>
+      </section>
+
+      <section class="lab-section">
+        <h2>🔍 変化のあったツール（2026年12月18日〜25日）</h2>
+
+        <div class="tool-card">
+          <div class="tool-card-header">
+            <div class="tool-card-icon">🤖</div>
+            <div class="tool-card-info">
+              <h3>Claude Code</h3>
+              <div class="tool-maker">Anthropic</div>
+            </div>
+          </div>
+          <div class="tool-card-badges">
+            <span class="badge badge-hot">v2.1.358（12/24）</span>
+            <span class="badge badge-type">Opus 5.6が既定</span>
+            <span class="badge badge-free">破壊的変更あり</span>
+          </div>
+          <div class="tool-card-body">
+            <ul>
+              <li>
+                <strong>v2.1.354（12/21）</strong>: Opus 5.6とSonnet
+                5.6を追加し、多くのプランで既定に。Enterpriseでは最初はオフで、管理者が有効にする。effortはmediumから始まり、5.5で保存した強さや自動要約の幅は引き継がれない
+              </li>
+              <li>
+                <strong>v2.1.354の注意点</strong>: Sonnet
+                5.6はthinkingを<code>disabled</code>や<code>between_tools</code>にするとエラー（破壊的変更）。既定のOpusはデータの保持が必要なモデルで、5.5に残すなら<code>ANTHROPIC_DEFAULT_OPUS_MODEL</code>を設定する
+              </li>
+              <li>
+                <strong>v2.1.354の新機能</strong>:
+                コネクタへのファイル送信と、コネクタからのファイル保存。<code>sandbox.filesystem.ask</code>で、開けないパスを尋ねてから開ける。<code>/goal</code>は8,000字まで。<code>/usage</code>のトークン合計が2〜3倍多く出ていた不具合を修正
+              </li>
+              <li>
+                <strong>v2.1.352〜353（12/17〜18）</strong>:
+                <code>/code-review --stack</code
+                >で積み重ねたブランチをまとめてレビュー。MCPのツールの1つの引数に許可・拒否のルールを書ける。MCPサーバーが配るスキルが一般提供に
+              </li>
+              <li>
+                <strong>v2.1.358（12/24）</strong>: WindowsのGit Bashで、<code
+                  >cd out &amp;&amp; rm -rf *</code
+                >のように対象を書き出さない<code>rm</code>も、auto
+                modeが中身を見て判定する
+              </li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="tool-card">
+          <div class="tool-card-header">
+            <div class="tool-card-icon">🧑‍💼</div>
+            <div class="tool-card-info">
+              <h3>Claude（アプリ）</h3>
+              <div class="tool-maker">Anthropic</div>
+            </div>
+          </div>
+          <div class="tool-card-badges">
+            <span class="badge badge-hot">利用枠が最大2倍（〜1/3）</span>
+            <span class="badge badge-type">3D Builds</span>
+          </div>
+          <div class="tool-card-body">
+            <ul>
+              <li>
+                <strong>Sonnet 5.6が無料プランの既定に（12/21）</strong>: Opus
+                5.6とあわせて、アプリでも使えるようになった
+              </li>
+              <li>
+                <strong>年末年始の利用枠</strong>:
+                12月21日〜1月3日、対象の有料プランで利用枠が最大2倍
+              </li>
+              <li>
+                <strong>Claude 3D Builds</strong>:
+                指示から3Dモデルを作って直せる、新しい種類のアーティファクト
+              </li>
+              <li>
+                <strong>12月18日の更新</strong>:
+                ブラウザ作業のログイン保存（ベータ）、MCPサーバーが配るスキルの一般提供、コネクタとのファイルのやり取りの一般提供
+              </li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="tool-card">
+          <div class="tool-card-header">
+            <div class="tool-card-icon">🧠</div>
+            <div class="tool-card-info">
+              <h3>OpenAI Codex</h3>
+              <div class="tool-maker">OpenAI</div>
+            </div>
+          </div>
+          <div class="tool-card-badges">
+            <span class="badge badge-hot">CLI 0.180.0（12/23）</span>
+            <span class="badge badge-type">自動の承認レビュー</span>
+            <span class="badge badge-free">139.9K Stars</span>
+          </div>
+          <div class="tool-card-body">
+            <ul>
+              <li>
+                <strong>自動の承認レビューが既定に</strong>:
+                条件を満たす<code>workspace-write</code>の作業では、自動の承認レビューが既定になった。自分で選んだレビュー役や、組織の方針は優先される
+              </li>
+              <li>
+                <strong><code>codex exec</code>で細かく指定</strong>:
+                <code>--effort</code>で推論の強さを決められる（<code
+                  >codex review</code
+                >も）。手元の実行では、承認のレビュー役・Web検索・メモリの読み込みもコマンドで切り替えられる
+              </li>
+              <li>
+                <strong>長いMCPのタスクを最後まで追う</strong>:
+                時間のかかるMCPのタスクの進み具合を、画面と<code
+                  >codex exec</code
+                >に表示する
+              </li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="tool-card">
+          <div class="tool-card-header">
+            <div class="tool-card-icon">💻</div>
+            <div class="tool-card-info">
+              <h3>GitHub Copilot</h3>
+              <div class="tool-maker">Microsoft / GitHub</div>
+            </div>
+          </div>
+          <div class="tool-card-badges">
+            <span class="badge badge-hot">Opus 5.6・Sonnet 5.6（12/21）</span>
+            <span class="badge badge-type">GPT-Ada（非公開プレビュー）</span>
+          </div>
+          <div class="tool-card-body">
+            <ul>
+              <li>
+                <strong>Opus 5.6・Sonnet 5.6が一般提供（12/21）</strong>: Opus
+                5.6はPro+・Max・Business・Enterprise、Sonnet
+                5.6はProも対象で、従量課金。Opus
+                5.6は安全のための分類器を動かすため、既定でデータの保持が必要
+              </li>
+              <li>
+                <strong>GPT-Adaの非公開プレビュー（12/21）</strong>:
+                OpenAIの、長く複雑なコーディング向けのモデル。まずは選ばれた一部のBusiness・Enterpriseの顧客から
+              </li>
+              <li>
+                <strong>2つのモデルを廃止（12/18）</strong>: Kimi
+                K3（代わりはKimi K3.1 Pro）とMAI-Code-1.1-Flash（代わりはMAI
+                Code 2 Flash）
+              </li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="tool-card">
+          <div class="tool-card-header">
+            <div class="tool-card-icon">🚀</div>
+            <div class="tool-card-info">
+              <h3>Antigravity</h3>
+              <div class="tool-maker">Google</div>
+            </div>
+          </div>
+          <div class="tool-card-badges">
+            <span class="badge badge-hot">v2.43.1（12/24）</span>
+            <span class="badge badge-type">Gemini Helium</span>
+          </div>
+          <div class="tool-card-body">
+            <ul>
+              <li>
+                <strong>Gemini Heliumが全プランで（12/18）</strong>: Gemini 4
+                Hydrogenの後継。思考の強さは4段階（Low・Medium・既定のHigh・Extra）
+              </li>
+              <li>
+                <strong>v2.43.0（12/22）</strong>: Remote
+                Agentsを、個人のGoogleアカウントの全プランに開放。ファイルビューアの強化、<code>/theme</code>で使うテーマのプラグイン、ワークスペースの信頼の段階的な提供
+              </li>
+              <li>
+                <strong>v2.42.0（12/17・前回未掲載）</strong>:
+                設定を3つの区分に整理。内蔵ブラウザで選んだ要素を会話に足せる
+              </li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="tool-card">
+          <div class="tool-card-header">
+            <div class="tool-card-icon">🟢</div>
+            <div class="tool-card-info">
+              <h3>OpenCode</h3>
+              <div class="tool-maker">OSSコミュニティ</div>
+            </div>
+          </div>
+          <div class="tool-card-badges">
+            <span class="badge badge-hot">v2.6.7（12/22）</span>
+            <span class="badge badge-free">236.0K Stars</span>
+          </div>
+          <div class="tool-card-body">
+            <ul>
+              <li>
+                <strong>持続モードをほかのモデルにも（v2.6.7）</strong>:
+                対応するResponses
+                APIのモデルで、確かめた結果が出るまで作業を続けるPersistentを選べる
+              </li>
+              <li>
+                <strong>会話をMarkdownで書き出す（v2.6.7）</strong>:
+                デスクトップ版とWeb版で、会話の全文をMarkdownかJSONで書き出せる
+              </li>
+              <li>
+                <strong>v2.6.3〜2.6.6</strong>:
+                前回のRust製への作り直しで消えたホームとサイドバーが戻り、送信と改行のキーを変えられるように
+              </li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="tool-card">
+          <div class="tool-card-header">
+            <div class="tool-card-icon">🤝</div>
+            <div class="tool-card-info">
+              <h3>Cline（前回未掲載）</h3>
+              <div class="tool-maker">Replitが買収</div>
+            </div>
+          </div>
+          <div class="tool-card-badges">
+            <span class="badge badge-hot">12/16発表</span>
+            <span class="badge badge-free">Apache 2.0で継続</span>
+          </div>
+          <div class="tool-card-body">
+            <ul>
+              <li>
+                <strong>Replitが買収</strong>:
+                オープンソースのコーディングエージェントCline（ダウンロード1,500万超）を、Replitが買収した。同社で最大の買収
+              </li>
+              <li>
+                <strong>オープンソースは続く</strong>: ClineはApache
+                2.0のまま。最近はPCの性能を見て、動くオープンなモデルを勧めて入れるところまで1クリックでできるようにしていた
+              </li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <section class="lab-section">
+        <h2>📊 総合比較（2026年12月25日時点）</h2>
+        <div class="table-wrapper">
+          <table class="compare-table">
+            <thead>
+              <tr>
+                <th>ツール</th>
+                <th>最新版</th>
+                <th>今週の変化</th>
+                <th>確かめたいこと</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td class="tool-name">Claude Code</td>
+                <td>v2.1.358（12/24）</td>
+                <td>Opus 5.6・Sonnet 5.6が既定</td>
+                <td>effortの設定・Sonnetのthinking指定</td>
+              </tr>
+              <tr>
+                <td class="tool-name">Claude（アプリ）</td>
+                <td>—</td>
+                <td>5.6・3D Builds・利用枠2倍</td>
+                <td>2倍は1月3日まで</td>
+              </tr>
+              <tr>
+                <td class="tool-name">OpenAI Codex</td>
+                <td>CLI 0.180.0（12/23）</td>
+                <td>自動の承認レビューが既定</td>
+                <td>自動化の承認の流れ</td>
+              </tr>
+              <tr>
+                <td class="tool-name">GitHub Copilot</td>
+                <td>—</td>
+                <td>Opus 5.6・Sonnet 5.6・GPT-Ada</td>
+                <td>Opus 5.6のデータ保持</td>
+              </tr>
+              <tr>
+                <td class="tool-name">Antigravity</td>
+                <td>v2.43.1（12/24）</td>
+                <td>Gemini Helium・Remote Agents</td>
+                <td>—</td>
+              </tr>
+              <tr>
+                <td class="tool-name">OpenCode</td>
+                <td>v2.6.7（12/22）</td>
+                <td>持続モードの拡大・書き出し</td>
+                <td>—</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="lab-section">
+        <h2>🎯 今週のおすすめ</h2>
+        <div class="summary-box">
+          <div class="summary-grid">
+            <div class="summary-item">
+              <div class="summary-label">🔧 Claude Codeを更新した</div>
+              <div class="summary-value">effortを設定し直す</div>
+              <p>
+                5.6はmediumから始まる。重い作業でhighやxhighを使っていた人は、<code>/effort</code>で決め直す
+              </p>
+            </div>
+            <div class="summary-item">
+              <div class="summary-label">🤖 自動化を回している</div>
+              <div class="summary-value">期限のある変更を控える</div>
+              <p>
+                1月5日にadvisorが既定でオフ、2月16日からauto
+                modeはサーバー側の安全確認が必須。古い版のClaude
+                Codeが残っている所を洗い出す
+              </p>
+            </div>
+            <div class="summary-item">
+              <div class="summary-label">☁️ 手元を離れて任せたい</div>
+              <div class="summary-value">Antigravity Remote Agents</div>
+              <p>
+                個人の全プランで使えるようになった。クラウドで作業を進められる
+              </p>
+            </div>
+            <div class="summary-item">
+              <div class="summary-label">🧪 新モデルを見比べたい</div>
+              <div class="summary-value">GitHub Copilot</div>
+              <p>
+                Opus 5.6・Sonnet
+                5.6が入った。いつものエディタのまま、前の版と見比べられる
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="lab-section">
+        <h2>📝 調査にあたって</h2>
+        <p>
+          本記事は<strong>2026年12月25日時点</strong>の各社の公式チェンジログ・公式ブログ・GitHubのリリースを参照してまとめました。日付は各社の表記に従っています（GitHubのリリースはUTC）。当サイトはClaude
+          Codeで開発中です。<a href="/lab/">アーカイブはこちら</a>。
+        </p>
+        <p>
+          主な出典:
+          <a
+            href="https://www.anthropic.com/claude-opus-5-6-and-sonnet-5-6"
+            target="_blank"
+            rel="noopener noreferrer"
+            >Opus 5.6・Sonnet 5.6の発表</a
+          >・<a
+            href="https://github.com/anthropics/claude-code/releases"
+            target="_blank"
+            rel="noopener noreferrer"
+            >Claude Code</a
+          >・<a
+            href="https://claude.com/changelog"
+            target="_blank"
+            rel="noopener noreferrer"
+            >Claude changelog</a
+          >・<a
+            href="https://github.com/openai/codex/releases/tag/rust-v0.180.0"
+            target="_blank"
+            rel="noopener noreferrer"
+            >Codex 0.180.0</a
+          >・<a
+            href="https://github.blog/changelog/2026-12-21-claude-opus-5-6-and-claude-sonnet-5-6-in-github-copilot/"
+            target="_blank"
+            rel="noopener noreferrer"
+            >GitHub Changelog</a
+          >・<a
+            href="https://antigravity.google/changelog"
+            target="_blank"
+            rel="noopener noreferrer"
+            >Antigravity</a
+          >・<a
+            href="https://github.com/anomalyco/opencode/releases"
+            target="_blank"
+            rel="noopener noreferrer"
+            >OpenCode</a
+          >・<a
+            href="https://replit.com/news/replit-acquires-cline"
+            target="_blank"
+            rel="noopener noreferrer"
+            >ReplitによるClineの買収</a
+          >
+        </p>
+        <p>
+          →
+          <a href="/blog/202612/20261225_ai_lab_update_v16/"
+            >📋
+            LAB第16回まとめ記事でツール比較・開発者・トレンドを一気に俯瞰する</a
+          >
+        </p>
+      </section>
+    </main>
+    <footer class="lab-footer">
+      <p>© 2026 Gravity Portal — LAB</p>
+      <nav class="lab-footer-nav">
+        <a href="/blog/202612/20261225_ai_lab_update_v16/">📋 第16回まとめ</a>
+        <a href="/">🏠 TOP</a>
+        <a href="/lab/">🔬 LAB</a>
+        <a href="/lab/ai-developers/v15/">👤 開発者 第15回</a>
+        <a href="/lab/ai-trends/v15/">📊 トレンド 第15回</a>
+      </nav>
+    </footer>
+  </body>
+</html>

@@ -1,0 +1,442 @@
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>AI開発者ピックアップ 2026 第15回 | LAB | Gravity Portal</title>
+    <meta
+      name="description"
+      content="AI開発者ピックアップ 第15回（2026年12月25日更新）。AnthropicがAIの書いたコードを証明つきで確かめる研究用の言語Rattleを公開。AI研究の制限に反発するライセンスMITNCは2.4万Stars、orcaは21万Starsへ。今週のOSSと主要16リポジトリの増減を整理。"
+    />
+    <meta
+      property="og:title"
+      content="AI開発者ピックアップ 2026 第15回 — 証明で確かめる言語Rattle、研究制限に反発するライセンス"
+    />
+    <meta
+      property="og:description"
+      content="Anthropicの研究用言語Rattle（3.3万Stars）、Anthropicを名指しで除外して始まったライセンスMITNC（2.4万Stars）、エージェントに映像を作らせるcinetic。orcaは1週間で+18,861の21万Stars。12月18日からの1週間のOSSを整理。"
+    />
+    <meta property="og:type" content="article" />
+    <meta
+      property="og:url"
+      content="https://antigravity-portal.com/lab/ai-developers/v15/"
+    />
+    <meta property="og:site_name" content="Gravity Portal" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link
+      rel="canonical"
+      href="https://antigravity-portal.com/lab/ai-developers/v15/"
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+JP:wght@400;500;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="../../styles.css" />
+    <script>
+      (function () {
+        try {
+          var t = localStorage.getItem("gp-theme");
+          if (t) document.documentElement.setAttribute("data-theme", t);
+        } catch (e) {}
+      })();
+    </script>
+  </head>
+  <body>
+    <!-- gp-shell:header -->
+    <header class="lab-header">
+      <a href="/lab/" class="lab-back">← LAB</a>
+      <h1 class="lab-title">👤 AI開発者ピックアップ 第15回</h1>
+    </header>
+    <main class="lab-content">
+      <section class="lab-hero">
+        <div class="lab-hero-icon">👥</div>
+        <h1>
+          AI開発者 — 証明で確かめる言語Rattle、研究制限に反発するライセンス
+          第15回
+        </h1>
+        <p>
+          今週の主役は、Anthropicが公開した研究用のプログラミング言語<strong>Rattle</strong>です。AIが書くコードを、実行ファイルのバイト列まで証明つきで確かめることを目指しています。<br />
+          もう1つの話題は、AnthropicのAI研究への制限に反発して生まれた<strong>ライセンスMITNC</strong>。公開から1週間足らずで2.4万Starsを集めました。<br />
+          前回追いかけた16のリポジトリも数え直しています。
+        </p>
+        <div class="lab-hero-meta">
+          <span>📅 2026年12月25日更新</span>
+          <span>🐙 Stars数は12月25日時点</span>
+          <span
+            >📝
+            <a
+              href="/lab/ai-developers/v14/"
+              style="color: inherit; text-decoration: underline"
+              >前回（第14回）はこちら</a
+            ></span
+          >
+        </div>
+      </section>
+
+      <section class="lab-section">
+        <h2>
+          🔥 第15回の主役：anthropics/rattle — AIが書くコードを、証明で確かめる
+        </h2>
+        <div class="tool-card">
+          <div class="tool-card-header">
+            <div class="tool-card-icon">🐍</div>
+            <div class="tool-card-info">
+              <h3>anthropics/rattle</h3>
+              <div class="tool-maker">Anthropic（研究プレビュー）</div>
+            </div>
+          </div>
+          <div class="tool-card-badges">
+            <span class="badge badge-hot">32,862 Stars</span>
+            <span class="badge badge-type">12/17公開・Apache 2.0</span>
+          </div>
+          <div class="tool-card-body">
+            <h3>📢 どんなものか</h3>
+            <ul>
+              <li>
+                <strong>Rustに似た、証明を書ける言語</strong>:
+                関数に「呼ぶ前に満たすこと」「返した後に成り立つこと」を書き、コンパイラがそれを証明の義務に変える。検証済みのバックエンドを通して、x86のLinuxの実行ファイルまで意味が保たれることを示す
+              </li>
+              <li>
+                <strong>AIに証明を手伝わせる前提</strong>:
+                READMEは「LLMがほとんどのコードを書くようになると、形式検証が正しく安全な開発に欠かせなくなる」とし、AIに渡すためのスキルを2つ同梱している
+              </li>
+              <li>
+                <strong>デモ</strong>:
+                検証済みのzlib（READMEによると、手元の比較で最速の未検証ライブラリより約1.5倍速く展開）、検証済みのレイトレーサー、Linuxが起動するx86の形式モデルなど
+              </li>
+              <li>
+                <strong>使う前に</strong>:
+                研究プレビューで、保守も貢献の受け付けもしない。セキュリティの監査は受けておらず、本番での利用は避けるよう明記している
+              </li>
+            </ul>
+            <p>
+              ※
+              公開は前回の締め切りの前日（12月17日）ですが、前回は取り上げていませんでした。期間中の伸びは数えていません。
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <section class="lab-section">
+        <h2>🔥 注目の顔ぶれ（今週の新顔）</h2>
+
+        <div class="tool-card">
+          <div class="tool-card-header">
+            <div class="tool-card-icon">📜</div>
+            <div class="tool-card-info">
+              <h3>the-shop/mitnc</h3>
+              <div class="tool-maker">The Shop</div>
+            </div>
+          </div>
+          <div class="tool-card-badges">
+            <span class="badge badge-hot">24,015 Stars</span>
+            <span class="badge badge-type">12/19公開</span>
+          </div>
+          <div class="tool-card-body">
+            <ul>
+              <li>
+                <strong>研究の制限への反発から</strong>:
+                Anthropicが12月18日にAI研究への制限を広げると発表した翌日に公開された。最初の版（MITNC-1.0、「No
+                Claude」）は、Anthropicだけを名指しで除外するMIT風のライセンスだった
+              </li>
+              <li>
+                <strong>今のREADMEは1.1</strong>:
+                名指しをやめ、「一般には研究を制限しながら社内のモデルは制限しない」「一部の相手だけに最先端のモデルを出す」といった行いをする組織を除外する形（No
+                Capture）に改めた。行いをやめて30日たてば権利が戻る
+              </li>
+              <li>
+                <strong>オープンソースではない</strong>:
+                特定の相手を除外するため、OSIのオープンソースの定義には当たらないとREADME自身が書いている。GPLなどとも組み合わせられない
+              </li>
+            </ul>
+            <p>
+              制限の中身は
+              <a href="/lab/ai-trends/v15/">トレンド 第15回</a>
+              にまとめました。
+            </p>
+          </div>
+        </div>
+
+        <div class="tool-card">
+          <div class="tool-card-header">
+            <div class="tool-card-icon">🎬</div>
+            <div class="tool-card-info">
+              <h3>Leonxlnx/cinetic</h3>
+              <div class="tool-maker">Leonxlnx</div>
+            </div>
+          </div>
+          <div class="tool-card-badges">
+            <span class="badge badge-hot">12,215 Stars</span>
+            <span class="badge badge-type">MIT</span>
+          </div>
+          <div class="tool-card-body">
+            <ul>
+              <li>
+                <strong>エージェントに映像を作らせるスキル</strong>:
+                製品の紹介や機能のデモの依頼から、台本・アニメーション・音楽に合わせた編集・書き出しの確認までをエージェントに進めさせる。できあがるのは映像と、それを直すためのコード
+              </li>
+              <li>
+                <strong>Claude CodeとCodexのプラグインも</strong>:
+                スキル単体のほか、両方のプラグインとして入れられる。手元での描き出しにはPythonとFFmpegを使う
+              </li>
+              <li>
+                <strong>伸び</strong>:
+                作られたのは9月だが、GitHubの週間トレンドでは今週約9,200
+                Stars増と表示されていた
+              </li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="tool-card">
+          <div class="tool-card-header">
+            <div class="tool-card-icon">⚠️</div>
+            <div class="tool-card-info">
+              <h3>今週の注意 — skills.shに偽のスキル約1万件</h3>
+              <div class="tool-maker">JFrogの調査（12/21・12/23更新）より</div>
+            </div>
+          </div>
+          <div class="tool-card-badges">
+            <span class="badge badge-hot">約1万件</span>
+            <span class="badge badge-type">Windowsの情報窃取</span>
+          </div>
+          <div class="tool-card-body">
+            <ul>
+              <li>
+                <strong>人気のスキルと同じ名前で</strong>:
+                スキルの一覧サイトskills.shに、人気のスキルと同じ名前の偽物が並び、エージェントに同梱のスクリプトを動かさせてWindowsのパスワードやCookieを盗もうとしていた
+              </li>
+              <li>
+                <strong>インストール数は水増しの疑い</strong>:
+                JFrogは表示の数が水増しされたとみるが、サイトの内部のデータは見られず証明はできていないとしている
+              </li>
+              <li>
+                <strong>一覧から消えても手元には残る</strong>:
+                入れてしまったスキルは、自分で消す必要がある
+              </li>
+            </ul>
+            <p>
+              手口と対策の詳細は
+              <a href="/lab/ai-trends/v15/">トレンド 第15回</a>
+              にまとめました。
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <section class="lab-section">
+        <h2>📊 主要OSSの1週間の増減（12月18日→25日）</h2>
+        <div class="table-wrapper">
+          <table class="compare-table">
+            <thead>
+              <tr>
+                <th>プロジェクト</th>
+                <th>GitHub Stars</th>
+                <th>7日間の差</th>
+                <th>系統</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>stablyai/orca</strong></td>
+                <td>210,389</td>
+                <td>+18,861</td>
+                <td>操作盤</td>
+              </tr>
+              <tr>
+                <td><strong>morluto/rea</strong></td>
+                <td>509,750</td>
+                <td>+7,036</td>
+                <td>リバースエンジニアリング</td>
+              </tr>
+              <tr>
+                <td><strong>pingdotgg/t3code</strong></td>
+                <td>110,690</td>
+                <td>+6,925</td>
+                <td>操作盤</td>
+              </tr>
+              <tr>
+                <td><strong>mattpocock/skills</strong></td>
+                <td>356,809</td>
+                <td>+6,191</td>
+                <td>スキル集</td>
+              </tr>
+              <tr>
+                <td><strong>DietrichGebert/ponytail</strong></td>
+                <td>219,225</td>
+                <td>+3,963</td>
+                <td>スキル</td>
+              </tr>
+              <tr>
+                <td><strong>magnitudedev/magnitude</strong></td>
+                <td>24,939</td>
+                <td>+3,290</td>
+                <td>ローカル推論</td>
+              </tr>
+              <tr>
+                <td><strong>deepseek-ai/deepseek-harness</strong></td>
+                <td>299,786</td>
+                <td>+3,163</td>
+                <td>エージェント基盤</td>
+              </tr>
+              <tr>
+                <td><strong>anomalyco/opencode</strong></td>
+                <td>235,950</td>
+                <td>+2,109</td>
+                <td>コーディングエージェント</td>
+              </tr>
+              <tr>
+                <td><strong>yetone/magpie</strong></td>
+                <td>51,940</td>
+                <td>+2,072</td>
+                <td>契約を束ねる</td>
+              </tr>
+              <tr>
+                <td><strong>cloudflare/security-audit-skill</strong></td>
+                <td>90,040</td>
+                <td>+1,529</td>
+                <td>セキュリティ監査スキル</td>
+              </tr>
+              <tr>
+                <td><strong>arjun988/blender-skills</strong></td>
+                <td>9,387</td>
+                <td>+981</td>
+                <td>スキル（3DCG）</td>
+              </tr>
+              <tr>
+                <td><strong>openai/codex</strong></td>
+                <td>139,908</td>
+                <td>+979</td>
+                <td>コーディングエージェント</td>
+              </tr>
+              <tr>
+                <td><strong>thesysdev/openui</strong></td>
+                <td>25,228</td>
+                <td>+931</td>
+                <td>生成UI</td>
+              </tr>
+              <tr>
+                <td><strong>KKKKhazix/khazix-skills</strong></td>
+                <td>24,626</td>
+                <td>+535</td>
+                <td>スキル集</td>
+              </tr>
+              <tr>
+                <td><strong>andrewyng/openworker</strong></td>
+                <td>24,192</td>
+                <td>+384</td>
+                <td>業務向けエージェント</td>
+              </tr>
+              <tr>
+                <td><strong>openclaw/openclaw</strong></td>
+                <td>396,734</td>
+                <td>+374</td>
+                <td>エージェント</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <p>
+          orcaは3週続けて伸びの幅で1位で、21万Starsを超えました。2位はrea、3位はt3codeで、上位の顔ぶれは前回とほぼ同じです。前回の新顔では、契約を束ねるmagpieが5万Starsを超えました。orca・t3code・ponytail・magnitudeなど、多くは前回より伸びの幅が小さくなりました。
+        </p>
+        <p>
+          ※
+          今週の新顔（rattle・mitnc・cinetic）は前回の数字がないため、表に入れていません。
+        </p>
+      </section>
+
+      <section class="lab-section">
+        <h2>🔧 今週の開発者スキルトレンド</h2>
+        <div class="tool-card">
+          <div class="tool-card-header">
+            <div class="tool-card-icon">🔏</div>
+            <div class="tool-card-info">
+              <h3>「AIの出力を、確かめられる形で受け取る力」</h3>
+              <div class="tool-maker">2026年12月第4週</div>
+            </div>
+          </div>
+          <div class="tool-card-body">
+            <p>
+              AIが書くコードの量が増えるほど、人が全部を読むのは難しくなります。今週は、確かめる仕組みのほうを強くする動きが目立ちました。
+            </p>
+            <ul>
+              <li>
+                <strong>仕様を先に書く</strong>:
+                Rattleのように「満たすべきこと」を書いておけば、確かめる作業を道具やAIに任せられる。形式検証まで行かなくても、テストや型で同じ考え方は使える
+              </li>
+              <li>
+                <strong>承認を仕組みにする</strong>:
+                Codexの自動の承認レビューや、Claude
+                Codeのその場で尋ねるサンドボックスのように、人の確認を「全部見る」から「要る所だけ見る」に変える
+              </li>
+              <li>
+                <strong>入れる部品の出どころを見る</strong>:
+                偽のスキルは人気のスキルと同じ名前で並んでいた。名前と数字ではなく、作者とリポジトリを確かめる
+              </li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <section class="lab-section">
+        <h2>📝 まとめ</h2>
+        <p>
+          今週のOSSを一言で表すと<strong>「確かめる道具と、使い方を決める道具」</strong>。AIの書いたコードを証明で確かめる言語が出る一方で、AIの使われ方に異を唱えるライセンスが人を集めました。どちらも、AIに任せる量が増えた後に何を確かめ、何を許すかという問いへの答えの1つです。
+        </p>
+        <p>
+          主な出典:
+          <a
+            href="https://github.com/anthropics/rattle"
+            target="_blank"
+            rel="noopener noreferrer"
+            >rattle</a
+          >・<a
+            href="https://github.com/the-shop/mitnc"
+            target="_blank"
+            rel="noopener noreferrer"
+            >mitnc</a
+          >・<a
+            href="https://github.com/Leonxlnx/cinetic"
+            target="_blank"
+            rel="noopener noreferrer"
+            >cinetic</a
+          >・<a
+            href="https://github.com/trending?since=weekly"
+            target="_blank"
+            rel="noopener noreferrer"
+            >GitHubの週間トレンド</a
+          >・<a
+            href="https://research.jfrog.com/post/leaderboardcoup-skills-sh-campaign-windows-infostealer/"
+            target="_blank"
+            rel="noopener noreferrer"
+            >JFrogの調査</a
+          >・<a
+            href="https://github.com/stablyai/orca"
+            target="_blank"
+            rel="noopener noreferrer"
+            >orca</a
+          >
+        </p>
+        <p>
+          →
+          <a href="/blog/202612/20261225_ai_lab_update_v16/"
+            >📋
+            LAB第16回まとめ記事でツール比較・開発者・トレンドを一気に俯瞰する</a
+          >
+        </p>
+      </section>
+    </main>
+    <footer class="lab-footer">
+      <p>© 2026 Gravity Portal — LAB</p>
+      <nav class="lab-footer-nav">
+        <a href="/blog/202612/20261225_ai_lab_update_v16/">📋 第16回まとめ</a>
+        <a href="/">🏠 TOP</a>
+        <a href="/lab/">🔬 LAB</a>
+        <a href="/lab/ai-tools/v15/">🛠️ ツール 第15回</a>
+        <a href="/lab/ai-trends/v15/">📊 トレンド 第15回</a>
+      </nav>
+    </footer>
+  </body>
+</html>

@@ -1,5 +1,17 @@
 [
   {
+    "slug": "202612/20261225_ai_lab_update_v16",
+    "title": "🔬 LAB第16回 — Opus 5.6が首位に、偽のスキルは約1万件",
+    "date": "2026-12-25 03:15",
+    "excerpt": "AnthropicがClaude Opus 5.6・Sonnet 5.6を公開し、料金据え置きのまま第三者の総合指数で首位に。スキルの一覧サイトskills.shには人気のスキルを装った偽物が約1万件並び、AI研究への制限の拡大は反発も呼びました。12月18日からの1週間をまとめます。",
+    "tags": [
+      "LAB",
+      "AI開発",
+      "Claude Code"
+    ],
+    "ogImage": "og/202612/20261225_ai_lab_update_v16.webp"
+  },
+  {
     "slug": "202612/20261224_uber_daily",
     "title": "🚴 フードデリバリー情報 🌤️ 20261224 まずまずの1日",
     "date": "2026-12-24 06:00",
@@ -7,8 +19,7 @@
     "tags": [
       "フードデリバリー"
     ],
-    "ogImage": "og/202612/20261224_uber_daily.webp",
-    "gear": "cloudy"
+    "ogImage": "og/202612/20261224_uber_daily.webp"
   },
   {
     "slug": "202612/20261223_uber_daily",
@@ -18,8 +29,7 @@
     "tags": [
       "フードデリバリー"
     ],
-    "ogImage": "og/202612/20261223_uber_daily.webp",
-    "gear": "rainy"
+    "ogImage": "og/202612/20261223_uber_daily.webp"
   },
   {
     "slug": "202612/20261222_uber_daily",
@@ -29,8 +39,7 @@
     "tags": [
       "フードデリバリー"
     ],
-    "ogImage": "og/202612/20261222_uber_daily.webp",
-    "gear": "sunny"
+    "ogImage": "og/202612/20261222_uber_daily.webp"
   },
   {
     "slug": "202612/20261221_uber_daily",
@@ -40,8 +49,7 @@
     "tags": [
       "フードデリバリー"
     ],
-    "ogImage": "og/202612/20261221_uber_daily.webp",
-    "gear": "cloudy"
+    "ogImage": "og/202612/20261221_uber_daily.webp"
   },
   {
     "slug": "202612/20261220_uber_daily",
@@ -51,8 +59,7 @@
     "tags": [
       "フードデリバリー"
     ],
-    "ogImage": "og/202612/20261220_uber_daily.webp",
-    "gear": "rainy"
+    "ogImage": "og/202612/20261220_uber_daily.webp"
   },
   {
     "slug": "202612/20261220_weekly_trend_w51",
@@ -73,8 +80,7 @@
     "tags": [
       "フードデリバリー"
     ],
-    "ogImage": "og/202612/20261219_uber_daily.webp",
-    "gear": "cloudy"
+    "ogImage": "og/202612/20261219_uber_daily.webp"
   },
   {
     "slug": "202612/20261218_uber_daily",
@@ -84,8 +90,7 @@
     "tags": [
       "フードデリバリー"
     ],
-    "ogImage": "og/202612/20261218_uber_daily.webp",
-    "gear": "cloudy"
+    "ogImage": "og/202612/20261218_uber_daily.webp"
   },
   {
     "slug": "202612/20261218_ai_lab_update_v15",
