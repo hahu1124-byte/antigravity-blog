@@ -56,7 +56,7 @@
                 rb: machine.rb,
                 avgChain: machine.avgChain,
                 avgAcquired: machine.avgAcquired,
-                entryRate: machine.entryRate,
+                entryRate: machine.entryUnderReview ? 0 : machine.entryRate,
                 realContRate: machine.realContRate,
                 rushRate: machine.rushRate,
                 yutimeTrigger: machine.yutimeTrigger,
@@ -168,7 +168,7 @@
             const PAGE = 1000;
             // formerNames: 改名前の名前（extra_data.formerNames）。お気に入りを旧名でも引くために読む
             // name_kana: 機種名の読み（カタカナ・空白なし）。漢字の機種名をひらがなで引くために読む
-            const SELECT = 'name,type,prob,base_probability,border_equiv,rb,yutime_trigger,yutime_spins,avg_chain,avg_acquired,entry_rate,real_cont_rate,rush_rate,aliases,name_kana,release_date,maker,source_url,updated_at,created_at,formerNames:extra_data->formerNames';
+            const SELECT = 'name,type,prob,base_probability,border_equiv,rb,yutime_trigger,yutime_spins,avg_chain,avg_acquired,entry_rate,real_cont_rate,rush_rate,aliases,name_kana,release_date,maker,source_url,updated_at,created_at,formerNames:extra_data->formerNames,hitStatus:hit_spec->>status';
             const HEADERS = { 'apikey': SUPABASE_KEY, 'Authorization': `Bearer ${SUPABASE_KEY}` };
             const allRows = [];
             for (let offset = 0; ; offset += PAGE) {
@@ -192,6 +192,8 @@
                 avgChain: Number(row.avg_chain) || 0,
                 avgAcquired: Number(row.avg_acquired) || 0,
                 entryRate: Number(row.entry_rate) || 0,
+                // 突入率の内訳を確かめている途中の機種（hit_spec.status が review）は「確認中」と出す
+                entryUnderReview: row.hitStatus === 'review',
                 realContRate: Number(row.real_cont_rate) || 0,
                 rushRate: Number(row.rush_rate) || 0,
                 aliases: Array.isArray(row.aliases) ? row.aliases : [],
@@ -279,7 +281,7 @@
                 case 'rb': cmp = a.rb - b.rb; break;
                 case 'chain': cmp = (a.avgChain || 0) - (b.avgChain || 0); break;
                 case 'avg': cmp = (a.avgAcquired || 0) - (b.avgAcquired || 0); break;
-                case 'entry': cmp = (a.entryRate || 0) - (b.entryRate || 0); break;
+                case 'entry': cmp = entrySortValue(a) - entrySortValue(b); break;
                 case 'cont': cmp = (a.realContRate || 0) - (b.realContRate || 0); break;
                 case 'yutime': cmp = (a.yutimeTrigger || 0) - (b.yutimeTrigger || 0); break;
                 case 'release': {
@@ -290,6 +292,11 @@
             }
             return sortDir === 'asc' ? cmp : -cmp;
         });
+    }
+
+    // 「確認中」の機種は、間違った値で並べず、値の無い機種と同じ扱いにする
+    function entrySortValue(m) {
+        return m.entryUnderReview ? 0 : m.entryRate || 0;
     }
 
     function getTypeOrder(type) {
@@ -459,6 +466,7 @@
     }
 
     function formatEntryRate(m) {
+        if (m.entryUnderReview) return '<span class="entry-badge">確認中</span>';
         const entry = m.entryRate || 0;
         const cont = m.realContRate || 0;
         if (entry <= 0 && cont <= 0) return '—';

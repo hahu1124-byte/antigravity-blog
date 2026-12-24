@@ -136,6 +136,10 @@ export function buildMachinePages() {
       rb = m.rb || 0,
       avg = m.avgAcquired || 0;
     const incomplete = isIncomplete(m);
+    // 突入率の内訳を確かめている途中の機種。突入率と、そこから計算した平均連荘は数字を出さない
+    const underReview = m.hitSpec?.status === "review";
+    const reviewing = '<span class="na">確認中</span>';
+    const chainText = `${Math.round(chain * 100) / 100}`;
     const title = incomplete
       ? `${m.name}のスペック情報`
       : `${m.name}のボーダー・期待値・トータル確率完全解析`;
@@ -188,6 +192,7 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;backgrou
 .spec th{text-align:left;padding:.65rem .8rem;font-size:.82rem;font-weight:600;color:#8b8fa0;background:rgba(30,32,48,.6);border-bottom:1px solid rgba(255,255,255,.05);width:40%;white-space:nowrap}
 .spec td{padding:.65rem .8rem;font-size:.9rem;color:#e0e0e8;border-bottom:1px solid rgba(255,255,255,.04);font-family:'SF Mono',Consolas,monospace}
 .accent{color:#a78bfa;font-weight:600}.dim{color:#3a3d4e}.na{color:#4a4d5e;font-style:italic}
+.hero-val .na{color:#a5a9b8;font-size:1.1rem;font-style:normal;font-family:inherit}
 .link-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:.8rem}
 .link-card{display:block;padding:.8rem 1rem;background:rgba(30,32,48,.6);border:1px solid rgba(99,102,241,.12);border-radius:10px;color:#a78bfa;text-decoration:none;font-size:.85rem;font-weight:600;transition:all .2s}
 .link-card:hover{background:rgba(99,102,241,.1);border-color:rgba(99,102,241,.3)}
@@ -207,8 +212,8 @@ ${incomplete ? `<div class="notice">⚠️ この機種はボーダー・出玉�
 <section class="hero"><div class="hero-grid">
 ${!incomplete ? `<div class="hero-item"><div class="hero-lbl">等価ボーダー</div><div class="hero-val ${bdrClass(border)}">${border}<span class="hero-unit"> 回転/千円</span></div></div>` : ""}
 <div class="hero-item"><div class="hero-lbl">トータル確率</div><div class="hero-val clr-prob">1/<span>${prob}</span></div></div>
-${!incomplete ? `<div class="hero-item"><div class="hero-lbl">平均連荘</div><div class="hero-val clr-chain">${Math.round(chain * 100) / 100}<span class="hero-unit"> 連</span></div></div>` : ""}
-${entry > 0 ? `<div class="hero-item"><div class="hero-lbl">RUSH突入率</div><div class="hero-val clr-entry">${entry}<span class="hero-unit"> %</span></div></div>` : ""}
+${!incomplete ? `<div class="hero-item"><div class="hero-lbl">平均連荘</div><div class="hero-val clr-chain">${underReview ? reviewing : `${chainText}<span class="hero-unit"> 連</span>`}</div></div>` : ""}
+${entry > 0 ? `<div class="hero-item"><div class="hero-lbl">RUSH突入率</div><div class="hero-val clr-entry">${underReview ? reviewing : `${entry}<span class="hero-unit"> %</span>`}</div></div>` : ""}
 </div></section>
 ${
   !incomplete
@@ -222,9 +227,9 @@ ${base > 0 ? `<tr><th>大当り確率（通常時）</th><td>1/${base}</td></tr>
 <tr><th>等価ボーダー</th><td>${border > 0 ? border + " 回転/千円" : '<span class="na">データなし</span>'}</td></tr>
 <tr><th>想定1R出玉</th><td>${rb > 0 ? rb + " 玉" : '<span class="na">データなし</span>'}</td></tr>
 ${avg > 0 ? `<tr><th>平均獲得出玉</th><td>${avg} 玉</td></tr>` : ""}
-${!incomplete ? `<tr><th>平均連荘</th><td>${Math.round(chain * 100) / 100} 連</td></tr>` : ""}
+${!incomplete ? `<tr><th>平均連荘</th><td>${underReview ? reviewing : `${chainText} 連`}</td></tr>` : ""}
 ${cont > 0 ? `<tr><th>実質継続率</th><td>${cont}%</td></tr>` : ""}
-${entry > 0 ? `<tr><th>RUSH突入率</th><td>${entry}%</td></tr>` : ""}
+${entry > 0 ? `<tr><th>RUSH突入率</th><td>${underReview ? reviewing : `${entry}%`}</td></tr>` : ""}
 ${rush > 0 ? `<tr><th>RUSH発生率</th><td>${rush}%${m.rushType ? ` (${m.rushType})` : ""}</td></tr>` : ""}
 ${m.maker ? `<tr><th>メーカー</th><td>${escapeHtml(m.maker)}</td></tr>` : ""}
 ${m.releaseDate ? `<tr><th>導入日</th><td>${m.releaseDate}</td></tr>` : ""}
