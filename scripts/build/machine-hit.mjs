@@ -3,7 +3,7 @@
 // 値（m.hitSpec）は GP の scripts/lib/machine-collector/hit-spec.mjs が作り、sync-blog-machines.mjs が運んでくる。
 //   status: confirmed（公式資料と照合済み）/ calculated（計算値）/ review（確かめている途中 → 突入率は「確認中」）
 // html.mjs は import しない（context.mjs が動いて記事の一覧まで作り直すため。バナー作成からも使う）
-const escapeHtml = (s) =>
+export const escapeHtml = (s) =>
   String(s ?? "")
     .replace(/&/g, "&amp;")
     .replace(/</g, "&lt;")

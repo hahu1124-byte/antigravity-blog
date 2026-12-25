@@ -29,6 +29,7 @@ import {
 } from "./machine-hit.mjs";
 
 import { machineListJson } from "./machine-list.mjs";
+import { ZONE_CSS, zoneOf, zoneSectionHtml } from "./machine-zone.mjs";
 
 const BANNER_DIR = join(PROJECT_DIR, "src", "images", "machine-banner");
 const CARD_ART_DIR = join(PROJECT_DIR, "src", "images", "machine-art");
@@ -96,6 +97,7 @@ export function buildMachinePages() {
       shaFile(join(PROJECT_DIR, "scripts", "build", "machine-slugs.mjs")),
       shaFile(join(PROJECT_DIR, "scripts", "build", "machine-hit.mjs")),
       shaFile(join(PROJECT_DIR, "scripts", "build", "machine-list.mjs")),
+      shaFile(join(PROJECT_DIR, "scripts", "build", "machine-zone.mjs")),
       sha([...bannerIds].sort().join(",")),
       sha(JSON.stringify(artSeries)),
       shaFile(join(PROJECT_DIR, "scripts", "build", "gp-header.mjs")),
@@ -252,7 +254,7 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;backgrou
 .link-card:hover{background:rgba(99,102,241,.1);border-color:rgba(99,102,241,.3)}
 .ft{padding:2rem 0;border-top:1px solid rgba(255,255,255,.05);text-align:center;font-size:.75rem;color:#3a3d4e;margin-top:2rem}.ft a{color:#7c7ff2;text-decoration:none}
 @media(max-width:600px){.hero-val{font-size:1.35rem}.hdr h1{font-size:1.15rem}.hero-grid{grid-template-columns:repeat(2,1fr)}}
-${MACHINE_HIT_CSS}
+${MACHINE_HIT_CSS}${zoneOf(m.hitSpec) ? `\n${ZONE_CSS}` : ""}
 </style>
 </head>
 <body>
@@ -279,6 +281,7 @@ ${
     : ""
 }
 ${specialSectionHtml(m)}
+${zoneSectionHtml(m)}
 ${pvSectionHtml(m)}
 <section class="sec"><h2>📋 基本スペック</h2><div class="t-card"><table class="spec">
 ${base > 0 ? `<tr><th>大当り確率（通常時）</th><td>${denomText(probabilityOf(m.hitSpec)?.value || refineDenom(base))}</td></tr>` : ""}
