@@ -458,10 +458,12 @@ body {
 /* --- 画面に入るときの動き。対応していないブラウザでは、はじめから見える --- */
 @supports (animation-timeline: view()) {
   @media (max-width: 1023px) {
+    /* 画面より長い節もあるので、割合でなく長さで決める（下の端から 120px 入れば、はっきり見える） */
     .gp-reveal {
+      --gp-rise-from: 16px;
       animation: gp-rise linear both;
       animation-timeline: view();
-      animation-range: entry 0% entry 45%;
+      animation-range: entry 0px entry 120px;
     }
   }
 
@@ -495,7 +497,7 @@ body {
 @keyframes gp-rise {
   from {
     opacity: 0;
-    translate: 0 36px;
+    translate: 0 var(--gp-rise-from, 36px);
   }
 
   to {
