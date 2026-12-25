@@ -16,6 +16,7 @@ import {
   writeIfChanged,
 } from "./cache.mjs";
 import { serializeBlogData, sortBlogPosts } from "../lib/blog-data.mjs";
+import { insertPageColors, PAGE_COLORS_PLACEHOLDER } from "./gp-header.mjs";
 
 dotenv.config();
 
@@ -222,14 +223,22 @@ for (const tool of staticTools) {
   if (existsSync(toolSrc)) {
     mkdirSync(toolDst, { recursive: true });
     // machine-db の 3 つのファイルは直後/machine-pages.mjs で置換後に出力する
-    const skipRelSet =
+    const skipRelSet = new Set(
       tool === "machine-db"
-        ? new Set(
-            ["index.html", "machine-db.js", "machine-db.css"].map(
-              (name) => `machine-db/${name}`,
-            ),
+        ? ["index.html", "machine-db.js", "machine-db.css"].map(
+            (name) => `machine-db/${name}`,
           )
-        : undefined;
+        : [],
+    );
+    // 色の目印（gp-page:colors）がある道具は、そのまま写さず、サイトの色を入れて出力する
+    const toolHtmlSrc = join(toolSrc, "index.html");
+    if (existsSync(toolHtmlSrc)) {
+      const html = readFileSync(toolHtmlSrc, "utf-8");
+      if (html.includes(PAGE_COLORS_PLACEHOLDER)) {
+        skipRelSet.add(`${tool}/index.html`);
+        writeIfChanged(join(toolDst, "index.html"), insertPageColors(html));
+      }
+    }
     syncDirIncremental(toolSrc, toolDst, { skipRelSet });
   } else {
     missingTools.push(tool);

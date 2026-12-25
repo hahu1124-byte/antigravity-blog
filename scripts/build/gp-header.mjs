@@ -70,6 +70,27 @@ export function shellCss() {
   return cachedShellCss;
 }
 
+/** 枠の無いページ（iframe の道具・静的ページ）が <head> に書く目印。ビルドで pageColorsBlock() に替わる */
+export const PAGE_COLORS_PLACEHOLDER = "<!-- gp-page:colors -->";
+const SHELL_FRAME_MARKER = "/* --- 上の帯 --- */";
+
+/** 色の決まり（枠の見た目は除く）と、選ばれている明るさに合わせるスクリプト。
+ *  GP のページの中（iframe）で開いていても、GP 側で切り替えた明るさに storage の知らせで付いていく */
+export function pageColorsBlock() {
+  const end = shellCss().indexOf(SHELL_FRAME_MARKER);
+  if (end === -1)
+    throw new Error(
+      `site-shell.css に「${SHELL_FRAME_MARKER}」がありません（色と枠の境目）`,
+    );
+  return `<style>${shellCss().slice(0, end).trim()}</style>
+<script>(function(){function set(){var light=false;try{light=localStorage.getItem('gp-theme')==='light'&&localStorage.getItem('gp-ui-preference')!=='space'}catch(e){}document.documentElement.setAttribute('data-theme',light?'light':'dark')}set();addEventListener('storage',set)})()</script>`;
+}
+
+/** 目印のあるページに色を入れる。目印が無ければそのまま返す */
+export function insertPageColors(html) {
+  return html.replace(PAGE_COLORS_PLACEHOLDER, () => pageColorsBlock());
+}
+
 const NAV_LINKS = [
   { href: "/tools/machine-db/", label: "機種" },
   { href: "/tools/", label: "ツール" },
@@ -134,15 +155,14 @@ ${shellCss()}
 html{overflow-x:clip}
 .gp-blog-header{z-index:1000}
 body.gp-ui-shell{min-height:100vh;background:var(--gp-bg)!important}
-body.gp-ui-shell .hub-layout{background:transparent!important}
 body.gp-ui-shell>#gp-hero-bg{position:fixed;inset:0;width:100vw;height:100vh;z-index:0;pointer-events:none;overflow:hidden;opacity:0;transition:opacity 1s ease-in-out}
 body.gp-ui-shell>#gp-hero-bg.visible{opacity:1;background:radial-gradient(circle at 20% 15%,rgba(124,127,242,.14),transparent 38%),radial-gradient(circle at 80% 70%,rgba(56,189,248,.1),transparent 42%),#070911}
 .gp-space-canvas{display:block;width:100%;height:100%}
 body.gp-ui-shell>:where(:not(#gp-hero-bg)){position:relative;z-index:1}
 body.gp-ui-shell>.gp-blog-header{position:sticky;top:0;z-index:1000}
 html[data-gp-ui-active="space"] body.gp-ui-shell{--bg-primary:#070911;--bg-secondary:#10131f;--bg-card:#181b2a;--text-primary:#f1f3fc;--text-secondary:#aab3c8;--text-muted:#7f8ba8;--border:rgba(180,190,220,.14);--lab-bg:#070911;--lab-bg-card:#181b2a;--lab-bg-table:#151827;--lab-border:#343a4d;--lab-text:#f1f3fc;--lab-text-muted:#9aa5be;--game-bg:#070911;--game-bg-secondary:#181b2a;--game-border:rgba(180,190,220,.14);--game-text:#f1f3fc;--game-text-secondary:#aab3c8;--game-text-muted:#7f8ba8;background:#070911!important;color:#f1f3fc;color-scheme:dark}
-body.gp-ui-shell .hub-card,body.gp-ui-shell .tool-card{background:rgba(24,27,40,.76)!important;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
-[data-theme="light"] body.gp-ui-shell .hub-card,[data-theme="light"] body.gp-ui-shell .tool-card{background:rgba(255,255,255,.76)!important}
+body.gp-ui-shell .tool-card:not(a){background:rgba(24,27,40,.76)!important;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+[data-theme="light"] body.gp-ui-shell .tool-card:not(a){background:rgba(255,255,255,.76)!important}
 </style>
 <script id="gpCanonicalHeaderScript">
 (function(){

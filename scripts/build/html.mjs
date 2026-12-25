@@ -63,9 +63,6 @@ export function htmlHead(
     <meta name="twitter:description" content="${ogDesc}">
     <meta name="twitter:image" content="${ogImage}">
     <link rel="stylesheet" href="${cssRelPath}?v=${cacheBust}">
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
     <link rel="preconnect" href="https://adm.shinobi.jp">
     <link rel="preconnect" href="https://cnobi.jp">
     <link rel="dns-prefetch" href="https://adm.shinobi.jp">
@@ -125,7 +122,7 @@ export function getDateModifiedBadge(post) {
   else if (diffDays <= 7) label = `${diffDays}日前に更新`;
   else if (diffDays <= 30) label = `${Math.floor(diffDays / 7)}週間前に更新`;
   else return "";
-  return `<span class="date-modified-badge">🔄 ${label}</span>`;
+  return `<span class="date-modified-badge">${label}</span>`;
 }
 
 /** 記事詳細ヘッダー用: 最終更新日テキスト */
@@ -405,7 +402,7 @@ export function getAmazonAdsHtml(post) {
                 ${itemCards}
             </div>
             <div class="amazon-search-box">
-                <p class="amazon-search-label">🔍 <span class="amazon-logo-text">Amazon</span>で探す</p>
+                <p class="amazon-search-label"><span class="amazon-logo-text">Amazon</span>で探す</p>
                 <form onsubmit="window.open('https://www.amazon.co.jp/s?k='+encodeURIComponent(this.q.value)+'&tag=${AMAZON_TAG}','_blank');return false;" class="amazon-search-form">
                     <input type="text" name="q" placeholder="キーワードを入力..." class="amazon-search-input" />
                     <button type="submit" class="amazon-search-btn">検索</button>
@@ -428,11 +425,10 @@ export function getNoteBannerHtml(post) {
   if (!post.title.includes("AIと1週間で")) return "";
   return `
         <div class="note-banner">
-            <div class="note-banner-icon">📖</div>
             <div class="note-banner-body">
                 <p class="note-banner-title">この記事の<strong>完全版</strong>をNoteで公開中</p>
                 <p class="note-banner-desc">ブログでは書けなかった裏話・具体的な設定値・失敗のリカバリー手順まで、全5章5,500文字超の詳細版です。</p>
-                <a href="${NOTE_ARTICLE_URL}" target="_blank" rel="noopener noreferrer" class="note-banner-link">📝 Noteで完全版を読む（¥500）</a>
+                <a href="${NOTE_ARTICLE_URL}" target="_blank" rel="noopener noreferrer" class="note-banner-link">Noteで完全版を読む（¥500）</a>
             </div>
         </div>`;
 }

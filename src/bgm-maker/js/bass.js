@@ -61,6 +61,7 @@ function drawBassRoll() {
   bassCanvas.width = w;
   bassCanvas.height = h;
   const c = bassCtx;
+  const [note, ink, now] = ["warn", "ink", "good"].map(siteColor);
   const notes = getBassVisibleNotes();
   const cfg = getBassConfig();
   const scaleNotes = SCALES[cfg.scale];
@@ -74,17 +75,12 @@ function drawBassRoll() {
       const x = col * PR_CELL_W;
       const y = row * PR_CELL_H;
       if (inScale) {
-        c.fillStyle = isBlack
-          ? "rgba(249,115,22,0.08)"
-          : "rgba(249,115,22,0.04)";
+        c.fillStyle = isBlack ? `${note}26` : `${note}14`;
       } else {
-        c.fillStyle = isBlack
-          ? "rgba(255,255,255,0.03)"
-          : "rgba(255,255,255,0.01)";
+        c.fillStyle = isBlack ? `${ink}0a` : `${ink}04`;
       }
       c.fillRect(x, y, PR_CELL_W, PR_CELL_H);
-      c.strokeStyle =
-        col % 4 === 0 ? "rgba(255,255,255,0.12)" : "rgba(255,255,255,0.05)";
+      c.strokeStyle = col % 4 === 0 ? `${ink}33` : `${ink}14`;
       c.strokeRect(x, y, PR_CELL_W, PR_CELL_H);
     }
   }
@@ -96,18 +92,14 @@ function drawBassRoll() {
     if (rowIdx === -1) continue;
     const x = col * PR_CELL_W + 2;
     const y = rowIdx * PR_CELL_H + 2;
-    c.fillStyle = "rgba(249,115,22,0.7)";
+    c.fillStyle = note;
     c.beginPath();
     c.roundRect(x, y, PR_CELL_W - 4, PR_CELL_H - 4, 3);
     c.fill();
-    c.shadowColor = "rgba(249,115,22,0.5)";
-    c.shadowBlur = 8;
-    c.fill();
-    c.shadowBlur = 0;
   }
 
   if (isPlaying && currentStep >= 0) {
-    c.fillStyle = "rgba(34,197,94,0.1)";
+    c.fillStyle = `${now}26`;
     c.fillRect(currentStep * PR_CELL_W, 0, PR_CELL_W, h);
   }
 }

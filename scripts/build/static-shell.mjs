@@ -13,13 +13,15 @@ import {
 import { BUILD_STAMP, OUTPUT_DIR, PROJECT_DIR } from "./context.mjs";
 import { getUpdatesDataHash, gpHeaderBlock } from "./gp-header.mjs";
 
-// src の GAME・LAB の静的ページは、共通ヘッダーの位置にこの 1 行だけを書く。
+// src の GAME・LAB・static-pages の静的ページは、共通ヘッダーの位置にこの 1 行だけを書く。
 // ビルドがここへ正本のヘッダー（gp-header.mjs）を入れ、背景の部品も足す。
 export const HEADER_PLACEHOLDER = "<!-- gp-shell:header -->";
 // 昔の複製（ヘッダー＋style＋script）が残るページも受け付ける（新しく書かない）
 const LEGACY_HEADER_OPEN = '<header class="gp-blog-header">';
 const CANONICAL_HEADER_MARKER = "data-gp-canonical-header";
 const HERO_SCRIPT_PATH = "/blog/scripts/hero-bg.js";
+/** 枠を入れるページを探すフォルダ（dist の中） */
+const SHELL_ROOTS = ["game", "lab", "static-pages"];
 
 function listHtmlFiles(directory) {
   if (!existsSync(directory)) return [];
@@ -133,7 +135,7 @@ function verifyEnhancedHtml(html, path) {
 }
 
 /**
- * dist の GAME・LAB の静的ページへ正本の共通ヘッダーと背景を入れる。
+ * dist の GAME・LAB・静的ページ（問い合わせ・更新履歴など）へ正本の共通ヘッダーと背景を入れる。
  * 対象は「目印」「昔の複製」「正本入り（前回までに処理済み）」のどれかを持つページだけ。
  * ヘッダーがないゲーム画面は意図的な全画面表示として対象外にする。
  * 置き換えたページも含め、対象の全ページを verifyEnhancedHtml で点検する
@@ -151,18 +153,18 @@ export function enhanceStaticShellPages() {
   if (
     !IS_FULL_BUILD &&
     getSectionHash("static-shell") === shellFingerprint &&
-    !hasMutationsUnderPrefixes(["game/", "lab/"]) &&
+    !hasMutationsUnderPrefixes(SHELL_ROOTS.map((root) => `${root}/`)) &&
     existsSync(join(OUTPUT_DIR, "game", "index.html"))
   ) {
-    preserveRawHashesWithPrefix("game/");
-    preserveRawHashesWithPrefix("lab/");
+    for (const root of SHELL_ROOTS) preserveRawHashesWithPrefix(`${root}/`);
     setSectionHash("static-shell", shellFingerprint);
     console.log("🧭 共通シェル: キャッシュ済スキップ");
     return;
   }
 
-  const roots = [join(OUTPUT_DIR, "game"), join(OUTPUT_DIR, "lab")];
-  const htmlFiles = roots.flatMap(listHtmlFiles);
+  const htmlFiles = SHELL_ROOTS.flatMap((root) =>
+    listHtmlFiles(join(OUTPUT_DIR, root)),
+  );
   let eligibleCount = 0;
   let replacedCount = 0;
   let skippedCount = 0;

@@ -11,6 +11,13 @@ const PARTS = [
   { id: "tom", name: "Tom", color: "var(--clr-tom)" },
 ];
 
+/** 画面の色（ビルドで入る --gp-○○。#rrggbb）を canvas で使う */
+function siteColor(name) {
+  return getComputedStyle(document.documentElement)
+    .getPropertyValue(`--gp-${name}`)
+    .trim();
+}
+
 // パターンデータ: parts[partId][stepIndex] = true/false
 const pattern = {};
 PARTS.forEach((p) => {

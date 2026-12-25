@@ -15,13 +15,7 @@
     />
     <meta property="og:url" content="https://antigravity-portal.com/lab/" />
     <meta property="og:type" content="website" />
-    <link rel="stylesheet" href="styles.css" />
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap"
-      rel="stylesheet"
-    />
+    <link rel="stylesheet" href="/game/hub.css" />
     <script>
       (function () {
         try {
@@ -30,122 +24,6 @@
         } catch (e) {}
       })();
     </script>
-    <style>
-      /* ハブ専用スタイル */
-      .hub-layout {
-        min-height: 100vh;
-        background: transparent;
-      }
-      .hub-content {
-        max-width: 1200px;
-        width: 100%;
-        margin: 0 auto;
-        padding: 2rem 1.5rem 3rem;
-      }
-      .hub-grid {
-        display: grid;
-        grid-template-columns: repeat(3, minmax(0, 1fr));
-        gap: 1.5rem;
-      }
-      .hub-card {
-        display: flex;
-        flex-direction: column;
-        align-items: center;
-        text-align: center;
-        padding: 2rem 1.5rem;
-        background: rgba(24, 27, 40, 0.76);
-        border: 1px solid var(--lab-border);
-        border-radius: 16px;
-        transition: all 0.25s ease;
-        text-decoration: none;
-        color: inherit;
-        backdrop-filter: blur(14px);
-        -webkit-backdrop-filter: blur(14px);
-      }
-      [data-theme="light"] .hub-card {
-        background: rgba(255, 255, 255, 0.78);
-      }
-      .hub-card:hover {
-        border-color: var(--lab-accent);
-        transform: translateY(-4px);
-        box-shadow: var(--lab-shadow);
-      }
-      .hub-card-icon {
-        font-size: 3rem;
-        margin-bottom: 0.75rem;
-      }
-      .hub-card-title {
-        font-size: 1.2rem;
-        font-weight: 700;
-        color: var(--lab-text);
-        margin-bottom: 0.5rem;
-      }
-      .hub-card-desc {
-        font-size: 0.85rem;
-        color: var(--lab-text-muted);
-        line-height: 1.5;
-        margin-bottom: 1rem;
-      }
-      .hub-links {
-        display: flex;
-        flex-direction: column;
-        gap: 0.5rem;
-        width: 100%;
-        margin-top: 0.25rem;
-      }
-      .hub-link-item {
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        padding: 0.6rem 1rem;
-        background: var(--lab-bg);
-        border: 1px solid var(--lab-border);
-        border-radius: 10px;
-        text-decoration: none;
-        transition: all 0.2s ease;
-      }
-      .hub-link-item:hover {
-        border-color: var(--lab-accent);
-        background: rgba(88, 166, 255, 0.08);
-        transform: translateX(4px);
-      }
-      .hub-link-label {
-        font-size: 0.9rem;
-        font-weight: 600;
-        color: var(--lab-text);
-      }
-      .hub-link-date {
-        font-size: 0.75rem;
-        color: var(--lab-text-muted);
-      }
-      .hub-badge {
-        font-size: 0.75rem;
-        padding: 0.25rem 0.6rem;
-        background: var(--lab-bg);
-        border: 1px solid var(--lab-border);
-        border-radius: 9999px;
-        color: var(--lab-text-muted);
-      }
-      .hub-card-meta {
-        display: flex;
-        gap: 0.5rem;
-        flex-wrap: wrap;
-        justify-content: center;
-      }
-      @media (max-width: 980px) {
-        .hub-grid {
-          grid-template-columns: repeat(2, minmax(0, 1fr));
-        }
-      }
-      @media (max-width: 600px) {
-        .hub-grid {
-          grid-template-columns: 1fr;
-        }
-        .hub-content {
-          padding: 1.5rem 1rem 2rem;
-        }
-      }
-    </style>
   </head>
   <body>
     <!-- gp-shell:header -->
@@ -155,7 +33,7 @@
         <a href="https://antigravity-portal.com/" class="lab-back"
           >← TOPに戻る</a
         >
-        <h1 class="lab-title">🔬 LAB</h1>
+        <h1 class="lab-title">LAB</h1>
         <p class="lab-desc">
           AI開発ツールの調査・比較レビュー、注目の開発者紹介、トレンド情報をまとめています。詰将棋ソルバーなどの実験も公開しています。
         </p>
@@ -165,71 +43,85 @@
         <div class="hub-grid">
           <!-- AI開発ツール比較 -->
           <a href="/lab/ai-tools/" class="hub-card">
-            <span class="hub-card-icon">🛠️</span>
+            <svg class="gp-icon" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M8 8l-4 4 4 4M16 8l4 4-4 4M13.5 5.5l-3 13" />
+            </svg>
             <h3 class="hub-card-title">AI開発ツール比較</h3>
             <p class="hub-card-desc">
               Antigravity、Claude Code、Cursor、Windsurf、GitHub Copilotの
               5大ツールを徹底比較・定期追跡。
             </p>
             <div class="hub-card-meta">
-              <span class="hub-badge">🔧 7ツール</span>
-              <span class="hub-badge">📚 全15回</span>
+              <span class="hub-badge">7ツール</span>
+              <span class="hub-badge">全15回</span>
             </div>
           </a>
 
           <!-- AI開発者ピックアップ -->
           <a href="/lab/ai-developers/" class="hub-card">
-            <span class="hub-card-icon">👤</span>
+            <svg class="gp-icon" viewBox="0 0 24 24" aria-hidden="true">
+              <path
+                d="M12 4a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM4.5 20c.8-3.6 3.8-5.5 7.5-5.5s6.7 1.9 7.5 5.5"
+              />
+            </svg>
             <h3 class="hub-card-title">AI開発者ピックアップ</h3>
             <p class="hub-card-desc">
               注目のオープンソースプロジェクトと
               AIを活用した革新的な開発事例を紹介。
             </p>
             <div class="hub-card-meta">
-              <span class="hub-badge">🐙 OSS特集</span>
-              <span class="hub-badge">📚 全15回</span>
+              <span class="hub-badge">OSS特集</span>
+              <span class="hub-badge">全15回</span>
             </div>
           </a>
 
           <!-- AI開発トレンド -->
           <a href="/lab/ai-trends/" class="hub-card">
-            <span class="hub-card-icon">📊</span>
+            <svg class="gp-icon" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M4 17l5-5 4 3 7-8M15 7h5v5" />
+            </svg>
             <h3 class="hub-card-title">AI開発トレンド</h3>
             <p class="hub-card-desc">
               最新の技術動向・ニュースまとめ。
               AIコーディングの進化を定期的にレポート。
             </p>
             <div class="hub-card-meta">
-              <span class="hub-badge">📰 トレンド</span>
-              <span class="hub-badge">📚 全15回</span>
+              <span class="hub-badge">トレンド</span>
+              <span class="hub-badge">全15回</span>
             </div>
           </a>
 
           <!-- AI小説執筆ログ -->
           <a href="/lab/novels/" class="hub-card">
-            <span class="hub-card-icon">📖</span>
+            <svg class="gp-icon" viewBox="0 0 24 24" aria-hidden="true">
+              <path
+                d="M12 6.5C10 5 7 4.5 4 5v13.5c3-.5 6 0 8 1.5 2-1.5 5-2 8-1.5V5c-3-.5-6 0-8 1.5zM12 6.5V20"
+              />
+            </svg>
             <h3 class="hub-card-title">AI小説</h3>
             <p class="hub-card-desc">
               2つのAIが同じ話を書き、人間が統合する。
               カクヨム連載中「廃城の王」の制作プロセスと修正履歴を公開。
             </p>
             <div class="hub-card-meta">
-              <span class="hub-badge">📝 連載中</span>
-              <span class="hub-badge">🤖 二重AI方式</span>
+              <span class="hub-badge">連載中</span>
+              <span class="hub-badge">二重AI方式</span>
             </div>
           </a>
 
           <!-- 詰将棋ソルバー -->
           <a href="/lab/shogi/" class="hub-card">
-            <span class="hub-card-icon">♟️</span>
+            <svg class="gp-icon" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M12 3l5.5 3.5L20 21H4L6.5 6.5zM12 10v7M9 13.5h6" />
+            </svg>
             <h3 class="hub-card-title">詰将棋ソルバー</h3>
             <p class="hub-card-desc">
               盤面を入れると詰みを読み、正解の手順を盤の上で再生。紛れ・変化の解説を文章で読める。将棋
               AI を段階的に作っていく実験の第 3 段。
             </p>
             <div class="hub-card-meta">
-              <span class="hub-badge">🧪 第1段</span>
-              <span class="hub-badge">🌐 ブラウザだけで動く</span>
+              <span class="hub-badge">第1段</span>
+              <span class="hub-badge">ブラウザだけで動く</span>
             </div>
           </a>
         </div>

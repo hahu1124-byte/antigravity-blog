@@ -442,7 +442,7 @@
                 console.warn('変換失敗:', file.name, err);
                 if (progressBar) {
                     progressBar.style.width = '100%';
-                    progressBar.style.background = '#ef4444';
+                    progressBar.style.background = 'var(--gp-bad)';
                 }
             }
         }
@@ -656,7 +656,7 @@
                 savings.textContent = '▼ ' + Math.round((diff / file.originalSize) * 100) + '% 削減';
             } else if (diff < 0) {
                 savings.textContent = '▲ ' + Math.round((Math.abs(diff) / file.originalSize) * 100) + '% 増加';
-                savings.style.color = '#f87171';
+                savings.style.color = 'var(--gp-bad)';
             }
 
             meta.appendChild(sizeSpan);

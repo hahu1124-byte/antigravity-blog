@@ -31,7 +31,7 @@ const LAB_DIR = join(ROOT, "src", "lab");
 const ARTICLES_DIR = join(ROOT, "src", "articles");
 const CATEGORIES = ["ai-tools", "ai-developers", "ai-trends"];
 const HOT_BADGE = '<span class="badge badge-hot">🔥 最新</span>';
-const BACKNUMBER = "<h2>📚 バックナンバー</h2>";
+const BACKNUMBER = "<h2>バックナンバー</h2>";
 
 function parseArgs(argv) {
   const args = { _: [] };
@@ -275,12 +275,12 @@ function cmdRegister(args) {
 
   const hubPath = join(LAB_DIR, "index.html");
   const hub = readFileSync(hubPath, "utf-8");
-  const re = /📚 全(\d+)回/g;
+  const re = /全(\d+)回/g;
   let changed = 0;
   const nextHub = hub.replace(re, (m, num) => {
     if (Number(num) < n) {
       changed++;
-      return `📚 全${n}回`;
+      return `全${n}回`;
     }
     return m;
   });
@@ -386,7 +386,7 @@ function cmdCheck(args) {
   }
 
   const hub = readFileSync(join(LAB_DIR, "index.html"), "utf-8");
-  const totals = [...hub.matchAll(/📚 全(\d+)回/g)].map((m) => Number(m[1]));
+  const totals = [...hub.matchAll(/全(\d+)回/g)].map((m) => Number(m[1]));
   if (totals.length !== 3 || totals.some((t) => t !== n)) {
     problems.push(
       `lab/index.html: 「全N回」が ${totals.join(",") || "なし"}（全て ${n} のはず）`,

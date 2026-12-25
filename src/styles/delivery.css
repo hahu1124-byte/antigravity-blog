@@ -1,14 +1,10 @@
 /* ============================================================
    Uber / フードデリバリー日報 専用（generate-uber-daily.mjs 由来）
-   ダークが既定（:root）／ライトは html[data-theme="light"] で上書き
+   色は base.css でつないだ変数
    ※ .article-page への色指定は移設しない（.content が既に本文色を管理しているため）
    ============================================================ */
 .uber-section {
   margin: 1.5rem 0;
-}
-
-.uber-section h2 {
-  border-bottom-color: var(--border);
 }
 
 .uber-section p,
@@ -18,8 +14,8 @@
 }
 
 .daily-comment {
-  background: linear-gradient(135deg, var(--accent-glow), var(--accent-glow));
-  border-radius: 12px;
+  background: var(--gp-raised);
+  border-radius: 16px;
   padding: 1.2rem;
   margin: 1.2rem 0;
   font-size: 1.1rem;
@@ -30,7 +26,7 @@
 
 .uber-section .weather-today {
   background: var(--bg-card);
-  border-radius: 12px;
+  border-radius: 16px;
   padding: 1.2rem;
   margin: 1rem 0;
   color: var(--text-primary);
@@ -43,6 +39,8 @@
 .uber-section .weather-icon-large {
   width: 80px;
   height: 60px;
+  margin: 0;
+  border-radius: 0;
 }
 .uber-section .weather-telop-large {
   font-size: 1.5rem;
@@ -71,14 +69,10 @@
 }
 .uber-section .rain-table th,
 .uber-section .rain-table td {
-  padding: 0.4rem 0.6rem;
-  border: 1px solid var(--border);
+  padding: 0.6rem;
+  border-bottom: 1px solid var(--border);
   text-align: center;
   color: var(--text-primary);
-}
-.uber-section .rain-table th {
-  background: var(--bg-secondary);
-  font-weight: 600;
 }
 
 .uber-section .weather-next-days {
@@ -96,13 +90,15 @@
 }
 .uber-section .weather-next-label {
   display: block;
-  font-size: 0.8rem;
+  font-size: 0.85rem;
   color: var(--text-muted);
   margin-bottom: 0.3rem;
 }
 .uber-section .weather-icon-small {
   width: 50px;
   height: 38px;
+  margin: 0 auto;
+  border-radius: 0;
 }
 .uber-section .weather-next-telop {
   display: block;
@@ -177,7 +173,7 @@
   text-decoration: underline;
 }
 .uber-section .news-source {
-  font-size: 0.8rem;
+  font-size: 0.85rem;
   color: var(--text-muted);
 }
 
@@ -186,7 +182,7 @@
   align-items: center;
   gap: 1rem;
   background: var(--bg-card);
-  border-radius: 12px;
+  border-radius: 16px;
   padding: 1rem;
   margin: 0.8rem 0;
   color: var(--text-primary);
@@ -214,7 +210,6 @@
   border-radius: 10px;
   padding: 1rem;
   margin: 0.8rem 0;
-  border-left: 4px solid var(--accent);
   color: var(--text-primary);
 }
 .uber-section .day-tip-emoji {

@@ -24,16 +24,7 @@
       name="twitter:description"
       content="パチンコクイズ・一般常識クイズなど、さまざまなジャンルのクイズに挑戦！"
     />
-    <link
-      rel="stylesheet"
-      href="../styles.css"
-    />
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap"
-      rel="stylesheet"
-    />
+    <link rel="stylesheet" href="/game/hub.css" />
     <script>
       (function () {
         try {
@@ -58,7 +49,7 @@
     <div class="hub-layout">
       <header class="game-header">
         <a href="/game/" class="game-back">← GAMEに戻る</a>
-        <h1 class="game-title-sm">🎮 クイズ</h1>
+        <h1 class="game-title-sm">クイズ</h1>
       </header>
 
       <main class="hub-content">
@@ -67,27 +58,35 @@
         <div class="hub-grid">
           <!-- パチンコクイズ -->
           <a href="/game/quiz/pachinko/" class="hub-card">
-            <span class="hub-card-icon">🎯</span>
+            <svg class="gp-icon" viewBox="0 0 24 24" aria-hidden="true">
+              <path
+                d="M7.5 3.5h9A2.5 2.5 0 0 1 19 6v12a2.5 2.5 0 0 1-2.5 2.5h-9A2.5 2.5 0 0 1 5 18V6a2.5 2.5 0 0 1 2.5-2.5zM12 7a3 3 0 1 0 0 6 3 3 0 0 0 0-6zM9 17h6"
+              />
+            </svg>
             <h3 class="hub-card-title">パチンコクイズ</h3>
             <p class="hub-card-desc">
               確率・ボーダー・期待値・風営法・有名演者にまつわるクイズ。
             </p>
             <div class="hub-card-meta">
-              <span class="hub-badge">📚 106問</span>
-              <span class="hub-badge">⏱️ 約3分</span>
+              <span class="hub-badge">106問</span>
+              <span class="hub-badge">約3分</span>
             </div>
           </a>
 
           <!-- 一般常識クイズ -->
           <a href="/game/quiz/general/" class="hub-card">
-            <span class="hub-card-icon">🧠</span>
+            <svg class="gp-icon" viewBox="0 0 24 24" aria-hidden="true">
+              <path
+                d="M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM9.3 9.5a2.7 2.7 0 1 1 4 2.4c-.9.5-1.3 1.1-1.3 2.1M12 16.8v.1"
+              />
+            </svg>
             <h3 class="hub-card-title">一般常識クイズ</h3>
             <p class="hub-card-desc">
               時事・教養・娯楽・IT・総合の5ジャンルから出題。
             </p>
             <div class="hub-card-meta">
               <span class="hub-badge">📰📖🎬💻🌐</span>
-              <span class="hub-badge">⏱️ 約3分</span>
+              <span class="hub-badge">約3分</span>
             </div>
           </a>
         </div>

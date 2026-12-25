@@ -48,7 +48,9 @@ function getThumbnailUrl(post, activeTag) {
 
   // 1. 本文からヒーロー画像（最初のimg）を抽出
   if (post.content) {
-    const heroMatch = post.content.match(/src="(?:\/blog\/images\/|\.\.\/images\/|\.\/images\/)([^"]+)"/);
+    const heroMatch = post.content.match(
+      /src="(?:\/blog\/images\/|\.\.\/images\/|\.\/images\/)([^"]+)"/,
+    );
     if (heroMatch) {
       const imgName = heroMatch[1].replace(/\.(png|jpe?g)$/i, ".webp");
       return `${prefix}${imgName}`;
@@ -85,7 +87,12 @@ export function buildArticleListHtml(
                 <time class="date">${formatDateTime(post.date)}</time>
                 ${getDateModifiedBadge(post)}
                 <div class="tags">
-                    ${post.tags.slice(0, 1).map((tag) => `<span class="tag">${escapeHtml(tag)}</span>`).join("")}
+                    ${post.tags
+                      .slice(0, 1)
+                      .map(
+                        (tag) => `<span class="tag">${escapeHtml(tag)}</span>`,
+                      )
+                      .join("")}
                 </div>
             </div>
             <h2 class="card-title">${escapeHtml(post.title)}</h2>
@@ -407,7 +414,7 @@ export function buildArticlePages() {
         </nav>
 
         <nav class="back-nav">
-            <a href="https://antigravity-portal.com/" class="back-link">🏠 TOPに戻る</a>
+            <a href="https://antigravity-portal.com/" class="back-link">TOPに戻る</a>
             <a href="${toRoot}" class="back-link">← 記事一覧に戻る</a>
         </nav>
     </div>

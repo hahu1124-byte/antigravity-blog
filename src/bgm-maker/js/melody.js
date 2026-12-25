@@ -115,6 +115,7 @@ function drawPianoRoll() {
   pianoCanvas.width = w;
   pianoCanvas.height = h;
   const c = pianoCtx;
+  const [note, ink, now] = ["accent", "ink", "good"].map(siteColor);
 
   const notes = getVisibleNotes();
   const cfg = getMelodyConfig();
@@ -133,19 +134,14 @@ function drawPianoRoll() {
 
       // 背景色
       if (inScale) {
-        c.fillStyle = isBlack
-          ? "rgba(99,102,241,0.08)"
-          : "rgba(99,102,241,0.04)";
+        c.fillStyle = isBlack ? `${note}26` : `${note}14`;
       } else {
-        c.fillStyle = isBlack
-          ? "rgba(255,255,255,0.03)"
-          : "rgba(255,255,255,0.01)";
+        c.fillStyle = isBlack ? `${ink}0a` : `${ink}04`;
       }
       c.fillRect(x, y, PR_CELL_W, PR_CELL_H);
 
       // グリッド線
-      c.strokeStyle =
-        col % 4 === 0 ? "rgba(255,255,255,0.12)" : "rgba(255,255,255,0.05)";
+      c.strokeStyle = col % 4 === 0 ? `${ink}33` : `${ink}14`;
       c.strokeRect(x, y, PR_CELL_W, PR_CELL_H);
     }
   }
@@ -163,21 +159,15 @@ function drawPianoRoll() {
     const h2 = PR_CELL_H - 4;
 
     // ノートブロック
-    c.fillStyle = "rgba(99,102,241,0.7)";
+    c.fillStyle = note;
     c.beginPath();
     c.roundRect(x, y, w2, h2, 3);
     c.fill();
-
-    // グロー
-    c.shadowColor = "rgba(99,102,241,0.5)";
-    c.shadowBlur = 8;
-    c.fill();
-    c.shadowBlur = 0;
   }
 
   // 再生位置ハイライト
   if (isPlaying && currentStep >= 0) {
-    c.fillStyle = "rgba(34,197,94,0.1)";
+    c.fillStyle = `${now}26`;
     c.fillRect(currentStep * PR_CELL_W, 0, PR_CELL_W, h);
   }
 }

@@ -1,56 +1,59 @@
 /* ============================================================
-   ブログ一覧ページ
+   ブログ一覧ページ（全体・タグごと）。色は site-shell.css の変数
    ============================================================ */
 
 .blog-page {
-  max-width: 1200px;
+  max-width: 1240px;
   margin: 0 auto;
-  padding: 2.5rem 2rem;
+  padding: 28px 24px 72px;
 }
 
 .header {
-  margin-bottom: 2rem;
+  margin-bottom: 24px;
 }
 
 .back-link {
-  display: inline-block;
-  font-size: 0.85rem;
-  color: var(--text-muted);
-  margin-bottom: 1rem;
-  transition: color var(--transition-fast);
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--gp-mute);
+  font-size: 14px;
 }
 
 .back-link:hover {
-  color: var(--accent);
+  color: var(--gp-ink);
 }
 
 .page-title {
-  font-size: 2rem;
-  font-weight: 700;
-  background: linear-gradient(135deg, var(--accent), #a78bfa);
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-  background-clip: text;
-  margin-bottom: 0.3rem;
+  font-size: clamp(30px, 4vw, 42px);
+  font-weight: 800;
+  line-height: 1.35;
 }
 
 .page-desc {
-  color: var(--text-secondary);
-  font-size: 0.95rem;
+  margin-top: 4px;
+  color: var(--gp-ink2);
+  font-size: 15px;
 }
 
-/* --- タグフィルター --- */
+/* --- タグ --- */
+.tag {
+  display: inline-flex;
+  align-items: center;
+  color: var(--gp-mute);
+  font-size: 13px;
+}
+
 .tag-filter-shell {
-  margin-bottom: 2rem;
-  padding-bottom: 1rem;
-  border-bottom: 1px solid var(--border);
+  margin-bottom: 32px;
 }
 
+/* はじめは 1 行だけ見せる。blog-pages.mjs のスクリプトが、はみ出すときだけ下のボタンを出す */
 .tag-filter {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.5rem;
-  max-height: 2rem;
+  gap: 8px;
+  max-height: 44px;
   overflow: hidden;
 }
 
@@ -58,178 +61,183 @@
   max-height: none;
 }
 
+.tag-filter .tag,
 .tag-filter-toggle {
-  display: block;
-  margin: 0.75rem auto 0;
-  padding: 0.35rem 0.9rem;
-  color: var(--accent);
-  background: rgba(99, 102, 241, 0.08);
-  border: 1px solid rgba(99, 102, 241, 0.22);
-  border-radius: 9999px;
-  font: inherit;
-  font-size: 0.75rem;
-  font-weight: 600;
+  min-height: 44px;
+  padding: 0 16px;
+  background: var(--gp-raised);
+  border: none;
+  border-radius: 22px;
+  color: var(--gp-ink);
+  font: 500 14px var(--gp-sans);
   cursor: pointer;
 }
 
+.tag-filter .tag:hover,
 .tag-filter-toggle:hover {
-  background: rgba(99, 102, 241, 0.18);
+  background: var(--gp-line);
+}
+
+.tag-filter .tag-active,
+.tag-filter .tag-active:hover {
+  background: var(--gp-accent);
+  color: var(--gp-on-accent);
+  font-weight: 700;
+}
+
+.tag-filter-toggle {
+  display: block;
+  margin-top: 8px;
+  background: none;
+  color: var(--gp-accent);
+  font-weight: 600;
 }
 
 .tag-filter-toggle[hidden] {
   display: none;
 }
 
-.tag {
-  display: inline-block;
-  padding: 0.3rem 0.7rem;
-  background: rgba(99, 102, 241, 0.08);
-  color: var(--accent);
-  font-size: 0.75rem;
-  font-weight: 500;
-  border-radius: 9999px;
-  border: 1px solid rgba(99, 102, 241, 0.15);
-  cursor: pointer;
-  transition: all var(--transition-fast);
-}
-
-.tag:hover {
-  background: rgba(99, 102, 241, 0.18);
-  border-color: rgba(99, 102, 241, 0.35);
-}
-
-.tag-active {
-  background: var(--accent);
-  color: white;
-  border-color: var(--accent);
-}
-
-/* --- 記事グリッド --- */
+/* --- 記事の並び。絵を上に大きく、文字はその下 --- */
 .article-grid {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 1.5rem;
+  gap: 40px 24px;
 }
 
-.article-card {
+.article-card,
+.article-card:hover {
   display: flex;
   flex-direction: column;
-  background: rgba(30, 32, 48, 0.72);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-md);
-  padding: 1.25rem 1.25rem 1.4rem;
-  text-decoration: none;
-  color: inherit;
-  transition: all var(--transition-spring);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
+  color: var(--gp-ink);
+}
+
+.card-thumbnail {
+  order: -1;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  margin-bottom: 12px;
   overflow: hidden;
+  background: var(--gp-surface);
+  border-radius: 16px;
+}
+
+.card-thumbnail img {
+  display: block;
+  width: 100%;
   height: 100%;
+  object-fit: cover;
+  transition: transform 0.3s ease;
 }
 
-.article-card:hover {
-  border-color: var(--border-hover);
-  box-shadow: var(--shadow-glow);
-  transform: translateY(-4px);
-}
-
-.article-card:active {
-  transform: translateY(-1px) scale(0.99);
+.article-card:hover .card-thumbnail img {
+  transform: scale(1.03);
 }
 
 .card-header {
   display: flex;
-  justify-content: space-between;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 0.5rem;
-  margin-bottom: 0.4rem;
+  gap: 2px 12px;
 }
 
 .date {
-  font-size: 0.75rem;
-  color: var(--text-muted);
-  font-family: var(--font-mono);
+  color: var(--gp-mute);
+  font: 600 16px var(--gp-num);
   white-space: nowrap;
 }
 
 .tags {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.3rem;
-  justify-content: flex-end;
+  gap: 2px 12px;
 }
 
 .card-title {
-  font-size: 1.05rem;
-  font-weight: 600;
-  color: var(--text-primary);
-  line-height: 1.45;
-  margin: 0.3rem 0 0.6rem;
   display: -webkit-box;
-  -webkit-line-clamp: 2;
-  -webkit-box-orient: vertical;
+  margin: 2px 0 4px;
   overflow: hidden;
-  transition: color var(--transition-fast);
+  font-size: 17px;
+  font-weight: 700;
+  line-height: 1.55;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  line-clamp: 3;
 }
 
 .article-card:hover .card-title {
-  color: var(--accent, #6366f1);
-}
-
-.card-thumbnail {
-  width: 100%;
-  aspect-ratio: 16 / 9;
-  border-radius: calc(var(--radius-md) - 4px);
-  overflow: hidden;
-  margin-bottom: 0.85rem;
-  background: rgba(255, 255, 255, 0.03);
-  border: 1px solid rgba(255, 255, 255, 0.06);
-}
-
-.card-thumbnail img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  display: block;
-  transition: transform 0.35s cubic-bezier(0.4, 0, 0.2, 1);
-}
-
-.article-card:hover .card-thumbnail img {
-  transform: scale(1.05);
+  text-decoration: underline;
+  text-underline-offset: 3px;
 }
 
 .card-excerpt {
-  font-size: 0.82rem;
-  color: var(--text-secondary);
-  line-height: 1.55;
-  margin-top: auto;
   display: -webkit-box;
-  -webkit-line-clamp: 3;
-  -webkit-box-orient: vertical;
   overflow: hidden;
+  color: var(--gp-ink2);
+  font-size: 14px;
+  line-height: 1.7;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
 }
 
-html[data-theme="light"] .article-card {
-  background: rgba(255, 255, 255, 0.78);
+/* --- ページ送り --- */
+.pagination {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 56px;
 }
 
-@media (max-width: 980px) {
+.page-btn,
+.page-select {
+  min-width: 48px;
+  height: 48px;
+  background: var(--gp-raised);
+  border: none;
+  border-radius: 24px;
+  color: var(--gp-ink);
+  font: 600 16px var(--gp-sans);
+  cursor: pointer;
+}
+
+.page-btn.page-arrow {
+  font-size: 26px;
+  line-height: 1;
+}
+
+.page-select {
+  padding: 0 20px;
+}
+
+.page-btn:hover:not(:disabled),
+.page-select:hover {
+  background: var(--gp-line);
+}
+
+.page-btn:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+@media (max-width: 1023px) {
   .article-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
 
 @media (max-width: 640px) {
+  .blog-page {
+    padding: 12px 20px 48px;
+  }
+
   .tag-filter {
-    max-height: 7rem;
+    max-height: 96px;
   }
 
   .article-grid {
-    grid-template-columns: 1fr;
-    gap: 1.2rem;
-  }
-
-  .blog-page {
-    padding: 1.5rem 1rem;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 32px;
   }
 }
