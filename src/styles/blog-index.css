@@ -1,40 +1,6 @@
 /* ============================================================
-   ブログ一覧ページ（全体・タグごと）。色は site-shell.css の変数
+   ブログ一覧ページ（全体・タグごと）。枠と見出しは共通の部品（site-parts.css）
    ============================================================ */
-
-.blog-page {
-  max-width: 1240px;
-  margin: 0 auto;
-  padding: 28px 24px 72px;
-}
-
-.header {
-  margin-bottom: 24px;
-}
-
-.back-link {
-  display: inline-flex;
-  align-items: center;
-  min-height: 44px;
-  color: var(--gp-mute);
-  font-size: 14px;
-}
-
-.back-link:hover {
-  color: var(--gp-ink);
-}
-
-.page-title {
-  font-size: clamp(30px, 4vw, 42px);
-  font-weight: 800;
-  line-height: 1.35;
-}
-
-.page-desc {
-  margin-top: 4px;
-  color: var(--gp-ink2);
-  font-size: 15px;
-}
 
 /* --- タグ --- */
 .tag {
@@ -228,10 +194,6 @@
 }
 
 @media (max-width: 640px) {
-  .blog-page {
-    padding: 12px 20px 48px;
-  }
-
   .tag-filter {
     max-height: 96px;
   }

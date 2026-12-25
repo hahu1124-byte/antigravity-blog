@@ -1,11 +1,9 @@
 /* ============================================================
-   更新履歴。色は site-shell.css の変数。PC は左に日付・右に内容
+   更新履歴。枠と見出しは共通の部品（site-parts.css）。PC は左に日付・右に内容
    ============================================================ */
 
 .updates-page {
-  max-width: 1008px;
-  margin: 0 auto;
-  padding: 28px 24px 72px;
+  --gp-page-w: 1008px;
 }
 
 .update-entry {
@@ -61,10 +59,6 @@
 }
 
 @media (max-width: 768px) {
-  .updates-page {
-    padding: 12px 20px 48px;
-  }
-
   .update-entry {
     display: block;
     padding: 22px 0;

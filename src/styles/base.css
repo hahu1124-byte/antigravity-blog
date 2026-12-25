@@ -1,5 +1,6 @@
 /* ============================================================
    Gravity Portal Blog - 静的サイト用CSS
+   土台（余白の初期化・本文・リンク）と見出し・カードなどの部品は site-parts.css（GP と同じファイル）
    ============================================================ */
 
 /* 色の正本は site-shell.css の --gp-○○（共通の枠と一緒に各ページへ入る）。
@@ -16,36 +17,4 @@
   --accent-glow: var(--gp-raised);
   --border: var(--gp-line);
   --font-mono: ui-monospace, Consolas, "SFMono-Regular", Menlo, monospace;
-}
-
-/* --- リセット & ベース --- */
-*,
-*::before,
-*::after {
-  box-sizing: border-box;
-  margin: 0;
-  padding: 0;
-}
-
-html {
-  scroll-behavior: smooth;
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
-}
-
-body {
-  background: var(--gp-bg);
-  color: var(--gp-ink);
-  font-family: var(--gp-sans);
-  line-height: 1.6;
-  min-height: 100vh;
-}
-
-a {
-  color: var(--gp-accent);
-  text-decoration: none;
-}
-
-a:hover {
-  color: var(--gp-ink);
 }

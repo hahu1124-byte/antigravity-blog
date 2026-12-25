@@ -1,0 +1,50 @@
+{
+  "nav": [
+    { "href": "/tools/machine-db", "label": "機種" },
+    { "href": "/tools", "label": "ツール" },
+    { "href": "/game", "label": "GAME" },
+    { "href": "/lab", "label": "LAB" },
+    { "href": "/blog", "label": "ブログ" }
+  ],
+  "bar": [
+    { "href": "/", "label": "ホーム", "icon": "home" },
+    { "href": "/tools/machine-db", "label": "機種", "icon": "machine" },
+    { "href": "/tools", "label": "ツール", "icon": "tools" },
+    { "href": "/blog", "label": "ブログ", "icon": "blog" }
+  ],
+  "menu": [
+    { "href": "/game", "label": "GAME", "phoneOnly": true },
+    { "href": "/lab", "label": "LAB", "phoneOnly": true },
+    { "href": "/guide", "label": "初心者ガイド" },
+    { "href": "/updates", "label": "更新履歴" },
+    { "href": "https://x.com/hahu1124", "label": "X" },
+    { "href": "https://note.com/hahu1124", "label": "Note" }
+  ],
+  "icons": {
+    "home": "M4 11.5 12 5l8 6.5V20h-5.5v-5h-5v5H4z",
+    "tools": "M4 4h6.5v6.5H4zM13.5 4H20v6.5h-6.5zM4 13.5h6.5V20H4zM13.5 13.5H20V20h-6.5z",
+    "blog": "M5 4h14v16H5zM8.5 8.5h7M8.5 12h7M8.5 15.5h4",
+    "menu": "M5 7h14M5 12h14M5 17h14",
+    "view": "M4 7h9M17 7h3M4 17h3M11 17h9M15 4.8v4.4M9 14.8v4.4",
+    "chart": "M4 4v16h16M8.5 16v-4M12.5 16V8M16.5 16v-6",
+    "curve": "M4 4v16h16M7.5 15.5l4-5 3 3 5-7",
+    "database": "M5 6c0-1.7 3.1-3 7-3s7 1.3 7 3-3.1 3-7 3-7-1.3-7-3zM5 6v12c0 1.7 3.1 3 7 3s7-1.3 7-3V6M5 12c0 1.7 3.1 3 7 3s7-1.3 7-3",
+    "converge": "M3 12h18M4 5c6 0 6 5.5 16 5.5M4 19c6 0 6-5.5 16-5.5",
+    "image": "M4 5h16v14H4zM4 16l4.5-4.5 3.5 3.5 2.5-2.5L20 17.5M14 9a1.3 1.3 0 1 0 2.6 0A1.3 1.3 0 0 0 14 9z",
+    "qr": "M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h2.5v2.5H14zM20 14v6h-3.5",
+    "file": "M6 3h8l4 4v14H6zM14 3v4h4M9 12h6M9 16h6",
+    "lock": "M6 11h12v9H6zM8.5 11V8a3.5 3.5 0 0 1 7 0v3M12 14.5v2",
+    "font": "M5 19 11 5h2l6 14M7.6 14h8.8",
+    "music": "M9 18V6l10-2v12M9 18a2.5 2.5 0 1 1-5 0 2.5 2.5 0 0 1 5 0zM19 16a2.5 2.5 0 1 1-5 0 2.5 2.5 0 0 1 5 0z",
+    "machine": "M7.5 3.5h9A2.5 2.5 0 0 1 19 6v12a2.5 2.5 0 0 1-2.5 2.5h-9A2.5 2.5 0 0 1 5 18V6a2.5 2.5 0 0 1 2.5-2.5zM12 7a3 3 0 1 0 0 6 3 3 0 0 0 0-6zM9 17h6",
+    "question": "M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM9.3 9.5a2.7 2.7 0 1 1 4 2.4c-.9.5-1.3 1.1-1.3 2.1M12 16.8v.1",
+    "target": "M12 4a8 8 0 1 0 0 16 8 8 0 0 0 0-16zM12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6zM12 2v3.5M12 18.5V22M2 12h3.5M18.5 12H22",
+    "shogi": "M12 3l5.5 3.5L20 21H4L6.5 6.5zM12 10v7M9 13.5h6",
+    "code": "M8 8l-4 4 4 4M16 8l4 4-4 4M13.5 5.5l-3 13",
+    "person": "M12 4a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM4.5 20c.8-3.6 3.8-5.5 7.5-5.5s6.7 1.9 7.5 5.5",
+    "trend": "M4 17l5-5 4 3 7-8M15 7h5v5",
+    "book": "M12 6.5C10 5 7 4.5 4 5v13.5c3-.5 6 0 8 1.5 2-1.5 5-2 8-1.5V5c-3-.5-6 0-8 1.5zM12 6.5V20",
+    "card": "M3.5 6h17v12h-17zM3.5 10h17M7 14.5h4",
+    "arrow": "M9 5.5l6.5 6.5L9 18.5"
+  }
+}

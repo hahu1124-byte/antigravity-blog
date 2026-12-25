@@ -122,12 +122,12 @@ export function buildArticleListHtml(
     image: DEFAULT_OG_IMAGE,
     type: ogType,
   })}
-    <div class="blog-page">
+    <div class="gp-page">
         ${breadcrumbHtml}
-        <header class="header">
-            <a href="https://antigravity-portal.com/" class="back-link">← トップに戻る</a>
-            <h1 class="page-title">${escapeHtml(title)}</h1>
-            <p class="page-desc">${escapeHtml(description)}</p>
+        <header class="gp-page-head">
+            <a href="https://antigravity-portal.com/" class="gp-back">← トップに戻る</a>
+            <h1 class="gp-h1">${escapeHtml(title)}</h1>
+            <p class="gp-lead">${escapeHtml(description)}</p>
         </header>
 
         <div class="tag-filter-shell">
@@ -414,8 +414,8 @@ export function buildArticlePages() {
         </nav>
 
         <nav class="back-nav">
-            <a href="https://antigravity-portal.com/" class="back-link">TOPに戻る</a>
-            <a href="${toRoot}" class="back-link">← 記事一覧に戻る</a>
+            <a href="https://antigravity-portal.com/" class="gp-back">TOPに戻る</a>
+            <a href="${toRoot}" class="gp-back">← 記事一覧に戻る</a>
         </nav>
     </div>
     ${getAdVisibilityScript()}

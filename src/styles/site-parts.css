@@ -1,0 +1,515 @@
+/* ============================================================
+   GP とブログ（記事一覧・GAME と LAB の入口・静的ページ）で同じ見た目にする、ページの部品。
+   ページの枠・大見出し・カード・並び・札・横長の入口と、PC での動き。
+   site-shell.css と同じく、同じファイルを 2 か所に置く（正本は GP。写しと点検は scripts/check-site-shell.mjs）:
+     gravity-portal/src/app/site-parts.css
+     antigravity-blog/src/styles/site-parts.css
+   スマホ（768px 以下）が基本の形。PC だけの見た目と動きは、下の「PC」の節にまとめる
+   ============================================================ */
+
+/* --- 土台 --- */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html {
+  scroll-behavior: smooth;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+body {
+  background: var(--gp-bg);
+  color: var(--gp-ink);
+  font-family: var(--gp-sans);
+  line-height: 1.6;
+  min-height: 100vh;
+}
+
+/* :where で強さを 0 にしておく。ボタンやカードの色を、リンクの色が上書きしないように */
+:where(a) {
+  color: var(--gp-accent);
+  text-decoration: none;
+}
+
+:where(a:hover) {
+  color: var(--gp-ink);
+}
+
+/* --- ページの枠と見出し。幅を変えるページは --gp-page-w を指定する --- */
+.gp-page {
+  /* Space の星の背景より前に出す */
+  position: relative;
+  z-index: 1;
+  max-width: var(--gp-page-w, 1240px);
+  margin: 0 auto;
+  padding: 28px 24px 72px;
+}
+
+.gp-page-head {
+  margin-bottom: 28px;
+}
+
+.gp-back {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--gp-mute);
+  font-size: 14px;
+}
+
+.gp-back:hover {
+  color: var(--gp-ink);
+}
+
+.gp-h1 {
+  font-size: clamp(30px, 4vw, 42px);
+  font-weight: 800;
+  line-height: 1.35;
+}
+
+.gp-lead {
+  max-width: 46em;
+  margin-top: 4px;
+  color: var(--gp-ink2);
+  font-size: 15px;
+  font-weight: 400;
+  line-height: 1.75;
+}
+
+.gp-h2 {
+  margin-bottom: 18px;
+  font-size: 22px;
+  font-weight: 800;
+  line-height: 1.4;
+}
+
+/* --- 並び（3 列 → 2 列 → 1 列） --- */
+.gp-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+}
+
+/* --- 入口のカード --- */
+.gp-card,
+.gp-row {
+  background: var(--gp-surface);
+  border-radius: 20px;
+  color: var(--gp-ink);
+  transition: background-color 0.15s ease;
+}
+
+.gp-card:hover,
+.gp-row:hover {
+  background: var(--gp-raised);
+  color: var(--gp-ink);
+}
+
+.gp-card {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  padding: 22px;
+}
+
+.gp-card .gp-icon,
+.gp-row .gp-icon {
+  width: 28px;
+  height: 28px;
+  color: var(--gp-accent);
+}
+
+.gp-card-title {
+  font-size: 17px;
+  font-weight: 700;
+  line-height: 1.45;
+}
+
+.gp-card .gp-card-title {
+  margin: 14px 0 6px;
+}
+
+.gp-card-desc {
+  color: var(--gp-ink2);
+  font-size: 14px;
+  line-height: 1.7;
+}
+
+/* 高さの違うカードが並んでも、下の行をそろえる */
+.gp-card-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 10px;
+  margin-top: auto;
+  padding-top: 16px;
+}
+
+.gp-card-extra {
+  color: var(--gp-mute);
+  font-size: 13px;
+}
+
+.gp-card-extra strong {
+  margin-right: 2px;
+  color: var(--gp-ink);
+  font-size: 14px;
+}
+
+/* --- 札 --- */
+.gp-tag {
+  padding: 3px 9px;
+  background: var(--gp-raised);
+  border-radius: 8px;
+  color: var(--gp-ink2);
+  font-size: 13px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.gp-card:hover .gp-tag {
+  background: var(--gp-bg);
+}
+
+.gp-tag-good {
+  color: var(--gp-good);
+}
+
+.gp-tag-accent {
+  color: var(--gp-accent);
+}
+
+.gp-tag-warn {
+  color: var(--gp-warn);
+}
+
+/* --- 横長の 1 行の入口 --- */
+.gp-row {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 18px 22px;
+}
+
+.gp-row-text {
+  flex: 1;
+  min-width: 0;
+}
+
+.gp-row .gp-card-desc {
+  color: var(--gp-mute);
+}
+
+.gp-row .gp-row-arrow {
+  width: 20px;
+  height: 20px;
+  color: var(--gp-mute);
+}
+
+@media (max-width: 1023px) {
+  .gp-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 768px) {
+  .gp-page {
+    padding: 12px 20px 48px;
+  }
+
+  .gp-page-head {
+    margin-bottom: 20px;
+  }
+
+  .gp-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+  }
+
+  .gp-card {
+    padding: 20px;
+  }
+
+  .gp-row {
+    padding: 18px;
+  }
+}
+
+/* ============================================================
+   PC（1024px 以上）。釘の並びと、落ちて弾む玉でそろえる
+   ============================================================ */
+@media (min-width: 1024px) {
+  /* ページが替わるとき、上の帯は動かさず、中身だけを入れ替える。
+     新しいページが表に出る前に読めている必要があるので、本文に入る site-shell.css ではなくここに書く
+     （機種ページはこのファイルを読まないので、machine-pages.mjs の <head> にも同じ指定がある） */
+  @view-transition {
+    navigation: auto;
+  }
+
+  .gp-head {
+    view-transition-name: gp-head;
+  }
+
+  ::view-transition-old(root) {
+    animation: gp-page-out 0.14s ease both;
+  }
+
+  ::view-transition-new(root) {
+    animation: gp-page-in 0.32s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  }
+
+  .gp-page-head {
+    position: relative;
+    margin-bottom: 40px;
+    padding: 20px 0 44px;
+  }
+
+  /* 見出しの後ろの釘の並び（パチンコと同じ千鳥）。画面の幅いっぱいに敷き、左の文字の側は消す */
+  .gp-page-head::before {
+    position: absolute;
+    inset: -28px var(--gp-bleed) 0;
+    z-index: -1;
+    background-image:
+      radial-gradient(circle, var(--gp-pin) 2px, transparent 2.6px),
+      radial-gradient(circle, var(--gp-pin) 2px, transparent 2.6px);
+    background-position:
+      50% 0,
+      calc(50% + 23px) 32px;
+    background-size: 46px 64px;
+    -webkit-mask-image: linear-gradient(
+      100deg,
+      transparent 42%,
+      #000 78%,
+      transparent
+    );
+    mask-image: linear-gradient(100deg, transparent 42%, #000 78%, transparent);
+    content: "";
+    pointer-events: none;
+  }
+
+  .gp-h1 {
+    font-size: clamp(48px, 4.4vw, 60px);
+    letter-spacing: -0.02em;
+    line-height: 1.2;
+  }
+
+  /* 大見出しの終わりに玉が落ちてきて止まる */
+  .gp-h1::after {
+    display: inline-block;
+    width: 0.2em;
+    height: 0.2em;
+    margin-left: 0.16em;
+    background: var(--gp-accent);
+    border-radius: 50%;
+    content: "";
+    animation: gp-drop 1.1s var(--gp-bounce) 0.1s both;
+  }
+
+  /* 上から落ちてきて弾む。--gp-fall-delay で順番を付ける */
+  .gp-fall {
+    animation: gp-drop 1.1s var(--gp-bounce) var(--gp-fall-delay, 0s) both;
+  }
+
+  .gp-lead {
+    margin-top: 10px;
+    font-size: 16px;
+  }
+
+  /* 節の見出しの右に、線が伸びる */
+  .gp-h2 {
+    display: flex;
+    align-items: center;
+    gap: 24px;
+    margin-bottom: 26px;
+    font-size: 30px;
+    letter-spacing: -0.01em;
+  }
+
+  .gp-h2::after {
+    flex: 1;
+    height: 1px;
+    background: var(--gp-line);
+    transform-origin: left;
+    content: "";
+  }
+
+  .gp-grid {
+    gap: 20px;
+  }
+
+  .gp-card,
+  .gp-row {
+    position: relative;
+    overflow: hidden;
+    box-shadow: inset 0 0 0 1px var(--gp-line);
+    transition:
+      background-color 0.2s ease,
+      box-shadow 0.2s ease,
+      transform 0.35s var(--gp-ease);
+  }
+
+  .gp-card {
+    min-height: 236px;
+    padding: 26px;
+  }
+
+  .gp-card .gp-icon {
+    width: 52px;
+    height: 52px;
+    stroke-width: 1.3;
+  }
+
+  .gp-card .gp-card-title {
+    margin: 22px 0 8px;
+    font-size: 19px;
+  }
+
+  .gp-row {
+    padding: 22px 26px;
+  }
+
+  .gp-row .gp-row-arrow {
+    transition: transform 0.35s var(--gp-ease);
+  }
+
+  .gp-card:is(:hover, :focus-visible),
+  .gp-row:is(:hover, :focus-visible) {
+    box-shadow:
+      inset 0 0 0 1px var(--gp-accent),
+      0 24px 40px -28px rgba(0, 0, 0, 0.7);
+    transform: translateY(-5px);
+  }
+
+  .gp-row:is(:hover, :focus-visible) .gp-row-arrow {
+    color: var(--gp-accent);
+    transform: translateX(6px);
+  }
+
+  /* 指したカードの絵を、線で描き直す */
+  .gp-card:is(:hover, :focus-visible) .gp-icon path {
+    animation: gp-draw 0.9s var(--gp-ease);
+  }
+
+  /* 指したカードの右下に、玉が落ちてきて止まる */
+  .gp-card::after {
+    position: absolute;
+    right: 26px;
+    bottom: 30px;
+    width: 12px;
+    height: 12px;
+    background: var(--gp-accent);
+    border-radius: 50%;
+    content: "";
+    translate: 0 -420px;
+  }
+
+  .gp-card:is(:hover, :focus-visible)::after {
+    translate: 0 0;
+    animation: gp-drop 0.85s var(--gp-bounce);
+  }
+}
+
+@keyframes gp-page-out {
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes gp-page-in {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes gp-drop {
+  from {
+    translate: 0 -420px;
+  }
+
+  to {
+    translate: 0 0;
+  }
+}
+
+/* 線の絵の、つながった 1 本はどれも 70 より短い（24×24 の枠の中） */
+@keyframes gp-draw {
+  from {
+    stroke-dasharray: 70;
+    stroke-dashoffset: 70;
+  }
+
+  to {
+    stroke-dasharray: 70;
+    stroke-dashoffset: 0;
+  }
+}
+
+/* --- 画面に入るときの動き。対応していないブラウザでは、はじめから見える --- */
+@supports (animation-timeline: view()) {
+  @media (max-width: 1023px) {
+    .gp-reveal {
+      animation: gp-rise linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 45%;
+    }
+  }
+
+  @media (min-width: 1024px) {
+    .gp-card,
+    .gp-row,
+    .gp-reveal-pc {
+      animation: gp-rise linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 85%;
+    }
+
+    /* 同じ段の 2 枚目・3 枚目は、少し遅れて上がる */
+    .gp-grid > :nth-child(3n + 2) {
+      animation-range: entry 12% entry 100%;
+    }
+
+    .gp-grid > :nth-child(3n) {
+      animation-range: entry 24% entry 115%;
+    }
+
+    .gp-h2::after {
+      animation: gp-line linear both;
+      animation-timeline: view();
+      animation-range: entry 0% cover 40%;
+    }
+  }
+}
+
+/* 動かす位置は translate で書く。transform は、指したときの動きに使う */
+@keyframes gp-rise {
+  from {
+    opacity: 0;
+    translate: 0 36px;
+  }
+
+  to {
+    opacity: 1;
+    translate: 0 0;
+  }
+}
+
+@keyframes gp-line {
+  from {
+    transform: scaleX(0);
+  }
+
+  to {
+    transform: scaleX(1);
+  }
+}

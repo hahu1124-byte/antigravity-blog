@@ -1,8 +1,9 @@
 /* ============================================================
    GP とブログ（GAME・LAB・機種ページ）で同じ見た目にする、色の決まりと共通の枠（上の帯・下のバー・メニュー）。
-   同じファイルを 2 か所に置く。片方を直したら、もう片方にも写す（scripts/check-site-shell.mjs が違いを知らせる）:
+   同じファイルを 2 か所に置く。直すのは GP の方だけで、ブログへは写す（scripts/check-site-shell.mjs --copy）:
      gravity-portal/src/app/site-shell.css
      antigravity-blog/src/styles/site-shell.css
+   ページの中の部品（カード・見出しなど）は site-parts.css、並び・文字・線の絵は site-shell.json
    ============================================================ */
 
 /* 数字用の書体。英数字と記号だけに使う（日本語は端末の書体） */
@@ -28,8 +29,8 @@
   --gp-warn: #f3bd8d;
   --gp-bad: #ff9d94;
   --gp-sans:
-    "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Noto Sans JP", "Yu Gothic UI",
-    Meiryo, system-ui, sans-serif;
+    "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Noto Sans JP",
+    "Yu Gothic UI", Meiryo, system-ui, sans-serif;
   --gp-num: "GP Numbers", "Arial Narrow", var(--gp-sans);
   /* 下のバーの高さ。バーを出さない幅・ページでは 0 */
   --gp-bar: 0px;
@@ -70,6 +71,41 @@ html[data-gp-ui-active="space"] {
 }
 
 /* --- 上の帯 --- */
+/* ↑ この行までの色の決まりだけが、枠の無い道具（iframe）にも入る。下は枠のあるページだけ */
+:root {
+  /* 釘の色（見出しの後ろの並び） */
+  --gp-pin: color-mix(in srgb, var(--gp-mute) 38%, transparent);
+  /* 画面の幅いっぱいに広げるときの左右の余白。50vw はスクロールバーの幅も含むので、その半分を引く */
+  --gp-bleed: calc(50% - 50vw + 8px);
+  --gp-ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+  /* 落ちて 3 回弾んで止まる */
+  --gp-bounce: linear(
+    0,
+    0.016 4.5%,
+    0.063 9.1%,
+    0.141 13.6%,
+    0.25,
+    0.391 22.7%,
+    0.563 27.3%,
+    0.765 31.8%,
+    1 36.4%,
+    0.891 40.9%,
+    0.813 45.5%,
+    0.766 50%,
+    0.75 54.5%,
+    0.766 59.1%,
+    0.813 63.6%,
+    0.891 68.2%,
+    1 72.7%,
+    0.953 77.3%,
+    0.938 81.8%,
+    0.953 86.4%,
+    1 90.9%,
+    0.984 95.5%,
+    1
+  );
+}
+
 .gp-head {
   position: sticky;
   top: 0;
@@ -178,6 +214,15 @@ html[data-gp-ui-active="space"] {
 .gp-btn-main:hover {
   background: var(--gp-accent);
   filter: brightness(1.08);
+}
+
+/* ページの中の主なボタン */
+.gp-btn-lg {
+  min-height: 48px;
+  height: auto;
+  padding: 0 22px;
+  border-radius: 24px;
+  font-weight: 700;
 }
 
 .gp-icon {
@@ -307,7 +352,101 @@ html[data-gp-ui-active="space"] {
   }
 }
 
+/* --- PC の帯の動き --- */
+@media (min-width: 1024px) {
+  .gp-head {
+    background: color-mix(in srgb, var(--gp-bg) 82%, transparent);
+    -webkit-backdrop-filter: blur(14px);
+    backdrop-filter: blur(14px);
+  }
+
+  .gp-nav a {
+    position: relative;
+  }
+
+  /* いま見ているページの文字の下に玉がある。ほかの文字は、指すと玉が落ちてくる */
+  .gp-nav a::after {
+    position: absolute;
+    bottom: 3px;
+    left: 50%;
+    width: 6px;
+    height: 6px;
+    margin-left: -3px;
+    background: var(--gp-accent);
+    border-radius: 50%;
+    content: "";
+    opacity: 0;
+  }
+
+  .gp-nav a[aria-current="page"]::after {
+    opacity: 1;
+  }
+
+  .gp-nav a:is(:hover, :focus-visible, [aria-current="page"])::after {
+    opacity: 1;
+    animation: gp-nav-drop 0.7s var(--gp-bounce);
+  }
+
+  .gp-btn {
+    transition:
+      background-color 0.2s ease,
+      filter 0.2s ease,
+      transform 0.2s var(--gp-ease);
+  }
+
+  .gp-btn:active {
+    transform: scale(0.96);
+  }
+
+  .gp-menu {
+    transform-origin: top right;
+    animation: gp-menu-in 0.22s var(--gp-ease);
+  }
+}
+
+@keyframes gp-nav-drop {
+  from {
+    transform: translateY(-34px);
+  }
+
+  to {
+    transform: none;
+  }
+}
+
+@keyframes gp-menu-in {
+  from {
+    opacity: 0;
+    transform: translateY(-8px) scale(0.97);
+  }
+
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* 「表示」で動きを「なし」にした人には、動かさずに終わりの形を見せる。
+   端末の「動きを減らす」設定では止めない（ユーザーの決まり。経緯は gp-fixes 2026-08-23） */
+html[data-gp-motion="off"] *,
+html[data-gp-motion="off"] *::before,
+html[data-gp-motion="off"] *::after,
+html[data-gp-motion="off"]::view-transition-group(*),
+html[data-gp-motion="off"]::view-transition-old(*),
+html[data-gp-motion="off"]::view-transition-new(*) {
+  animation-delay: 0s !important;
+  animation-duration: 0.01ms !important;
+  animation-iteration-count: 1 !important;
+  animation-timeline: auto !important;
+  scroll-behavior: auto !important;
+  transition-duration: 0.01ms !important;
+}
+
 @media (max-width: 768px) {
+  .gp-only-pc {
+    display: none !important;
+  }
+
   :root:not([data-gp-bar="off"]) {
     --gp-bar: 66px;
   }

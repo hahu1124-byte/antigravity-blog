@@ -1,8 +1,9 @@
 // ==========================================
 // ブログ・GAME・LAB・機種ページの共通の枠（上の帯・下のバー・メニュー）
 // このファイルを公開 HTML へ注入する唯一の正本とする。
-// 見た目は src/styles/site-shell.css（GP の src/app/site-shell.css と同じファイル）、
-// 並び・絵・保存の名前は GP の src/components/SiteNav.tsx とそろえる
+// 見た目は src/styles/site-shell.css、並び・文字・絵は src/styles/site-shell.json
+// （どちらも GP の src/app/ と同じファイル。直すのは GP の方で、check-site-shell.mjs --copy で写す）。
+// 保存の名前と動きは GP の src/components/SiteNav.tsx とそろえる
 // ==========================================
 
 import { readFileSync } from "fs";
@@ -16,6 +17,11 @@ const UPDATES_DATA_PATH = resolve(
   "../../src/static-pages/updates/updates-data.json",
 );
 const SHELL_CSS_PATH = resolve(__dirname, "../../src/styles/site-shell.css");
+const shellJson = readFileSync(
+  resolve(__dirname, "../../src/styles/site-shell.json"),
+  "utf-8",
+);
+const SHELL = JSON.parse(shellJson);
 
 let cachedVersion = null;
 let cachedHeaderBlock = null;
@@ -29,6 +35,7 @@ export function getUpdatesDataHash() {
     cachedUpdatesHash = createHash("sha256")
       .update(readFileSync(UPDATES_DATA_PATH, "utf-8"))
       .update(shellCss())
+      .update(shellJson)
       .digest("hex")
       .slice(0, 12);
   } catch {
@@ -83,7 +90,7 @@ export function pageColorsBlock() {
       `site-shell.css に「${SHELL_FRAME_MARKER}」がありません（色と枠の境目）`,
     );
   return `<style>${shellCss().slice(0, end).trim()}</style>
-<script>(function(){function set(){var light=false;try{light=localStorage.getItem('gp-theme')==='light'&&localStorage.getItem('gp-ui-preference')!=='space'}catch(e){}document.documentElement.setAttribute('data-theme',light?'light':'dark')}set();addEventListener('storage',set)})()</script>`;
+<script>(function(){function set(){var light=false,still=false;try{light=localStorage.getItem('gp-theme')==='light'&&localStorage.getItem('gp-ui-preference')!=='space';still=localStorage.getItem('gp-motion')==='off'}catch(e){}document.documentElement.setAttribute('data-theme',light?'light':'dark');document.documentElement.setAttribute('data-gp-motion',still?'off':'on')}set();addEventListener('storage',set)})()</script>`;
 }
 
 /** 目印のあるページに色を入れる。目印が無ければそのまま返す */
@@ -91,38 +98,36 @@ export function insertPageColors(html) {
   return html.replace(PAGE_COLORS_PLACEHOLDER, () => pageColorsBlock());
 }
 
-const NAV_LINKS = [
-  { href: "/tools/machine-db/", label: "機種" },
-  { href: "/tools/", label: "ツール" },
-  { href: "/game/", label: "GAME" },
-  { href: "/lab/", label: "LAB" },
-  { href: "/blog/", label: "ブログ" },
-];
+/** ブログ側のページの住所は、最後に / を付けてそろえる（付けないと転送が 1 回入る） */
+const pageHref = (href) =>
+  href.startsWith("/") && !href.endsWith("/") ? `${href}/` : href;
 
-const ICONS = {
-  home: "M4 11.5 12 5l8 6.5V20h-5.5v-5h-5v5H4z",
-  machine:
-    "M7.5 3.5h9A2.5 2.5 0 0 1 19 6v12a2.5 2.5 0 0 1-2.5 2.5h-9A2.5 2.5 0 0 1 5 18V6a2.5 2.5 0 0 1 2.5-2.5zM12 7a3 3 0 1 0 0 6 3 3 0 0 0 0-6zM9 17h6",
-  tools:
-    "M4 4h6.5v6.5H4zM13.5 4H20v6.5h-6.5zM4 13.5h6.5V20H4zM13.5 13.5H20V20h-6.5z",
-  blog: "M5 4h14v16H5zM8.5 8.5h7M8.5 12h7M8.5 15.5h4",
-  menu: "M5 7h14M5 12h14M5 17h14",
-  view: "M4 7h9M17 7h3M4 17h3M11 17h9M15 4.8v4.4M9 14.8v4.4",
+const iconSvg = (name) => {
+  const path = SHELL.icons[name];
+  if (!path) throw new Error(`site-shell.json に絵「${name}」がありません`);
+  return `<svg class="gp-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="${path}"/></svg>`;
 };
 
-const iconSvg = (name) =>
-  `<svg class="gp-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="${ICONS[name]}"/></svg>`;
+/** ページに書いた絵の目印（gp-icon:名前）を、線の絵に替える */
+export function insertIcons(html) {
+  return html.replace(/<!-- gp-icon:([a-z]+) -->/g, (_, name) => iconSvg(name));
+}
 
-const barLink = (href, label, icon) =>
-  `<a href="${href}" data-gp-nav>${iconSvg(icon)}${label}</a>`;
+const navLink = ({ href, label, icon }) =>
+  `<a href="${pageHref(href)}" data-gp-nav>${icon ? iconSvg(icon) : ""}${label}</a>`;
 
-const segment = (label, name, options) =>
-  `<p>${label}</p><div class="gp-seg">${options
+const menuLink = ({ href, label, phoneOnly }) =>
+  `<a href="${pageHref(href)}"${phoneOnly ? ' class="gp-only-phone"' : ""}${
+    href.startsWith("/") ? "" : ' target="_blank" rel="noopener noreferrer"'
+  }>${label}</a>`;
+
+const segment = (label, name, options, className = "") =>
+  `<div${className ? ` class="${className}"` : ""}><p>${label}</p><div class="gp-seg">${options
     .map(
       ([value, text]) =>
         `<button type="button" data-gp-${name}="${value}" aria-pressed="false">${text}</button>`,
     )
-    .join("")}</div>`;
+    .join("")}</div></div>`;
 
 /** 枠の HTML・スタイル・切り替えのスクリプトをまとめて返す（1 ビルド内メモ化） */
 export function gpHeaderBlock() {
@@ -131,7 +136,7 @@ export function gpHeaderBlock() {
 <header class="gp-head gp-blog-header" data-gp-canonical-header>
   <div class="gp-head-in">
     <a href="/" class="gp-logo">Gravity Portal<small>${getLatestVersion()}</small></a>
-    <nav class="gp-nav" aria-label="主なページ">${NAV_LINKS.map((l) => `<a href="${l.href}" data-gp-nav>${l.label}</a>`).join("")}</nav>
+    <nav class="gp-nav" aria-label="主なページ">${SHELL.nav.map(navLink).join("")}</nav>
     <div class="gp-head-end" id="gpMenuBox">
       <button type="button" class="gp-btn gp-head-menu" data-gp-menu-button aria-expanded="false" aria-controls="gpMenuPanel">${iconSvg("view")}表示</button>
       <div class="gp-menu-back" id="gpMenuBack" hidden></div>
@@ -144,9 +149,18 @@ export function gpHeaderBlock() {
           ["classic", "標準"],
           ["space", "Space（星）"],
         ])}
-        <div class="gp-menu-links"><a href="/game/" class="gp-only-phone">GAME</a><a href="/lab/" class="gp-only-phone">LAB</a><a href="/guide/">初心者ガイド</a><a href="/updates/">更新履歴</a><a href="https://x.com/hahu1124" target="_blank" rel="noopener noreferrer">X</a><a href="https://note.com/hahu1124" target="_blank" rel="noopener noreferrer">Note</a><a href="/admin/" id="gpAdminLink" hidden>管理ページ</a></div>
+        ${segment(
+          "動き",
+          "motion",
+          [
+            ["on", "あり"],
+            ["off", "なし"],
+          ],
+          "gp-only-pc",
+        )}
+        <div class="gp-menu-links">${SHELL.menu.map(menuLink).join("")}<a href="/admin/" id="gpAdminLink" hidden>管理ページ</a></div>
       </div>
-      <nav class="gp-bar" aria-label="主なページ（下のバー）">${barLink("/", "ホーム", "home")}${barLink("/tools/machine-db/", "機種", "machine")}${barLink("/tools/", "ツール", "tools")}${barLink("/blog/", "ブログ", "blog")}<button type="button" data-gp-menu-button aria-expanded="false" aria-controls="gpMenuPanel">${iconSvg("menu")}メニュー</button></nav>
+      <nav class="gp-bar" aria-label="主なページ（下のバー）">${SHELL.bar.map(navLink).join("")}<button type="button" data-gp-menu-button aria-expanded="false" aria-controls="gpMenuPanel">${iconSvg("menu")}メニュー</button></nav>
     </div>
   </div>
 </header>
@@ -170,6 +184,7 @@ body.gp-ui-shell .tool-card:not(a){background:rgba(24,27,40,.76)!important;backd
     var root=document.documentElement;
     // 明るさを選んでいない人は暗い表示。印が無いと、端末の設定が明るい人だけ一部の色が明るくなる
     if(!root.getAttribute('data-theme'))root.setAttribute('data-theme','dark');
+    try{if(localStorage.getItem('gp-motion')==='off')root.setAttribute('data-gp-motion','off')}catch(e){}
     var path=location.pathname;
     // GAME の中（遊ぶ画面）には下のバーを出さない。操作ボタンと重なるため
     if(/^\\/game\\/[^/]+/.test(path))root.setAttribute('data-gp-bar','off');
@@ -200,11 +215,14 @@ body.gp-ui-shell .tool-card:not(a){background:rgba(24,27,40,.76)!important;backd
     try{if(localStorage.getItem('gp-ui-preference')==='space')ui='space'}catch(e){}
     press('ui',ui);
     press('theme',root.getAttribute('data-theme')==='light'?'light':'dark');
+    press('motion',root.getAttribute('data-gp-motion')==='off'?'off':'on');
     panel.addEventListener('click',function(e){
         var button=e.target.closest('button');
         if(!button)return;
         var theme=button.getAttribute('data-gp-theme');
         var nextUi=button.getAttribute('data-gp-ui');
+        var motion=button.getAttribute('data-gp-motion');
+        if(motion){root.setAttribute('data-gp-motion',motion);save('gp-motion',motion);press('motion',motion)}
         if(theme){root.setAttribute('data-theme',theme);save('gp-theme',theme);press('theme',theme)}
         if(nextUi){save('gp-ui-preference',nextUi);press('ui',nextUi);window.dispatchEvent(new CustomEvent('gp-ui-change',{detail:nextUi}))}
     });

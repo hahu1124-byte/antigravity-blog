@@ -1,70 +1,10 @@
 /* ============================================================
-   静的ページ（お問い合わせ・プライバシーポリシー・特定商取引法・サイトマップ・更新履歴）の共通 CSS。
-   色と上の帯・下のバーは、共通の枠（gp-shell:header の位置に入る site-shell.css）の変数
+   静的ページ（お問い合わせ・プライバシーポリシー・特定商取引法・サイトマップ）の本文の CSS。
+   土台・枠・見出し・ボタンは共通の部品（site-parts.css と、gp-shell:header の位置に入る site-shell.css）
    ============================================================ */
 
-*,
-*::before,
-*::after {
-  box-sizing: border-box;
-  margin: 0;
-  padding: 0;
-}
-
-html {
-  scroll-behavior: smooth;
-  -webkit-font-smoothing: antialiased;
-}
-
-body {
-  background: var(--gp-bg);
-  color: var(--gp-ink);
-  font-family: var(--gp-sans);
-  line-height: 1.6;
-  min-height: 100vh;
-}
-
-a {
-  color: var(--gp-accent);
-  text-decoration: none;
-}
-
-a:hover {
-  color: var(--gp-ink);
-}
-
 .legal-page {
-  max-width: 828px;
-  margin: 0 auto;
-  padding: 28px 24px 72px;
-}
-
-.header {
-  margin-bottom: 36px;
-}
-
-.back-link {
-  display: inline-flex;
-  align-items: center;
-  min-height: 44px;
-  color: var(--gp-mute);
-  font-size: 14px;
-}
-
-.back-link:hover {
-  color: var(--gp-ink);
-}
-
-.page-title {
-  font-size: clamp(28px, 4vw, 40px);
-  font-weight: 800;
-  line-height: 1.35;
-}
-
-.page-desc {
-  margin-top: 4px;
-  color: var(--gp-ink2);
-  font-size: 15px;
+  --gp-page-w: 828px;
 }
 
 .last-updated {
@@ -130,22 +70,8 @@ a:hover {
   border-radius: 20px;
 }
 
-.contact-email,
-.contact-email:hover {
-  display: inline-flex;
-  align-items: center;
-  min-height: 46px;
+.contact-email {
   margin-top: 12px;
-  padding: 0 22px;
-  background: var(--gp-raised);
-  border-radius: 23px;
-  color: var(--gp-ink);
-  font-size: 15px;
-  font-weight: 700;
-}
-
-.contact-email:hover {
-  background: var(--gp-line);
 }
 
 .contact-note {
@@ -159,14 +85,6 @@ a:hover {
 }
 
 @media (max-width: 768px) {
-  .legal-page {
-    padding: 12px 20px 48px;
-  }
-
-  .header {
-    margin-bottom: 28px;
-  }
-
   .content {
     font-size: 15px;
   }

@@ -348,9 +348,9 @@ function buildNovelEpisodePages(series, episodes) {
         ${episodeNavHtml(prev, next)}
 
         <nav class="back-nav">
-            <a href="https://antigravity-portal.com/" class="back-link">🏠 TOPに戻る</a>
-            <a href="../" class="back-link">← 話数一覧に戻る</a>
-            <a href="/lab/novels/" class="back-link">📖 制作の裏側を見る</a>
+            <a href="https://antigravity-portal.com/" class="gp-back">🏠 TOPに戻る</a>
+            <a href="../" class="gp-back">← 話数一覧に戻る</a>
+            <a href="/lab/novels/" class="gp-back">📖 制作の裏側を見る</a>
         </nav>
     </div>
     ${episodeJsonLd(ep, series, ogImageUrl)}
@@ -404,7 +404,7 @@ function buildNovelIndexPage(series, episodes) {
     .join("\n");
 
   const body = `
-    <div class="blog-page novel-page">
+    <div class="gp-page novel-page">
         <nav class="breadcrumb">
             <a href="https://antigravity-portal.com/">トップ</a>
             <span class="separator">/</span>

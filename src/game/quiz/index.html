@@ -24,7 +24,7 @@
       name="twitter:description"
       content="パチンコクイズ・一般常識クイズなど、さまざまなジャンルのクイズに挑戦！"
     />
-    <link rel="stylesheet" href="/game/hub.css" />
+    <link rel="stylesheet" href="/blog/site-parts.css" />
     <script>
       (function () {
         try {
@@ -46,47 +46,38 @@
   <body>
     <!-- gp-shell:header -->
 
-    <div class="hub-layout">
-      <header class="game-header">
-        <a href="/game/" class="game-back">← GAMEに戻る</a>
-        <h1 class="game-title-sm">クイズ</h1>
+    <div class="gp-page">
+      <header class="gp-page-head">
+        <a href="/game/" class="gp-back">← GAMEに戻る</a>
+        <h1 class="gp-h1">クイズ</h1>
+        <h2 class="gp-lead">クイズを選んで挑戦しよう！</h2>
       </header>
 
-      <main class="hub-content">
-        <h2 class="hub-heading">クイズを選んで挑戦しよう！</h2>
-
-        <div class="hub-grid">
+      <main>
+        <div class="gp-grid">
           <!-- パチンコクイズ -->
-          <a href="/game/quiz/pachinko/" class="hub-card">
-            <svg class="gp-icon" viewBox="0 0 24 24" aria-hidden="true">
-              <path
-                d="M7.5 3.5h9A2.5 2.5 0 0 1 19 6v12a2.5 2.5 0 0 1-2.5 2.5h-9A2.5 2.5 0 0 1 5 18V6a2.5 2.5 0 0 1 2.5-2.5zM12 7a3 3 0 1 0 0 6 3 3 0 0 0 0-6zM9 17h6"
-              />
-            </svg>
-            <h3 class="hub-card-title">パチンコクイズ</h3>
-            <p class="hub-card-desc">
+          <a href="/game/quiz/pachinko/" class="gp-card">
+            <!-- gp-icon:machine -->
+            <h3 class="gp-card-title">パチンコクイズ</h3>
+            <p class="gp-card-desc">
               確率・ボーダー・期待値・風営法・有名演者にまつわるクイズ。
             </p>
-            <div class="hub-card-meta">
-              <span class="hub-badge">106問</span>
-              <span class="hub-badge">約3分</span>
+            <div class="gp-card-foot">
+              <span class="gp-tag">106問</span>
+              <span class="gp-tag">約3分</span>
             </div>
           </a>
 
           <!-- 一般常識クイズ -->
-          <a href="/game/quiz/general/" class="hub-card">
-            <svg class="gp-icon" viewBox="0 0 24 24" aria-hidden="true">
-              <path
-                d="M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM9.3 9.5a2.7 2.7 0 1 1 4 2.4c-.9.5-1.3 1.1-1.3 2.1M12 16.8v.1"
-              />
-            </svg>
-            <h3 class="hub-card-title">一般常識クイズ</h3>
-            <p class="hub-card-desc">
+          <a href="/game/quiz/general/" class="gp-card">
+            <!-- gp-icon:question -->
+            <h3 class="gp-card-title">一般常識クイズ</h3>
+            <p class="gp-card-desc">
               時事・教養・娯楽・IT・総合の5ジャンルから出題。
             </p>
-            <div class="hub-card-meta">
-              <span class="hub-badge">📰📖🎬💻🌐</span>
-              <span class="hub-badge">約3分</span>
+            <div class="gp-card-foot">
+              <span class="gp-tag">📰📖🎬💻🌐</span>
+              <span class="gp-tag">約3分</span>
             </div>
           </a>
         </div>

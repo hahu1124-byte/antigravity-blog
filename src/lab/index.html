@@ -15,7 +15,7 @@
     />
     <meta property="og:url" content="https://antigravity-portal.com/lab/" />
     <meta property="og:type" content="website" />
-    <link rel="stylesheet" href="/game/hub.css" />
+    <link rel="stylesheet" href="/blog/site-parts.css" />
     <script>
       (function () {
         try {
@@ -28,100 +28,86 @@
   <body>
     <!-- gp-shell:header -->
 
-    <div class="hub-layout">
-      <header class="lab-header">
-        <a href="https://antigravity-portal.com/" class="lab-back"
+    <div class="gp-page">
+      <header class="gp-page-head">
+        <a href="https://antigravity-portal.com/" class="gp-back"
           >← TOPに戻る</a
         >
-        <h1 class="lab-title">LAB</h1>
-        <p class="lab-desc">
+        <h1 class="gp-h1">LAB</h1>
+        <p class="gp-lead">
           AI開発ツールの調査・比較レビュー、注目の開発者紹介、トレンド情報をまとめています。詰将棋ソルバーなどの実験も公開しています。
         </p>
       </header>
 
-      <main class="hub-content">
-        <div class="hub-grid">
+      <main>
+        <div class="gp-grid">
           <!-- AI開発ツール比較 -->
-          <a href="/lab/ai-tools/" class="hub-card">
-            <svg class="gp-icon" viewBox="0 0 24 24" aria-hidden="true">
-              <path d="M8 8l-4 4 4 4M16 8l4 4-4 4M13.5 5.5l-3 13" />
-            </svg>
-            <h3 class="hub-card-title">AI開発ツール比較</h3>
-            <p class="hub-card-desc">
+          <a href="/lab/ai-tools/" class="gp-card">
+            <!-- gp-icon:code -->
+            <h3 class="gp-card-title">AI開発ツール比較</h3>
+            <p class="gp-card-desc">
               Antigravity、Claude Code、Cursor、Windsurf、GitHub Copilotの
               5大ツールを徹底比較・定期追跡。
             </p>
-            <div class="hub-card-meta">
-              <span class="hub-badge">7ツール</span>
-              <span class="hub-badge">全15回</span>
+            <div class="gp-card-foot">
+              <span class="gp-tag">7ツール</span>
+              <span class="gp-tag">全15回</span>
             </div>
           </a>
 
           <!-- AI開発者ピックアップ -->
-          <a href="/lab/ai-developers/" class="hub-card">
-            <svg class="gp-icon" viewBox="0 0 24 24" aria-hidden="true">
-              <path
-                d="M12 4a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM4.5 20c.8-3.6 3.8-5.5 7.5-5.5s6.7 1.9 7.5 5.5"
-              />
-            </svg>
-            <h3 class="hub-card-title">AI開発者ピックアップ</h3>
-            <p class="hub-card-desc">
+          <a href="/lab/ai-developers/" class="gp-card">
+            <!-- gp-icon:person -->
+            <h3 class="gp-card-title">AI開発者ピックアップ</h3>
+            <p class="gp-card-desc">
               注目のオープンソースプロジェクトと
               AIを活用した革新的な開発事例を紹介。
             </p>
-            <div class="hub-card-meta">
-              <span class="hub-badge">OSS特集</span>
-              <span class="hub-badge">全15回</span>
+            <div class="gp-card-foot">
+              <span class="gp-tag">OSS特集</span>
+              <span class="gp-tag">全15回</span>
             </div>
           </a>
 
           <!-- AI開発トレンド -->
-          <a href="/lab/ai-trends/" class="hub-card">
-            <svg class="gp-icon" viewBox="0 0 24 24" aria-hidden="true">
-              <path d="M4 17l5-5 4 3 7-8M15 7h5v5" />
-            </svg>
-            <h3 class="hub-card-title">AI開発トレンド</h3>
-            <p class="hub-card-desc">
+          <a href="/lab/ai-trends/" class="gp-card">
+            <!-- gp-icon:trend -->
+            <h3 class="gp-card-title">AI開発トレンド</h3>
+            <p class="gp-card-desc">
               最新の技術動向・ニュースまとめ。
               AIコーディングの進化を定期的にレポート。
             </p>
-            <div class="hub-card-meta">
-              <span class="hub-badge">トレンド</span>
-              <span class="hub-badge">全15回</span>
+            <div class="gp-card-foot">
+              <span class="gp-tag">トレンド</span>
+              <span class="gp-tag">全15回</span>
             </div>
           </a>
 
           <!-- AI小説執筆ログ -->
-          <a href="/lab/novels/" class="hub-card">
-            <svg class="gp-icon" viewBox="0 0 24 24" aria-hidden="true">
-              <path
-                d="M12 6.5C10 5 7 4.5 4 5v13.5c3-.5 6 0 8 1.5 2-1.5 5-2 8-1.5V5c-3-.5-6 0-8 1.5zM12 6.5V20"
-              />
-            </svg>
-            <h3 class="hub-card-title">AI小説</h3>
-            <p class="hub-card-desc">
+          <a href="/lab/novels/" class="gp-card">
+            <!-- gp-icon:book -->
+            <h3 class="gp-card-title">AI小説</h3>
+            <p class="gp-card-desc">
               2つのAIが同じ話を書き、人間が統合する。
               カクヨム連載中「廃城の王」の制作プロセスと修正履歴を公開。
             </p>
-            <div class="hub-card-meta">
-              <span class="hub-badge">連載中</span>
-              <span class="hub-badge">二重AI方式</span>
+            <div class="gp-card-foot">
+              <span class="gp-tag">連載中</span>
+              <span class="gp-tag">二重AI方式</span>
             </div>
           </a>
 
           <!-- 詰将棋ソルバー -->
-          <a href="/lab/shogi/" class="hub-card">
-            <svg class="gp-icon" viewBox="0 0 24 24" aria-hidden="true">
-              <path d="M12 3l5.5 3.5L20 21H4L6.5 6.5zM12 10v7M9 13.5h6" />
-            </svg>
-            <h3 class="hub-card-title">詰将棋ソルバー</h3>
-            <p class="hub-card-desc">
+          <a href="/lab/shogi/" class="gp-card">
+            <!-- gp-icon:shogi -->
+            <h3 class="gp-card-title">詰将棋ソルバー</h3>
+            <p class="gp-card-desc">
               盤面を入れると詰みを読み、正解の手順を盤の上で再生。紛れ・変化の解説を文章で読める。将棋
               AI を段階的に作っていく実験の第 3 段。
             </p>
-            <div class="hub-card-meta">
-              <span class="hub-badge">第1段</span>
-              <span class="hub-badge">ブラウザだけで動く</span>
+            <div class="gp-card-foot">
+              <span class="gp-tag">第1段</span>
+              <span class="gp-tag">ブラウザだけで動く</span>
             </div>
           </a>
         </div>

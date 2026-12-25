@@ -196,6 +196,12 @@ if (existsSync(cssSrc)) {
   }
 }
 
+// 部品の CSS は、記事の CSS を読まないページ（GAME・LAB の入口、静的ページ）のために 1 つでも出す
+writeIfChanged(
+  join(OUTPUT_DIR, "blog", "site-parts.css"),
+  readFileSync(join(PROJECT_DIR, "src", "styles", "site-parts.css"), "utf-8"),
+);
+
 // 静的ツールをコピー（convergence, simulator, machine-db等）
 const staticTools = [
   "convergence",

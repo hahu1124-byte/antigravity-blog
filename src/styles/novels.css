@@ -557,7 +557,7 @@ html[data-theme="light"] .novel-hero::after {
   opacity: 0.05;
 }
 
-html[data-theme="light"] .novel-cta {
+html[data-theme="light"] .novel-cta:not(.novel-cta-primary) {
   background: rgba(0, 0, 0, 0.02);
 }
 

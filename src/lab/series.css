@@ -1,0 +1,162 @@
+/* ============================================================
+   LAB の連載の一覧（/lab/ai-tools/・/lab/ai-developers/・/lab/ai-trends/）。
+   土台・見出しは共通の部品（site-parts.css）。
+   一覧の行は scripts/lab-weekly.mjs が毎週書き足すので、クラス名は前からのまま
+   （道具 tool-card・開発者 dev-card・トレンド trend-card。見た目は 3 つとも同じ）
+   ============================================================ */
+
+.lab-header,
+.lab-content {
+  position: relative;
+  max-width: 1240px;
+  margin: 0 auto;
+}
+
+.lab-header {
+  padding: 28px 24px 0;
+}
+
+.lab-content {
+  padding: 0 24px 40px;
+}
+
+/* 帯の題名は下の見出しと同じ文字なので出さない（読み上げには残す） */
+.lab-header .lab-title {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.lab-hero.gp-page-head {
+  margin-bottom: 40px;
+}
+
+.lab-hero p {
+  max-width: 46em;
+  margin: 4px 0 0;
+  color: var(--gp-ink2);
+  font-size: 15px;
+  line-height: 1.75;
+}
+
+.lab-hero-icon,
+.tool-card-icon,
+.dev-avatar,
+.trend-number {
+  display: none;
+}
+
+.lab-section h2 {
+  margin: 0 0 4px;
+  font-size: 22px;
+  font-weight: 800;
+}
+
+/* --- 各号へのリンクの並び --- */
+body.gp-ui-shell :is(a.tool-card, a.dev-card, a.trend-card) {
+  padding: 22px 0;
+  background: none;
+  border-bottom: 1px solid var(--gp-line);
+  color: var(--gp-ink);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+
+/* 日付を題名の上に出す */
+.tool-card-info,
+.dev-info,
+.trend-info {
+  display: flex;
+  flex-direction: column-reverse;
+}
+
+.tool-maker,
+.dev-role,
+.trend-subtitle {
+  color: var(--gp-mute);
+  font-size: 14px;
+}
+
+.lab-section h3 {
+  font-size: 18px;
+  font-weight: 700;
+  line-height: 1.55;
+}
+
+.lab-section a:hover h3 {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+/* 開発者の行だけ、文字の大きさと色が行の中に書いてある（毎週の書き足しの形） */
+.lab-section a p {
+  max-width: 60em;
+  margin: 4px 0 0;
+  color: var(--gp-ink2) !important;
+  font-size: 15px !important;
+  line-height: 1.75;
+}
+
+.tool-card-badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.tool-card-badges .badge {
+  padding: 3px 9px;
+  background: var(--gp-raised);
+  border-radius: 8px;
+  color: var(--gp-ink2);
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.tool-card-badges .badge-hot {
+  color: var(--gp-warn);
+}
+
+/* --- 下の案内 --- */
+.lab-footer {
+  max-width: 1240px;
+  margin: 0 auto;
+  padding: 0 24px 64px;
+  color: var(--gp-mute);
+  font-size: 14px;
+}
+
+.lab-footer-nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.lab-footer-nav a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 18px;
+  background: var(--gp-raised);
+  border-radius: 22px;
+  color: var(--gp-ink);
+  font-weight: 600;
+}
+
+.lab-footer-nav a:hover {
+  background: var(--gp-line);
+}
+
+@media (max-width: 768px) {
+  .lab-header {
+    padding: 12px 20px 0;
+  }
+
+  .lab-content {
+    padding: 0 20px 32px;
+  }
+}

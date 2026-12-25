@@ -1151,10 +1151,34 @@ thead th:nth-child(2) {
     }
 }
 
-@media (prefers-reduced-motion: reduce) {
-    .mcard-pic img,
-    .mcard.is-loading {
-        animation: none;
-        transition: none;
+/* --- PC の動き。検索・並び替え・ページ送りのたびに、カードが左上から順に上がってくる --- */
+@media (min-width: 1024px) {
+    .card-list > .mcard:not(.is-loading) {
+        animation: mcard-in 0.5s cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
     }
+
+    .card-list > .mcard:nth-child(4n + 2) { animation-delay: 0.05s; }
+    .card-list > .mcard:nth-child(4n + 3) { animation-delay: 0.1s; }
+    .card-list > .mcard:nth-child(4n) { animation-delay: 0.15s; }
+
+    .card-list > .mcard {
+        transition: transform 0.35s cubic-bezier(0.2, 0.8, 0.2, 1);
+    }
+
+    .card-list > .mcard:hover {
+        transform: translateY(-5px);
+    }
+}
+
+@keyframes mcard-in {
+    from {
+        opacity: 0;
+        translate: 0 28px;
+    }
+}
+
+/* サイトの「表示」で動きを「なし」にした人（印は gp-header.mjs の pageColorsBlock が付ける） */
+html[data-gp-motion="off"] :is(.mcard, .mcard-pic img) {
+    animation: none !important;
+    transition: none !important;
 }

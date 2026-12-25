@@ -11,7 +11,11 @@ import {
   writeIfChanged,
 } from "./cache.mjs";
 import { BUILD_STAMP, OUTPUT_DIR, PROJECT_DIR } from "./context.mjs";
-import { getUpdatesDataHash, gpHeaderBlock } from "./gp-header.mjs";
+import {
+  getUpdatesDataHash,
+  gpHeaderBlock,
+  insertIcons,
+} from "./gp-header.mjs";
 
 // src の GAME・LAB・static-pages の静的ページは、共通ヘッダーの位置にこの 1 行だけを書く。
 // ビルドがここへ正本のヘッダー（gp-header.mjs）を入れ、背景の部品も足す。
@@ -20,6 +24,8 @@ export const HEADER_PLACEHOLDER = "<!-- gp-shell:header -->";
 const LEGACY_HEADER_OPEN = '<header class="gp-blog-header">';
 const CANONICAL_HEADER_MARKER = "data-gp-canonical-header";
 const HERO_SCRIPT_PATH = "/blog/scripts/hero-bg.js";
+/** 見出し・カードなどの部品（src/styles/site-parts.css）。入口と静的ページが <head> で読む */
+const PARTS_CSS_PATH = "/blog/site-parts.css";
 /** 枠を入れるページを探すフォルダ（dist の中） */
 const SHELL_ROOTS = ["game", "lab", "static-pages"];
 
@@ -63,6 +69,14 @@ export function findLegacyHeaderRange(html) {
   end = consumeLegacyCompanion(html, end, "style", ".gp-bh-inner");
   end = consumeLegacyCompanion(html, end, "script", "gpBhThemeToggle");
   return { start, end };
+}
+
+/** 絵の目印を線の絵に替え、部品の CSS に版の番号を付ける（番号が無いと、直しても古い CSS が残る） */
+function insertParts(html) {
+  return insertIcons(html).replaceAll(
+    `href="${PARTS_CSS_PATH}"`,
+    `href="${PARTS_CSS_PATH}?v=${BUILD_STAMP}"`,
+  );
 }
 
 /** 目印か昔の複製を正本のヘッダーに置き換える */
@@ -127,6 +141,9 @@ function verifyEnhancedHtml(html, path) {
   }
   if (html.includes("gpBhThemeToggle")) {
     errors.push("2026-12 より前のヘッダーが残っています");
+  }
+  if (html.includes("<!-- gp-icon:")) {
+    errors.push("絵の目印（gp-icon）が未置換です");
   }
   if (html.includes(LEGACY_HEADER_OPEN) || html.includes(HEADER_PLACEHOLDER)) {
     errors.push("共通ヘッダーの目印・旧ヘッダーが未置換です");
@@ -194,7 +211,7 @@ export function enhanceStaticShellPages() {
     }
 
     const output = ensureBackground(
-      needsHeader ? insertCanonicalHeader(source) : source,
+      needsHeader ? insertParts(insertCanonicalHeader(source)) : source,
     );
     verifyEnhancedHtml(output, path);
     writeIfChanged(path, output);
