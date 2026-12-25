@@ -42,6 +42,11 @@ function computeAssetStamp() {
   parts.push(shaFile(join(PROJECT_DIR, "src", "scripts", "hero-bg.js")));
   parts.push(shaFile(join(PROJECT_DIR, "src", "machine-db", "machine-db.css")));
   parts.push(shaFile(join(PROJECT_DIR, "src", "machine-db", "machine-db.js")));
+  // machine-db.js に埋め込む部品と絵の対応表。変えたのに番号が同じだと、古い版が最長 4 時間残る
+  parts.push(
+    shaFile(join(PROJECT_DIR, "scripts", "build", "machine-hit.mjs")),
+    shaFile(join(PROJECT_DIR, "assets", "machine-art", "index.json")),
+  );
   return sha(parts.join(":")).slice(0, 8);
 }
 

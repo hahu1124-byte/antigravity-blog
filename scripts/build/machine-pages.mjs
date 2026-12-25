@@ -28,6 +28,8 @@ import {
   specialSectionHtml,
 } from "./machine-hit.mjs";
 
+import { machineListJson } from "./machine-list.mjs";
+
 const BANNER_DIR = join(PROJECT_DIR, "src", "images", "machine-banner");
 const CARD_ART_DIR = join(PROJECT_DIR, "src", "images", "machine-art");
 const ART_INDEX = join(PROJECT_DIR, "assets", "machine-art", "index.json");
@@ -93,6 +95,7 @@ export function buildMachinePages() {
       shaFile(join(PROJECT_DIR, "scripts", "build", "machine-pages.mjs")),
       shaFile(join(PROJECT_DIR, "scripts", "build", "machine-slugs.mjs")),
       shaFile(join(PROJECT_DIR, "scripts", "build", "machine-hit.mjs")),
+      shaFile(join(PROJECT_DIR, "scripts", "build", "machine-list.mjs")),
       sha([...bannerIds].sort().join(",")),
       sha(JSON.stringify(artSeries)),
       shaFile(join(PROJECT_DIR, "scripts", "build", "gp-header.mjs")),
@@ -381,7 +384,7 @@ ${m.yutimeTrigger > 0 ? `<tr><th>発動回転数</th><td>${m.yutimeTrigger} 回�
     JSON.stringify(mDataWithSlugs),
   );
 
-  // サイトマップ（noindex のページは載せない。slug-map.json・allSlugs・件数は全機種のまま）
+  // サイトマップ（noindex のページは載せない。slug-map.json・list.json・件数は全機種のまま）
   const indexable = machines.filter((m) => !isThinPage(m));
   const urls = indexable.map((m) => machineUrl(m.slug));
   console.log(
@@ -410,7 +413,13 @@ ${m.yutimeTrigger > 0 ? `<tr><th>発動回転数</th><td>${m.yutimeTrigger} 回�
   };
   writeIfChanged(join(OUTPUT_DIR, "data", "stats.json"), JSON.stringify(stats));
 
-  // machine-db.js に Supabase 設定と allSlugs を一括埋め込みして出力
+  // 一覧が最初に読む軽い控え（DB から全機種を取るのを待たずに描くため）
+  writeIfChanged(
+    join(OUTPUT_DIR, "machine-db", "list.json"),
+    machineListJson(machines, mData.dbUpdatedAt),
+  );
+
+  // machine-db.js に Supabase 設定と、機種ページと共通の部品を埋め込んで出力
   const machineDbJsSrc = join(
     PROJECT_DIR,
     "src",
@@ -428,11 +437,6 @@ ${m.yutimeTrigger > 0 ? `<tr><th>発動回転数</th><td>${m.yutimeTrigger} 回�
     let jsContent = readFileSync(machineDbJsSrc, "utf-8");
     jsContent = jsContent.replace("__SUPABASE_URL__", supabaseUrl);
     jsContent = jsContent.replace("__SUPABASE_ANON_KEY__", supabaseKey);
-    const slugArray = JSON.stringify([...slugMap.keys()]);
-    jsContent = jsContent.replace(
-      /const allSlugs = \[\];\s*\/\*\s*__ALL_SLUGS_PLACEHOLDER__\s*\*\//,
-      () => `const allSlugs = ${slugArray}`,
-    );
     // 一覧のカードは機種ページと同じ部品で描く（確率・突入率の計算と色）。絵はシリーズごと
     jsContent = jsContent.replace(
       "/* __MACHINE_HIT_HELPERS__ */",

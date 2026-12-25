@@ -196,82 +196,141 @@
         .join('') + '<option value="all">すべて</option>';
     yearFilter.value = DEFAULT_YEAR;
 
+    // 読み込み。DB から全機種を取ると 1 秒以上待つので、ビルドで作った控え（list.json）で先に描き、
+    // DB には控えより新しい分だけを裏で聞く。控えが読めないときだけ、DB から全部取る
     async function loadData() {
+        const list = await readList();
+        if (list) {
+            allMachines = list.machines;
+            showLoaded(list.updatedAt);
+            refreshFromDb(list.updatedAt);
+            return;
+        }
         try {
-            const PAGE = 1000;
-            // formerNames: 改名前の名前（extra_data.formerNames）。お気に入りを旧名でも引くために読む
-            // name_kana: 機種名の読み（カタカナ・空白なし）。漢字の機種名をひらがなで引くために読む
-            const SELECT = 'name,type,prob,base_probability,border_equiv,rb,yutime_trigger,yutime_spins,avg_chain,avg_chain_calc,avg_acquired,entry_rate,real_cont_rate,rush_rate,aliases,name_kana,release_date,maker,source_url,updated_at,created_at,formerNames:extra_data->formerNames,hitStatus:hit_spec->>status,hitTotal:hit_spec->total,hitZugara:hit_spec->zugara,hitCharge:hit_spec->charge,hitPublished:hit_spec->>published,hitRush:hit_spec->rush,hitJitan:hit_spec->jitan,hitEntryBasis:hit_spec->>entryBasis,hitSuddenRush:hit_spec->suddenRush,hitRushText:hit_spec->rushText,hitSpecials:hit_spec->specials';
-            const HEADERS = { 'apikey': SUPABASE_KEY, 'Authorization': `Bearer ${SUPABASE_KEY}` };
-            const allRows = [];
-            for (let offset = 0; ; offset += PAGE) {
-                const url = `${SUPABASE_URL}/rest/v1/machines?select=${SELECT}&limit=${PAGE}&offset=${offset}`;
-                const res = await fetch(url, { headers: HEADERS, cache: 'no-store' });
-                if (!res.ok) throw new Error(`HTTP ${res.status}`);
-                const rows = await res.json();
-                if (!rows || rows.length === 0) break;
-                allRows.push(...rows);
-                if (rows.length < PAGE) break;
-            }
-            allMachines = allRows.map(row => {
-              const hitSpec = toHitSpec(row);
-              return {
-                name: row.name,
-                type: row.type || '',
-                hitSpec,
-                prob: Number(row.prob) || 0,
-                // 機種ページの見出しと同じ値。内訳の無い機種は、元の値を第 2 位まで計算し直す
-                baseProbability: probabilityOf(hitSpec)?.value || refineDenom(Number(row.base_probability) || 0),
-                borderEquiv: Number(row.border_equiv) || 0,
-                rb: Number(row.rb) || 0,
-                yutimeTrigger: row.yutime_trigger || 0,
-                yutimeSpins: row.yutime_spins || 0,
-                // 機種ページと同じく、突入率から計算した値を先に使う。突入率を確かめている途中の機種は出さない
-                avgChain: row.hitStatus === 'review' ? 0 : Number(row.avg_chain_calc) || Number(row.avg_chain) || 0,
-                avgAcquired: Number(row.avg_acquired) || 0,
-                entryRate: entryRate(hitSpec) ?? (Number(row.entry_rate) || 0),
-                // 突入率の内訳を確かめている途中の機種（hit_spec.status が review）は「確認中」と出す
-                entryUnderReview: row.hitStatus === 'review',
-                // 突入率で表せない機種（CZ 経由など）の短い文
-                rushText: row.hitStatus === 'review' ? '' : row.hitRushText?.value || '',
-                specials: Array.isArray(row.hitSpecials) ? row.hitSpecials : [],
-                realContRate: Number(row.real_cont_rate) || 0,
-                rushRate: Number(row.rush_rate) || 0,
-                aliases: Array.isArray(row.aliases) ? row.aliases : [],
-                formerNames: Array.isArray(row.formerNames) ? row.formerNames : [],
-                releaseDate: row.release_date || null,
-                maker: row.maker || '',
-                sourceUrl: row.source_url || '',
-                createdAt: row.created_at || null,
-                // 機種名と別名・読みを正規化して 1 本につないだ検索キー（入力のたびに作り直さない）
-                searchKey: [row.name, ...(Array.isArray(row.aliases) ? row.aliases : []), row.name_kana || ''].map(normalizeSearch).join('\n'),
-                kanaKey: normalizeSearch(row.name_kana || ''),
-              };
-            });
-            // 最終更新日時（updated_atの最大値）
-            const maxUpdated = allRows.reduce((max, r) => (!r.updated_at ? max : (!max || r.updated_at > max ? r.updated_at : max)), null);
-            if (maxUpdated && lastUpdated) {
-                const d = new Date(maxUpdated);
-                lastUpdated.textContent = `更新: ${d.toLocaleDateString('ja-JP')} ${d.toLocaleTimeString('ja-JP', { hour: '2-digit', minute: '2-digit' })}`;
-            }
-            buildMakerOptions();
-            applyFilters();
+            const rows = await fetchRows('');
+            allMachines = rows.map(toMachine);
+            showLoaded(latestUpdate(rows));
         } catch (e) {
             loadFailed = true;
             cardList.innerHTML = '';
             loading.classList.remove('hidden');
             loading.textContent = `❌ データ読込エラー: ${e.message}`;
         }
-        loadSlugs();
     }
 
-    // 機種名 → 機種ページの住所。無くても一覧は使えるので、失敗したら名前から推測する（findSlug）
-    let slugMap = {};
-    async function loadSlugs() {
+    /** ビルドで作った控えを読む（scripts/build/machine-list.mjs）。読めなければ null */
+    async function readList() {
         try {
-            const res = await fetch('slug-map.json');
-            if (res.ok) slugMap = await res.json();
-        } catch { /* 推測に任せる */ }
+            const res = await fetch('list.json');
+            if (!res.ok) return null;
+            const { updatedAt, sourceBase, cols, rows } = await res.json();
+            const machines = rows.map(values => {
+                const row = Object.fromEntries(cols.map((col, i) => [col, values[i]]));
+                if (typeof row.source_url === 'number') row.source_url = `${sourceBase}${row.source_url}/`;
+                return toMachine(row);
+            });
+            return machines.length > 0 ? { updatedAt, machines } : null;
+        } catch {
+            return null;
+        }
+    }
+
+    /** 控えを作ったあとに変わった機種を DB に聞き、あれば差し替える。失敗しても控えのまま使える */
+    async function refreshFromDb(since) {
+        try {
+            const rows = await fetchRows(since ? `&updated_at=gt.${encodeURIComponent(since)}` : '');
+            if (rows.length === 0) return;
+            const keyOf = m => m.sourceUrl || m.name;
+            const indexes = new Map(allMachines.map((m, i) => [keyOf(m), i]));
+            for (const row of rows) {
+                const next = toMachine(row);
+                const index = indexes.get(keyOf(next));
+                if (index === undefined) allMachines.push(next);
+                else allMachines[index] = { ...next, slug: allMachines[index].slug };
+            }
+            // 見ているページ・条件はそのままにして描き直す
+            const page = currentPage;
+            showLoaded(latestUpdate(rows));
+            const last = Math.max(1, Math.ceil(filteredMachines.length / perPage));
+            if (page > 1) { currentPage = Math.min(page, last); renderTable(); }
+        } catch { /* 控えのまま */ }
+    }
+
+    function latestUpdate(rows) {
+        return rows.reduce((max, r) => (r.updated_at && (!max || r.updated_at > max) ? r.updated_at : max), null);
+    }
+
+    function showLoaded(updatedAt) {
+        if (updatedAt) {
+            const d = new Date(updatedAt);
+            lastUpdated.textContent = `更新: ${d.toLocaleDateString('ja-JP')} ${d.toLocaleTimeString('ja-JP', { hour: '2-digit', minute: '2-digit' })}`;
+        }
+        buildMakerOptions();
+        applyFilters();
+    }
+
+    /** DB から機種を取る（条件は PostgREST の書き方。1 回 1000 件までなので続きも取る） */
+    async function fetchRows(condition) {
+        const PAGE = 1000;
+        // formerNames: 改名前の名前（extra_data.formerNames）。お気に入りを旧名でも引くために読む
+        // name_kana: 機種名の読み（カタカナ・空白なし）。漢字の機種名をひらがなで引くために読む
+        const SELECT = 'name,type,prob,base_probability,border_equiv,rb,yutime_trigger,yutime_spins,avg_chain,avg_chain_calc,avg_acquired,entry_rate,real_cont_rate,rush_rate,aliases,name_kana,release_date,maker,source_url,updated_at,created_at,formerNames:extra_data->formerNames,hitStatus:hit_spec->>status,hitTotal:hit_spec->total,hitZugara:hit_spec->zugara,hitCharge:hit_spec->charge,hitPublished:hit_spec->>published,hitRush:hit_spec->rush,hitJitan:hit_spec->jitan,hitEntryBasis:hit_spec->>entryBasis,hitSuddenRush:hit_spec->suddenRush,hitRushText:hit_spec->rushText,hitSpecials:hit_spec->specials';
+        const HEADERS = { 'apikey': SUPABASE_KEY, 'Authorization': `Bearer ${SUPABASE_KEY}` };
+        const allRows = [];
+        for (let offset = 0; ; offset += PAGE) {
+            const url = `${SUPABASE_URL}/rest/v1/machines?select=${SELECT}${condition}&order=id&limit=${PAGE}&offset=${offset}`;
+            const res = await fetch(url, { headers: HEADERS, cache: 'no-store' });
+            if (!res.ok) throw new Error(`HTTP ${res.status}`);
+            const rows = await res.json();
+            if (!rows || rows.length === 0) break;
+            allRows.push(...rows);
+            if (rows.length < PAGE) break;
+        }
+        return allRows;
+    }
+
+    /** DB の 1 行（控えも同じ列の名前）を、一覧で使う形にする */
+    function toMachine(row) {
+        const hitSpec = toHitSpec(row);
+        return {
+            name: row.name,
+            // 機種ページの住所。まだページの無い新しい機種には無い
+            slug: row.slug || '',
+            type: row.type || '',
+            hitSpec,
+            prob: Number(row.prob) || 0,
+            // 機種ページの見出しと同じ値。内訳の無い機種は、元の値を第 2 位まで計算し直す
+            baseProbability: probabilityOf(hitSpec)?.value || refineDenom(Number(row.base_probability) || 0),
+            borderEquiv: Number(row.border_equiv) || 0,
+            rb: Number(row.rb) || 0,
+            yutimeTrigger: row.yutime_trigger || 0,
+            yutimeSpins: row.yutime_spins || 0,
+            // 機種ページと同じく、突入率から計算した値を先に使う。突入率を確かめている途中の機種は出さない
+            avgChain: row.hitStatus === 'review' ? 0 : Number(row.avg_chain_calc) || Number(row.avg_chain) || 0,
+            avgAcquired: Number(row.avg_acquired) || 0,
+            entryRate: entryRate(hitSpec) ?? (Number(row.entry_rate) || 0),
+            // 突入率の内訳を確かめている途中の機種（hit_spec.status が review）は「確認中」と出す
+            entryUnderReview: row.hitStatus === 'review',
+            // 突入率で表せない機種（CZ 経由など）の短い文
+            rushText: row.hitStatus === 'review' ? '' : row.hitRushText?.value || '',
+            specials: Array.isArray(row.hitSpecials) ? row.hitSpecials : [],
+            realContRate: Number(row.real_cont_rate) || 0,
+            rushRate: Number(row.rush_rate) || 0,
+            aliases: Array.isArray(row.aliases) ? row.aliases : [],
+            formerNames: Array.isArray(row.formerNames) ? row.formerNames : [],
+            releaseDate: row.release_date || null,
+            maker: row.maker || '',
+            sourceUrl: row.source_url || '',
+            createdAt: row.created_at || null,
+            nameKana: row.name_kana || '',
+        };
+    }
+
+    // 検索に使う文字（機種名・別名・読みを正規化して 1 本につなぐ）。重いので、最初に検索したときに 1 回だけ作る
+    function searchKeyOf(m) {
+        m.kanaKey ??= normalizeSearch(m.nameKana);
+        m.searchKey ??= [m.name, ...m.aliases].map(normalizeSearch).concat(m.kanaKey).join('\n');
+        return m.searchKey;
     }
 
     // DB の hit_spec のうち、一覧で使う分だけを機種ページと同じ形に戻す
@@ -295,6 +354,7 @@
             if (m.maker) makers.set(m.maker, (makers.get(m.maker) || 0) + 1);
         }
         const sorted = [...makers.entries()].sort((a, b) => b[1] - a[1]);
+        const selected = makerFilter.value; // 裏の更新で作り直しても、選んでいたメーカーを残す
         makerFilter.innerHTML = '<option value="all">すべて</option>';
         for (const [name, count] of sorted) {
             const opt = document.createElement('option');
@@ -302,6 +362,7 @@
             opt.textContent = `${name} (${count})`;
             makerFilter.appendChild(opt);
         }
+        if (makers.has(selected)) makerFilter.value = selected;
     }
 
     function applyFilters() {
@@ -311,7 +372,7 @@
         const type = typeFilter.value;
         const yutime = yutimeFilter.value;
         filteredMachines = allMachines.filter(m => {
-            if (search && !m.searchKey.includes(search) && !(searchNoSpace && m.kanaKey.includes(searchNoSpace))) return false;
+            if (search && !searchKeyOf(m).includes(search) && !(searchNoSpace && m.kanaKey.includes(searchNoSpace))) return false;
             if (type !== 'all') {
                 if (type === 'その他') {
                     if (['ハイミドル', 'ミドル', 'ライトミドル', 'ライト(甘デジ)'].includes(m.type)) return false;
@@ -855,41 +916,11 @@
             });
             applyFilters();
         });
-    }    // 全スラッグ一覧（build.mjs がビルド時にインライン埋め込み）
-    const allSlugs = []; /* __ALL_SLUGS_PLACEHOLDER__ */
-
-    // 機種名のキーパーツでスラッグを部分一致検索
-    // e/P接頭辞は削除しない（スラッグ側にもe/pが残っているため、区別に必要）
-    function findSlug(name) {
-        if (!allSlugs.length) return '';
-        const parts = name
-            .replace(/[&＆！!？?・：:＋+／/＊*＃#|"【】「」『』（）()〈〉《》<>～〜\s　]+/g, ' ')
-            .trim()
-            .split(/\s+/)
-            .filter(p => p.length >= 2)
-            .map(p => p.toLowerCase());
-        if (!parts.length) return '';
-
-        let bestSlug = '';
-        let bestScore = 0;
-        for (const slug of allSlugs) {
-            let score = 0;
-            for (const part of parts) {
-                if (slug.includes(part)) score++;
-            }
-            // 同スコアならスラッグが短い(余計な部分が少ない=より正確)方を優先
-            if (score > bestScore || (score === bestScore && score > 0 && slug.length < bestSlug.length)) {
-                bestScore = score;
-                bestSlug = slug;
-            }
-        }
-        return bestScore >= 2 ? bestSlug : '';
     }
 
     function showDetail(machine) {
         const m = machine;
-        const slug = slugMap[m.name] || findSlug(m.name);
-        const seoLink = slug ? `<a href="https://antigravity-portal.com/machine-db/${encodeURIComponent(slug)}/" class="modal-link modal-link-seo" target="_blank" rel="noopener">機種ページを見る（内訳・特殊な状態・公式PV）→</a>` : '';
+        const seoLink = m.slug ? `<a href="https://antigravity-portal.com/machine-db/${encodeURIComponent(m.slug)}/" class="modal-link modal-link-seo" target="_blank" rel="noopener">機種ページを見る（内訳・特殊な状態・公式PV）→</a>` : '';
         modalBody.innerHTML = `
             ${cardHtml(m, null)}
             ${seoLink}
