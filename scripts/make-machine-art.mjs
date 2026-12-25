@@ -67,6 +67,232 @@ const SCENES = {
     "A lively festival at a traditional wooden construction yard, a gigantic wooden mallet, a tall timber tower, wood shavings and confetti flying under a bright blue sky. The yard is completely deserted: absolutely no people, no figures, no faces. All cloth and lanterns are plain solid colors with no crests, emblems or writing.",
   circus_strings:
     "A big circus tent at night under a crescent moon, glowing puppet strings hanging from the dark sky, brass gears and wooden puppet hands in the shadows.",
+  // ここから 2 回目（2026-12-25・3 機種以上ある作品か、広く知られた作品）
+  explosion_meadow:
+    "A bright fantasy meadow with a small stone-walled starter town, a colossal distant pillar of orange and red magic light blooming like a flower into the blue sky, ring-shaped clouds around it.",
+  infected_city:
+    "An abandoned American city street on a rainy night, overturned police barricades, broken windows, green chemical fog and red emergency lights, a dark laboratory tower far away.",
+  wild_valley:
+    "A vast primeval valley at golden hour with giant ribs of an ancient beast arching over the grass, a hunter's camp with a tent and a cooking fire, the distant silhouette of a huge winged creature in the clouds.",
+  monster_harbor:
+    "A stormy harbor at night, an enormous unseen creature moving under the black sea with pale blue light glowing through the water, a towering wave behind cargo cranes, searchlights in the rain.",
+  tomb_throne:
+    "A colossal ancient tomb of white and black marble rising from a misty swamp at night, an empty obsidian throne on the steps, violet flames and dark banners without emblems.",
+  chess_throne:
+    "Huge black and white chess pieces standing in a ruined futuristic city at dusk, crimson light breaking through dark purple clouds, falling feathers.",
+  time_lab:
+    "A cluttered retro electronics laboratory at sunset, old CRT monitors, copper coils and nixie-like glass tubes glowing without any digits, blue electric sparks forming a tunnel of light.",
+  sky_concert:
+    "A floating concert stage high above an alien ocean planet with two moons, streaks of white missile-like contrails weaving through the sky, waves of colorful sound light.",
+  moon_module:
+    "A lunar surface base inside a huge glass sphere colony, a towering column of red and green light blades crossing the starry sky, Earth in the distance.",
+  dungeon_crystal:
+    "A gigantic underground dungeon cavern with glowing blue crystals, a stone staircase spiralling down, torches, a lone adventurer's sword stuck in the ground.",
+  blue_lake_kingdom:
+    "A peaceful fantasy forest kingdom around a glowing turquoise lake, waterfalls, wooden towers and a huge cavern gate, magic particles in the air.",
+  wizard_plateau:
+    "A wide green plateau with a small wooden farmhouse, a wizard's staff leaning on a stone wall, a giant swirl of water and wind magic in the evening sky.",
+  shield_dawn:
+    "A large round metal shield with a plain green gem standing upright on a battlefield at dawn, the sky cracked with waves of red and purple light, a line of distant castles.",
+  bike_shrine_night:
+    "A line of customized Japanese motorcycles parked at the bottom of shrine steps at night, a red torii gate, headlights cutting through mist, cherry petals.",
+  underground_arena:
+    "A secret underground fighting arena with a circular sand floor and high wooden fence, harsh spotlights from above, dust and sweat steam in the air, nobody inside.",
+  night_pitch:
+    "A futuristic soccer stadium at night glowing in electric blue, a soccer ball with a trail of blue flames flying toward the goal net, shards of light.",
+  crater_city:
+    "A modern city with a gigantic perfectly round crater in the middle, clouds blown apart in a ring by a single shockwave, bright midday sun.",
+  kingdom_ruins_green:
+    "Ancient castle ruins covered by green hills and giant roots, a wooden tavern on a hill, seven beams of light rising to the sky, medieval fantasy.",
+  guild_dragon:
+    "A lively medieval port town with a huge guild hall by the sea, a gigantic dragon shape made only of swirling flames circling in the evening sky.",
+  nine_meteors:
+    "Nine bright streaks of light flying in formation across the stratosphere above a dark ocean, a hidden island base with searchlights, retro-futuristic mood.",
+  yokai_forest:
+    "A deep Japanese forest at midnight with floating blue will-o'-the-wisps, an old thatched hut on stilts beside a pond, crooked trees and a huge yellow moon.",
+  ufo_night_town:
+    "A cozy 1980s Japanese suburban town at night, a round colorful flying saucer hovering above the roofs, yellow lightning bolts and twinkling pop stars.",
+  pink_comet_town:
+    "A Japanese residential hill town at twilight, a pink comet exploding into hearts and flower petals in the sky, dreamy sparkling air.",
+  school_council_moon:
+    "An elegant old wooden study at night with a huge arched window and a full moon outside, two empty chairs facing each other across a desk with a tea set, deep red curtains.",
+  date_aquarium:
+    "A romantic aquarium tunnel with blue light and fish swimming overhead, two paper cups on a bench, soft bokeh, no people.",
+  otaku_town:
+    "A colorful Japanese electronics district street at evening with many plain blank signboards and glowing shop lights, a pile of game boxes with blank covers in front.",
+  sakura_slope:
+    "A long residential slope lined with cherry trees in full bloom, a white beret carried by the wind, pencils and blank sketch paper flying in the spring light.",
+  stairwell_school:
+    "A surreal modern school with an endless spiral stairwell seen from below, bold red and white geometric shapes, a huge crescent moon, scattered stationery floating in the air.",
+  cicada_village:
+    "A small mountain village with steep thatched roofs at a burning orange sunset, rice terraces, a shrine storehouse, long eerie shadows.",
+  cyber_city_net:
+    "A cyberpunk Asian megacity at night seen from a rooftop, dense buildings and canals, translucent green network lines of light spreading across the sky with no characters or code.",
+  star_fleet:
+    "A grand space fleet of hundreds of plain elongated warships in formation before a giant golden nebula, beams of light crossing the darkness.",
+  sacred_tree_moon:
+    "A giant sacred tree with a rope around its trunk in a feudal Japanese forest, a pink shard of crystal glowing on the roots, full moon, drifting mist.",
+  spear_shrine:
+    "An old stone cellar under a mountain temple broken open, an ancient ragged spear stuck in rock, golden lightning and storm clouds swirling above the roof.",
+  spirit_stars:
+    "A hilltop Japanese cemetery at night under an enormous river of stars, small floating spirit flames, one huge shooting star crossing the sky.",
+  mountain_pass_night:
+    "A steep Japanese mountain pass at night seen from above, hairpin corners with long red and white light trails, tire smoke, city lights below.",
+  gym_morning:
+    "A bright modern gym in the morning sun, a heavy barbell on the floor, dumbbells and a punching bag, dynamic light rays and floating chalk dust.",
+  ring_spotlight:
+    "An empty wrestling ring under blazing spotlights in a packed dark arena, lightning-like energy around the ropes, golden confetti falling.",
+  underground_casino:
+    "A luxurious secret underground casino with green tables, blank playing cards and gold chips flying, a giant steel vault machine at the back, sinister red light.",
+  riverbank_sunset:
+    "A Japanese riverbank at a fiery sunset with an old wooden school building, a tall wooden geta sandal pair and a wooden sword on the grass, cherry blossoms in strong wind.",
+  edo_castle_gold:
+    "A magnificent Edo castle keep with golden roof ornaments shining at night, fireworks and gold coins without markings raining down, a white hawk flying.",
+  edo_highway:
+    "The old Tokaido highway in Edo Japan on a clear morning, rows of pine trees, a tea house with plain banners, travel hats and a walking stick on a bench, distant Mount Fuji.",
+  petal_battlefield:
+    "A Sengoku-era battlefield covered with pink petals, colorful plain war banners in the wind, a decorated naginata and a sword crossed in the ground, brilliant sunrise.",
+  sengoku_night_battle:
+    "A Sengoku-era night battle camp seen from a hill, thousands of torches, a burning castle, a black iron samurai helmet on a rock, sparks in the wind.",
+  three_kingdoms:
+    "An ancient Chinese river battle at night with hundreds of wooden warships in flames, a great fortress gate, a halberd standing on a cliff, red sky.",
+  showa_town:
+    "A cheerful Showa-era Japanese downtown street with a huge plain red setting sun, wooden houses, a single wooden geta sandal tumbling through the air, swirling rainbow clouds, playful comic mood, nobody around.",
+  winter_avenue:
+    "A long avenue of tall straight snow-covered trees in soft morning light, a single wooden bench with a white scarf, gentle snowflakes, romantic and quiet.",
+  armored_train:
+    "A massive black armored steam locomotive crossing an iron bridge at night in feudal-steampunk Japan, glowing orange furnace light, green mist in the valley.",
+  ruin_frontier:
+    "An endless game-like frontier with colossal broken ancient machines overgrown by forest, a floating ruined gate, a black moonlit wolf-shaped cloud far away.",
+  star_magic_sea:
+    "A seaside city at night, a gigantic beam of pink starlight shot into the sky, layers of glowing plain geometric circles without letters, white feathers.",
+  tank_town:
+    "A plain olive-green battle tank parked on a grassy hill above a small sunny Japanese seaside port town, blue sky with big clouds.",
+  gun_desert:
+    "A ruined futuristic city half buried in red desert at sunset, a sniper rifle resting on a collapsed highway, thin red laser lines across the dust.",
+  warship_sea:
+    "A powerful grey battleship cutting through a brilliant blue ocean, huge white spray, sparkling cubes of blue light rising from the water, summer clouds.",
+  black_wings_night:
+    "A pair of gigantic black wings made of shadow spreading across a deep red night sky above a modern city skyline, black feathers and glowing embers drifting down.",
+  light_beam_city:
+    "A dark Tokyo rooftop at midnight with thin vertical blue laser beams scanning the air, wet concrete, cold white moonlight, tense science-fiction mood.",
+  eclipse_sword:
+    "A hill of countless old swords under a black solar eclipse, one enormously large plain iron sword in the center, dark red clouds, medieval dark fantasy.",
+  pirate_port:
+    "A lawless Southeast Asian harbor at dusk, an old torpedo boat at a wooden pier, neon lights without letters, palm trees, two crossed smoke trails.",
+  shanghai_night:
+    "1930s Shanghai at night with art deco buildings along the river, a vintage black car, jazz club lights without letters, blue energy swirling around a stone lion.",
+  bamboo_moon:
+    "A dense bamboo forest at night under a large pale moon, a single cane sword half drawn on a stone, a clean slash of light cutting falling bamboo leaves.",
+  spider_lily_field:
+    "An abandoned European battlefield overgrown with endless red spider lilies, wrecked rusty multi-legged machines, broken train tracks, grey-blue sky.",
+  chess_rainbow_sky:
+    "An impossible fantasy world with gigantic colorful chess pieces standing on the horizon, floating islands and stacked books, vivid pink and cyan sky.",
+  dead_town_sunset:
+    "A barricaded Japanese school gate at blood-orange sunset, abandoned cars and a school bus, torn curtains in the wind, birds circling, no people and no corpses.",
+  valhalla_arena:
+    "A colossal white marble coliseum floating among golden clouds, divine light from above, a cracked arena floor, broken spears and a giant war horn.",
+  thunder_temple:
+    "A gigantic Greek temple on a mountain peak struck by golden and rainbow lightning, dark storm clouds, molten red fire deep below the cliff.",
+  toy_train_coast:
+    "A cute retro steam train running along a miniature-like map of colorful Japanese islands, castles, hot springs and harbors as toy models, blue sky.",
+  live_stage:
+    "A huge live concert stage with electric guitars on stands, a drum kit and microphone stands, no amplifiers or speakers on stage (nothing with brand plates), sweeping starlight beams in pink, blue and gold, a sea of glow sticks.",
+  static_city:
+    "A Japanese city in summer haze, colossal motionless silhouettes standing in thick fog far beyond the buildings, a blue-violet glitch of light in the sky, power lines.",
+  cat_hills:
+    "A comical battlefield of round green hills with two toy-like castles facing each other, small puffy clouds shaped like paw prints, bright flat colors.",
+  summer_yokai_town:
+    "A nostalgic Japanese hillside town on a summer evening, an old capsule toy machine glowing under a giant tree, tiny friendly spirit lights, big thunderhead clouds.",
+  twilight_lake:
+    "An eternal crimson twilight over a still lake, an old thatched house on the shore, floating paper lanterns drifting on the water, red spider lilies.",
+  crimson_moon_palace:
+    "A gothic palace on a cliff under a giant crimson moon, red rose petals and glowing ruby magic in the air, a half-open velvet curtain window.",
+  dark_castle_storm:
+    "A dark fantasy castle in ruins under a violent thunderstorm, a giant stone demon gate with violet fire, heavy metal album mood.",
+  scarlet_harbor:
+    "A futuristic artificial island academy in a night harbor with a long suspension bridge, scarlet flames swirling above the sea, empty golden bullet shells in the air.",
+  ninja_rooftop:
+    "Traditional tiled rooftops at night under a full moon, shuriken and cherry petals in a whirlwind, a scroll unrolling with blank paper, green and purple ninja smoke.",
+  colosseum_dusk:
+    "A medieval fantasy colosseum at dusk with plain flags of many countries, a crown resting on a stone pedestal, crossed sword and shield, glowing clouds.",
+  ancient_village:
+    "An ancient mountain village with straw-roofed houses in a wide green field, a carved white wooden mask on an altar with a bonfire, misty mountains at dawn.",
+  seaside_cafe:
+    "A white retro cafe on a seaside cliff in summer, terrace tables with iced coffee, five flower pots of different colors, turquoise sea and big clouds.",
+  // 3 回目（2026-12-25・残りの作品もの）
+  abyss_pit:
+    "A gigantic circular pit in the middle of an island town, layered cliffs going down into glowing green-gold mist, hanging wooden houses and windmills on the edge.",
+  street_fight_alley:
+    "An empty back-alley fighting spot in a big city at night, wire fence, stacked crates, a pair of worn red fighting gloves on an oil drum, a burst of blue energy light.",
+  cloud_wave_sky:
+    "Huge ocean-like waves made of clouds and shining green light particles in the sky, a small glowing surfboard flying along the wave, coral-like rock towers.",
+  devoured_wasteland:
+    "A ruined Japanese city eaten away with enormous round bite-like holes through the skyscrapers, orange sunset, a huge black mechanical scythe-like weapon stuck in the ground.",
+  derby_turf:
+    "A beautiful horse racing turf course on a sunny afternoon, white rails, flying grass and dust, a golden trophy without engraving in the foreground, grandstand far away.",
+  demon_academy:
+    "A grand black magic academy castle floating over a moonlit lake, a colossal plain ring of dark violet light above the towers, cracked ancient stone throne.",
+  elite_school:
+    "An ultra-modern elite high school campus built on an artificial island, glass buildings, a long corridor in cold evening light, a single white chess king on a desk.",
+  virtual_meadow:
+    "A fantasy virtual world meadow full of colorful flowers, one enormous black tower shield standing alone, soft purple smoke, floating glowing cubes in the sky.",
+  club_feather_fan:
+    "A colorful city nightclub at midnight with laser lights and a DJ booth, a white crane-feather fan lying on the turntable, ancient Chinese paper lanterns hanging above.",
+  mahjong_night:
+    "A green mahjong table under a warm spotlight, the ivory tiles seen only from their blank back side, a tile flying with a trail of lightning, golden sparks.",
+  insect_sky:
+    "A fantasy sky world between land and sea with a rainbow aurora road, medieval castles on cliffs, giant translucent insect wings glowing in the light.",
+  hero_tree:
+    "A colossal divine tree with rainbow-colored roots spreading over a peaceful seaside town and a big bridge, colorful flower petals dancing in light.",
+  atelier_summer:
+    "A sunny summer island with a small hideout cabin full of plants, a big iron cauldron with sparkling liquid, glass bottles and fruits on a table, a quiet lake and ruins.",
+  cosmic_harbor:
+    "A pirate-like wooden and steel sailing ship floating in a colorful cosmic sea of galaxies, a clockwork planet and rings of light behind it.",
+  symphony_ruin:
+    "A ruined grand concert hall with an open broken roof, a black grand piano in moonlight, ribbons of plain light flowing like music, a conductor's baton glowing red.",
+  frozen_blue_world:
+    "A digital world where a modern city is frozen in transparent blue, crystal buildings, a pair of black butterfly wings made of light in the sky.",
+  neon_rail_city:
+    "A cyberpunk Osaka-like entertainment district at night, dense blank neon signs, a sleek bullet train running on an elevated track, steam and red-purple light.",
+  lily_fortress:
+    "A modern girls' academy fortress by the sea at dawn, white lilies blooming in front, a huge futuristic greatsword stuck in the ground, distant strange clouds.",
+  crystal_ruin_city:
+    "A ruined Tokyo-like bay city overgrown with violet crystals, a giant half-built tower, thin red threads of light crossing the dark sky, snow-like glittering dust.",
+  moon_magic_field:
+    "A gigantic full moon low over a silver grass field at night, seven plain colored light rings floating, two huge round-shaped stone puppets facing each other far away.",
+  office_dawn:
+    "A Tokyo business district at dawn seen from a construction rooftop, a loosened necktie and a white helmet on a steel beam, burning red sun between skyscrapers.",
+  necromancer_alley:
+    "A Shinjuku-like night district alley with purple fog, floating blue ghost flames, an ornate old skull-shaped mask on a heap of old books, blank neon signs.",
+  steam_london:
+    "A foggy steampunk London at night divided by a huge wall, clock tower with a blank dial, green glowing spheres floating above the roofs, a vintage black car.",
+  old_storehouse_tools:
+    "An old Kyoto storehouse at dusk with antique tools floating in soft light: a paper umbrella, a mirror, a comb box and a folding fan, falling maple leaves.",
+  door_between_worlds:
+    "An old wooden door standing open between two worlds: a cozy Japanese countryside house room on one side and a bright fantasy forest with a castle on the other.",
+  summoning_tower:
+    "A lone tall stone tower in a starry fantasy forest at night, a huge plain glowing summoning ring on its roof, blue butterflies of light and a dark throne.",
+  noble_manor_night:
+    "A noble European manor garden at night, a silver dagger and a red rose on a stone rail, a black cloak flying on the balcony, cold moonlight.",
+  broom_palace:
+    "A pastel royal palace under a rainbow night sky, a hand-made flying broom with small gadgets leaning on a balcony, floating glowing gemstones.",
+  angel_heaven:
+    "Heaven's golden gate above bright clouds with white feathers falling, a dark cracked gate of the underworld with embers below, dramatic contrast of light and dark.",
+  witch_city:
+    "A gothic European town at night with crooked roofs, a coffin with chains standing on the cobblestone street, purple witchfire, a crescent moon.",
+  peach_river:
+    "A giant shining peach floating on a clear Japanese mountain river, cherry petals, a katana and a small flag without emblem on the shore, a demon island far away.",
+  night_stadium:
+    "A baseball stadium at night under floodlights, a white ball with a comet tail flying over the outfield, a wooden bat on the grass, bright pop colors.",
+  savanna_king:
+    "A golden African savanna at sunrise, a male lion standing on a rock in silhouette, herds of animals far away, dust and warm light, majestic mood.",
+  clear_stream:
+    "A crystal-clear Japanese mountain stream in early summer, sweetfish jumping with water splashes, a fishing rod on a rock, fresh green leaves.",
+  zodiac_shrine:
+    "A festive New Year shrine on a snowy mountain at sunrise, twelve different colored paper lanterns without drawings floating around a red torii gate.",
+  adventure_island:
+    "A bright tropical adventure island with a volcano, palm trees, a stone axe and a skateboard on a jungle path, floating fruits, retro game mood without pixels.",
 };
 
 const jobs = [];
@@ -108,16 +334,24 @@ const code = `async (page) => {
     let status = 'ok';
     let tries = 0;
     try {
-      let sent = false;
-      while (!sent && tries < 4) { tries++; sent = await send(j.prompt); }
-      if (!sent) throw new Error('送信できない');
       const img = page.locator('img[alt="（AI 生成）"]').last();
       const limit = page.getByText(/limit resets|上限に達しました|上限は.*リセット/).first();
-      const hit = await Promise.race([
-        img.waitFor({ timeout: 150000 }).then(() => false),
-        limit.waitFor({ timeout: 150000 }).then(() => true, () => new Promise(() => {})),
-      ]);
-      if (hit) throw new Error('LIMIT: ' + ((await limit.textContent().catch(() => '')) || ''));
+      // 「お手伝いが難しい」と返ることがある（たまたまのことが多い）→ 新しい会話で 1 回だけ送り直す
+      const refuse = page.getByText(/having a hard time fulfilling|can't (create|generate|help)|生成できません|お手伝いできません|お応えできません/).first();
+      const seen = (loc, name) => loc.waitFor({ timeout: 150000 }).then(() => name, () => new Promise(() => {}));
+      let got = '';
+      for (let round = 0; round < 2 && got !== 'img'; round++) {
+        let sent = false;
+        for (let k = 0; k < 4 && !sent; k++) { tries++; sent = await send(j.prompt); }
+        if (!sent) throw new Error('送信できない');
+        got = await Promise.race([
+          img.waitFor({ timeout: 150000 }).then(() => 'img'),
+          seen(limit, 'limit'),
+          seen(refuse, 'refuse'),
+        ]);
+        if (got === 'limit') throw new Error('LIMIT: ' + ((await limit.textContent().catch(() => '')) || ''));
+      }
+      if (got !== 'img') throw new Error('断られた');
       await page.waitForTimeout(1500);
       await img.click();
       await page.waitForTimeout(1500);

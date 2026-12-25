@@ -65,6 +65,7 @@ const esc = (s) =>
 /** 文字の幅（全角 = 1）。大文字の英字は半角でも広い */
 const charWidth = (ch) => {
   if (ch.charCodeAt(0) > 0xff) return 1;
+  if (/[MWmw]/.test(ch)) return 0.95;
   if (/[A-Z@&%]/.test(ch)) return 0.7;
   return ch === " " ? 0.28 : 0.6;
 };
