@@ -38,7 +38,7 @@ function divideRange(range, denom) {
 /**
  * 小数第 1 位までしか無い分母を、抽選の乱数（65536、合う割り方が無ければ 131072）から計算し直す。
  * 内訳（hitSpec）の値は GP で計算し直してあるので使わない。内訳の無い機種の確率にだけ使う。
- * GP の scripts/lib/machine-collector/hit-spec.mjs の refineDenom と同じ。直すときは両方と machine-db.js を直す
+ * GP の scripts/lib/machine-collector/hit-spec.mjs の refineDenom と同じ（直すときは両方直す）
  */
 export function refineDenom(denom) {
   if (!(denom >= 30) || Math.round(denom * 100) % 10 !== 0) return denom;
@@ -126,6 +126,43 @@ export function rushRows(spec) {
   if (isDirectOnly(spec)) return rows.filter(([, v]) => v !== rush.total);
   return rows.length > 1 ? rows : [];
 }
+
+// バナーと機種 DB のカードの色。機種ページのタイプの札と同じ系統
+export const TYPE_COLORS = {
+  ハイミドル: { bg1: "#1a0508", bg2: "#7f1d1d", ac: "#fca5a5" },
+  ミドル: { bg1: "#1c1003", bg2: "#854d0e", ac: "#fde047" },
+  ライトミドル: { bg1: "#03170d", bg2: "#166534", ac: "#86efac" },
+  "ライト(甘デジ)": { bg1: "#06122b", bg2: "#1d4ed8", ac: "#93c5fd" },
+  その他: { bg1: "#0f1020", bg2: "#4338ca", ac: "#c4b5fd" },
+};
+
+/** 先頭の規格（e・P・PA・デカスタ など）と題名に分ける */
+export function splitKind(name) {
+  const m = name.match(/^(デカスタ|激デジ)?\s*(eA|e|PA|PH|P)\s*(?=[^a-z])/);
+  if (!m) return { kind: "", title: name.trim() };
+  return {
+    kind: `${m[1] ?? ""}${m[2]}`,
+    title: name.slice(m[0].length).trim(),
+  };
+}
+
+/**
+ * 機種 DB の一覧（src/machine-db/machine-db.js）でも使う部品を、ブラウザに渡す形にしたもの。
+ * machine-pages.mjs がビルドのときに埋め込む（同じ計算を 2 か所に書かないため）
+ */
+export const CLIENT_HELPERS = [
+  `const round2 = ${round2};`,
+  divideRange,
+  refineDenom,
+  `const denomText = ${denomText};`,
+  `const rateText = ${rateText};`,
+  `const isDirectOnly = ${isDirectOnly};`,
+  entryRate,
+  probabilityOf,
+  rushRows,
+  `const TYPE_COLORS = ${JSON.stringify(TYPE_COLORS)};`,
+  splitKind,
+].join("\n");
 
 function probabilityCard(spec) {
   const { value, rows } = probabilityOf(spec);

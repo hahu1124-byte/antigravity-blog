@@ -11,6 +11,7 @@
  * - 絵を付けるのは有名シリーズだけ（同 series。[機種名の正規表現, 絵の名前] を上から見て最初に合ったもの）。
  *   ほかの機種と、絵のファイルがまだ無いシリーズは、模様だけにする
  * - 出力は src/images/machine-banner/<収集元の番号>.webp。値や絵が変わった機種だけ作り直す（manifest.json に控える）
+ * - 機種 DB の一覧のカードで使う、絵だけの小さい画像も src/images/machine-art/<絵の名前>.webp に作る
  * - メーカーの画像・既存キャラに似せた絵は使わない。背景の絵はオリジナルだけを assets/machine-art に置く
  * - 日本語フォントのある PC で動かしてコミットする（GitHub Actions のビルドではフォントが無く作れない）
  */
@@ -20,6 +21,7 @@ import {
   mkdirSync,
   readFileSync,
   readdirSync,
+  statSync,
   unlinkSync,
   writeFileSync,
 } from "fs";
@@ -27,18 +29,21 @@ import { dirname, join } from "path";
 import { fileURLToPath } from "url";
 import sharp from "sharp";
 import {
+  TYPE_COLORS,
   denomText,
   entryRate,
   machineId,
   probabilityOf,
   refineDenom,
   rushRows,
+  splitKind,
 } from "./build/machine-hit.mjs";
 import { assertCjkFont } from "./lib/og-image.mjs";
 
 const PROJECT_DIR = join(dirname(fileURLToPath(import.meta.url)), "..");
 const OUT_DIR = join(PROJECT_DIR, "src", "images", "machine-banner");
 const ART_DIR = join(PROJECT_DIR, "assets", "machine-art");
+const CARD_ART_DIR = join(PROJECT_DIR, "src", "images", "machine-art");
 const MANIFEST = join(ART_DIR, "banner-manifest.json");
 const SINCE = "2024-01-01";
 // 見た目を変えたら上げる（全部作り直される）
@@ -49,15 +54,6 @@ const W = 1200;
 const H = 630;
 const FONT =
   "Noto Sans CJK JP, Noto Sans JP, Hiragino Sans, Meiryo, Yu Gothic, sans-serif";
-
-// 機種ページのタイプの札と同じ系統の色
-const TYPES = {
-  ハイミドル: { bg1: "#1a0508", bg2: "#7f1d1d", ac: "#fca5a5" },
-  ミドル: { bg1: "#1c1003", bg2: "#854d0e", ac: "#fde047" },
-  ライトミドル: { bg1: "#03170d", bg2: "#166534", ac: "#86efac" },
-  "ライト(甘デジ)": { bg1: "#06122b", bg2: "#1d4ed8", ac: "#93c5fd" },
-  その他: { bg1: "#0f1020", bg2: "#4338ca", ac: "#c4b5fd" },
-};
 
 const esc = (s) =>
   String(s)
@@ -81,16 +77,6 @@ const scriptOf = (ch) => {
   if (/[一-龠々]/.test(ch)) return "漢字";
   return /[A-Za-z0-9.]/.test(ch) ? "英数" : "記号";
 };
-
-/** 先頭の規格（e・P・PA・デカスタ など）と題名に分ける */
-export function splitKind(name) {
-  const m = name.match(/^(デカスタ|激デジ)?\s*(eA|e|PA|PH|P)\s*(?=[^a-z])/);
-  if (!m) return { kind: "", title: name.trim() };
-  return {
-    kind: `${m[1] ?? ""}${m[2]}`,
-    title: name.slice(m[0].length).trim(),
-  };
-}
 
 /**
  * 題名を 1〜2 行に分け、幅に収まるいちばん大きい文字の大きさを決める。
@@ -209,7 +195,7 @@ function patternSvg(ac) {
 }
 
 function bannerSvg(m, hasArt) {
-  const { bg1, bg2, ac } = TYPES[m.type] ?? TYPES["その他"];
+  const { bg1, bg2, ac } = TYPE_COLORS[m.type] ?? TYPE_COLORS["その他"];
   const { kind, title } = splitKind(m.name);
   const lines = layoutTitle(title, W - 128, 124);
   const stats = statsOf(m);
@@ -291,6 +277,21 @@ ${boxes}
 </svg>`;
 }
 
+/** 機種 DB の一覧のカードに敷く、絵だけの小さい画像を作る（元の絵が新しいものだけ） */
+async function exportCardArt() {
+  mkdirSync(CARD_ART_DIR, { recursive: true });
+  for (const f of readdirSync(ART_DIR).filter((f) => f.endsWith(".webp"))) {
+    const out = join(CARD_ART_DIR, f);
+    const source = join(ART_DIR, f);
+    if (existsSync(out) && statSync(out).mtimeMs >= statSync(source).mtimeMs)
+      continue;
+    writeFileSync(
+      out,
+      await sharp(source).resize(720, 378).webp({ quality: 72 }).toBuffer(),
+    );
+  }
+}
+
 async function main() {
   const args = process.argv.slice(2);
   const force = args.includes("--force");
@@ -366,6 +367,7 @@ async function main() {
   };
   // CPU を使い切らないよう、1 枚 1 スレッドで 4 枚ずつ
   sharp.concurrency(1);
+  await exportCardArt();
   let next = 0;
   await Promise.all(
     Array.from({ length: WORKERS }, async () => {

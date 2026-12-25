@@ -14,6 +14,7 @@ import { SITE_URL, escapeHtml } from "./html.mjs";
 import { getUpdatesDataHash, gpHeaderBlock } from "./gp-header.mjs";
 import { assignSlugs, planRedirects } from "./machine-slugs.mjs";
 import {
+  CLIENT_HELPERS,
   MACHINE_HIT_CSS,
   bannerHtml,
   denomText,
@@ -28,6 +29,8 @@ import {
 } from "./machine-hit.mjs";
 
 const BANNER_DIR = join(PROJECT_DIR, "src", "images", "machine-banner");
+const CARD_ART_DIR = join(PROJECT_DIR, "src", "images", "machine-art");
+const ART_INDEX = join(PROJECT_DIR, "assets", "machine-art", "index.json");
 
 // ==========================================
 // 機種SEO個別ページ生成 (/machine-db/[slug]/index.html)
@@ -76,6 +79,13 @@ export function buildMachinePages() {
       ? `/blog/images/machine-banner/${machineId(m)}.webp`
       : null;
 
+  // 一覧のカードに敷く絵。[機種名の正規表現, 絵の名前]（絵のファイルがあるものだけ）
+  const artSeries = existsSync(ART_INDEX)
+    ? JSON.parse(readFileSync(ART_INDEX, "utf-8")).series.filter(([, art]) =>
+        existsSync(join(CARD_ART_DIR, `${art}.webp`)),
+      )
+    : [];
+
   // 入力・テンプレート・環境変数に変化がなければ 1,690 ページ生成を丸ごとスキップ
   const machinesFingerprint = sha(
     [
@@ -84,6 +94,7 @@ export function buildMachinePages() {
       shaFile(join(PROJECT_DIR, "scripts", "build", "machine-slugs.mjs")),
       shaFile(join(PROJECT_DIR, "scripts", "build", "machine-hit.mjs")),
       sha([...bannerIds].sort().join(",")),
+      sha(JSON.stringify(artSeries)),
       shaFile(join(PROJECT_DIR, "scripts", "build", "gp-header.mjs")),
       shaFile(join(PROJECT_DIR, "scripts", "build", "html.mjs")),
       shaFile(join(PROJECT_DIR, "src", "machine-db", "machine-db.js")),
@@ -420,7 +431,16 @@ ${m.yutimeTrigger > 0 ? `<tr><th>発動回転数</th><td>${m.yutimeTrigger} 回�
     const slugArray = JSON.stringify([...slugMap.keys()]);
     jsContent = jsContent.replace(
       /const allSlugs = \[\];\s*\/\*\s*__ALL_SLUGS_PLACEHOLDER__\s*\*\//,
-      `const allSlugs = ${slugArray}`,
+      () => `const allSlugs = ${slugArray}`,
+    );
+    // 一覧のカードは機種ページと同じ部品で描く（確率・突入率の計算と色）。絵はシリーズごと
+    jsContent = jsContent.replace(
+      "/* __MACHINE_HIT_HELPERS__ */",
+      () => CLIENT_HELPERS,
+    );
+    jsContent = jsContent.replace(
+      /const ART_SERIES = \[\];\s*\/\*\s*__ART_SERIES__\s*\*\//,
+      () => `const ART_SERIES = ${JSON.stringify(artSeries)};`,
     );
     writeIfChanged(machineDbJsDst, jsContent);
   }

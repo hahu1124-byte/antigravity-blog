@@ -5,24 +5,55 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>機種データベース | Gravity Portal</title>
-    <link rel="stylesheet" href="machine-db.css?v=5">
+    <link rel="stylesheet" href="machine-db.css?v=6">
 </head>
 
 <body>
     <div id="app">
-        <!-- フィルターバー -->
-        <div class="filter-bar">
-            <div class="filter-row">
-                <div class="filter-group search-group">
-                    <label for="search-input">🔍 機種名検索</label>
-                    <input type="text" id="search-input" placeholder="機種名を入力..." autocomplete="off">
+        <!-- 上に残る 1 行の帯。検索と絞り込みはふだん閉じておき、ボタンで開く -->
+        <div class="search-head">
+            <div class="head-line">
+                <button type="button" id="filter-toggle" class="head-btn" aria-expanded="false"
+                    aria-controls="filter-panel">🔍 検索<span class="wide-only">・絞り込み</span><span id="filter-count"
+                        class="filter-count hidden"></span></button>
+                <select id="sort-select" class="sort-select" aria-label="並び替え">
+                    <option value="release:desc">導入日が新しい順</option>
+                    <option value="release:asc">導入日が古い順</option>
+                    <option value="border:asc">ボーダーが甘い順</option>
+                    <option value="baseProb:asc">大当り確率が軽い順</option>
+                    <option value="baseProb:desc">大当り確率が重い順</option>
+                    <option value="entry:desc">突入率が高い順</option>
+                    <option value="avg:desc">平均獲得が多い順</option>
+                    <option value="name:asc">名前順</option>
+                    <option value="fav:asc">お気に入りを先に</option>
+                    <option value="custom" hidden>表の見出しで並び替え中</option>
+                </select>
+                <div class="view-switch" role="group" aria-label="見た目の切り替え">
+                    <button type="button" id="view-card" aria-pressed="true" title="カードで見る" aria-label="カードで見る">▦<span
+                            class="wide-only"> カード</span></button>
+                    <button type="button" id="view-table" aria-pressed="false" title="表で見る" aria-label="表で見る">☰<span
+                            class="wide-only"> 表</span></button>
                 </div>
+            </div>
+            <div class="filter-panel hidden" id="filter-panel">
+            <label class="search-box">
+                <span class="search-icon" aria-hidden="true">🔍</span>
+                <input type="search" id="search-input" placeholder="機種名で探す（ひらがなでもOK）" autocomplete="off"
+                    enterkeyhint="search" aria-label="機種名で探す">
+            </label>
+            <div class="type-chips" id="type-chips" role="group" aria-label="タイプで絞り込む">
+                <button type="button" data-type="all" class="on">すべて</button>
+                <button type="button" data-type="ハイミドル" class="chip-highmid">ハイミドル</button>
+                <button type="button" data-type="ミドル" class="chip-mid">ミドル</button>
+                <button type="button" data-type="ライトミドル" class="chip-lightmid">ライトミドル</button>
+                <button type="button" data-type="ライト(甘デジ)" class="chip-ama">甘デジ</button>
+                <button type="button" data-type="その他" class="chip-other">その他</button>
+            </div>
+            <div class="filter-grid">
                 <div class="filter-group">
                     <label for="year-filter">年代</label>
                     <select id="year-filter">
-                        <option value="2022" selected>2022年以降</option>
-                        <option value="2024">2024年以降</option>
-                        <option value="2025">2025年以降</option>
+                        <!-- 「◯年以降」は machine-db.js が今年に合わせて作る -->
                         <option value="all">すべて</option>
                     </select>
                 </div>
@@ -30,17 +61,6 @@
                     <label for="maker-filter">メーカー</label>
                     <select id="maker-filter">
                         <option value="all">すべて</option>
-                    </select>
-                </div>
-                <div class="filter-group">
-                    <label for="type-filter">タイプ</label>
-                    <select id="type-filter">
-                        <option value="all">すべて</option>
-                        <option value="ハイミドル">ハイミドル</option>
-                        <option value="ミドル">ミドル</option>
-                        <option value="ライトミドル">ライトミドル</option>
-                        <option value="ライト(甘デジ)">甘デジ</option>
-                        <option value="その他">その他</option>
                     </select>
                 </div>
                 <div class="filter-group">
@@ -52,28 +72,26 @@
                     </select>
                 </div>
             </div>
-            <div class="filter-row filter-tags" id="active-filters"></div>
+            <button type="button" id="filter-done" class="done-btn">この条件で見る</button>
+            </div>
         </div>
-
-        <!-- 統計バー + 列表示切替 -->
+        <!-- タイプの値の正本（上の札と連動。画面には出さない） -->
+        <select id="type-filter" class="hidden" aria-hidden="true" tabindex="-1">
+            <option value="all">すべて</option>
+            <option value="ハイミドル">ハイミドル</option>
+            <option value="ミドル">ミドル</option>
+            <option value="ライトミドル">ライトミドル</option>
+            <option value="ライト(甘デジ)">甘デジ</option>
+            <option value="その他">その他</option>
+        </select>
+        <!-- 件数と、いま効いている条件 -->
         <div class="stats-bar">
-            <div class="stats-left">
-                <span id="machine-count" class="stat-badge">0 機種</span>
-                <span id="filtered-info" class="stat-info"></span>
-                <button id="col-toggle-btn" class="col-toggle-btn" title="表示列の切替">⚙ 列設定</button>
-                <button id="col-reset-btn" class="col-reset-btn" title="列設定を初期状態に戻す">↺ リセット</button>
-                <button id="fav-clear-btn" class="fav-clear-btn" title="お気に入りを一括削除">★ 削除</button>
-            </div>
-            <div class="stats-right">
-                <span id="last-updated" class="stat-date">更新: --</span>
-                <span class="stat-credit">
-                    データ: <a href="https://pachinko-spec.info/" target="_blank" rel="noopener">pachinko-spec.info</a>
-                    / Posted by まつげ
-                </span>
-            </div>
+            <span id="machine-count" class="stat-badge">0 機種</span>
+            <span id="filtered-info" class="stat-info"></span>
+            <div class="filter-tags hidden" id="active-filters"></div>
         </div>
 
-        <!-- 列表示設定パネル -->
+        <!-- 列表示設定パネル（表のときだけ） -->
         <div id="col-settings" class="col-settings hidden">
             <div class="col-settings-inner" id="col-settings-list">
                 <label draggable="true" data-col-order="type"><span class="drag-handle">☰</span><input type="checkbox"
@@ -101,8 +119,11 @@
             </div>
         </div>
 
-        <!-- テーブル -->
-        <div class="table-container">
+        <!-- カード -->
+        <div id="card-list" class="card-list"></div>
+
+        <!-- 表 -->
+        <div class="table-container hidden" id="table-container">
             <div class="table-scroll" id="table-scroll">
                 <table id="machine-table">
                     <thead>
@@ -112,34 +133,50 @@
                     </thead>
                     <tbody id="machine-tbody"></tbody>
                 </table>
-                <div id="no-results" class="hidden">検索結果がありません</div>
-                <div id="loading">⏳ 機種データを読み込み中...</div>
             </div>
             <div class="scroll-indicator" id="scroll-indicator"></div>
         </div>
+        <div id="no-results" class="hidden">条件に合う機種がありません</div>
+        <div id="loading" class="hidden"></div>
 
         <!-- ページング -->
         <div class="paging-bar" id="paging-bar">
-            <button id="prev-btn" class="page-btn page-arrow" disabled>&#8249;</button>
-            <select id="page-select" class="page-select"><option>1 / 1</option></select>
-            <button id="next-btn" class="page-btn page-arrow">&#8250;</button>
-            <select id="per-page" class="per-page-select" title="表示件数">
+            <button id="prev-btn" class="page-btn page-arrow" aria-label="前のページ" disabled>&#8249;</button>
+            <select id="page-select" class="page-select" aria-label="ページ"><option>1 / 1</option></select>
+            <button id="next-btn" class="page-btn page-arrow" aria-label="次のページ">&#8250;</button>
+            <select id="per-page" class="per-page-select" title="表示件数" aria-label="表示件数">
                 <option value="10">10件</option>
                 <option value="20" selected>20件</option>
                 <option value="50">50件</option>
             </select>
         </div>
 
+        <!-- 下の操作と出典 -->
+        <div class="foot-bar">
+            <div class="foot-tools">
+                <button id="col-toggle-btn" class="col-toggle-btn hidden" title="表示列の切替">⚙ 列設定</button>
+                <button id="col-reset-btn" class="col-reset-btn" title="検索・並び替え・列設定を初期状態に戻す">↺ リセット</button>
+                <button id="fav-clear-btn" class="fav-clear-btn" title="お気に入りを一括削除">★ お気に入りを全部外す</button>
+            </div>
+            <div class="stats-right">
+                <span id="last-updated" class="stat-date">更新: --</span>
+                <span class="stat-credit">
+                    データ: <a href="https://pachinko-spec.info/" target="_blank" rel="noopener">pachinko-spec.info</a>
+                    / Posted by まつげ
+                </span>
+            </div>
+        </div>
+
         <!-- 詳細モーダル -->
         <div id="detail-modal" class="modal hidden">
             <div class="modal-backdrop"></div>
             <div class="modal-content">
-                <button class="modal-close" id="modal-close">✕</button>
+                <button class="modal-close" id="modal-close" aria-label="閉じる">✕</button>
                 <div id="modal-body"></div>
             </div>
         </div>
     </div>
-    <script src="machine-db.js?v=6"></script>
+    <script src="machine-db.js?v=7"></script>
     <script>
         // Google Sitelinks Searchbox 対応: ?q= パラメータを検索ボックスに反映
         (function() {
@@ -147,6 +184,8 @@
             if (q) {
                 var el = document.getElementById('search-input');
                 if (el) {
+                    // 名前で来たときは、古い機種も出るように年代の絞り込みを外す
+                    document.getElementById('year-filter').value = 'all';
                     el.value = q;
                     el.dispatchEvent(new Event('input', { bubbles: true }));
                 }

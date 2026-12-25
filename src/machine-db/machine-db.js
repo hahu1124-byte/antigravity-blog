@@ -8,6 +8,15 @@
     const NEW_DAYS = 7;
     const NOW_MS = Date.now();
 
+    // 機種ページと同じ部品（確率・突入率の内訳、タイプの色、名前の分け方）。
+    // 中身は scripts/build/machine-hit.mjs の CLIENT_HELPERS で、ビルドのときに入る
+    /* __MACHINE_HIT_HELPERS__ */
+
+    // カードに敷く絵。[機種名の正規表現, 絵の名前]（ビルドのときに assets/machine-art/index.json から入る）
+    const ART_SERIES = []; /* __ART_SERIES__ */
+    const ART_RULES = ART_SERIES.map(([pattern, art]) => [new RegExp(pattern), art]);
+    const ART_BASE = '/blog/images/machine-art/';
+
     function isNewMachine(createdAt) {
         if (!createdAt) return false;
         return (NOW_MS - new Date(createdAt).getTime()) < NEW_DAYS * 86400000;
@@ -27,6 +36,13 @@
     let perPage = 20;
     let sortKey = 'release';
     let sortDir = 'desc';
+
+    // 見た目（card: バナー型のカード / table: 列を選べる表）。選んだ方を覚えておく
+    const VIEW_STORAGE_KEY = 'machinedb_view';
+    let view = 'card';
+    try {
+        if (localStorage.getItem(VIEW_STORAGE_KEY) === 'table') view = 'table';
+    } catch { /* localStorage 不可 */ }
 
     // お気に入り管理
     let favoriteNames = new Set();
@@ -162,13 +178,30 @@
     const colSettings = $('col-settings');
     const colSettingsList = $('col-settings-list');
     const headerRow = $('header-row');
+    const cardList = $('card-list');
+    const tableContainer = $('table-container');
+    const typeChips = $('type-chips');
+    const filterToggle = $('filter-toggle');
+    const filterPanel = $('filter-panel');
+    const filterCount = $('filter-count');
+    const sortSelect = $('sort-select');
+    const viewCardBtn = $('view-card');
+    const viewTableBtn = $('view-table');
+
+    // 年代は、今年の 2 年前以降を基本にする（2026 年なら 2024 年以降。年が変われば自動で 1 年ずつ進む）
+    const THIS_YEAR = new Date().getFullYear();
+    const DEFAULT_YEAR = String(THIS_YEAR - 2);
+    yearFilter.innerHTML = [0, 1, 2, 3, 5]
+        .map(ago => `<option value="${THIS_YEAR - ago}">${THIS_YEAR - ago}年以降</option>`)
+        .join('') + '<option value="all">すべて</option>';
+    yearFilter.value = DEFAULT_YEAR;
 
     async function loadData() {
         try {
             const PAGE = 1000;
             // formerNames: 改名前の名前（extra_data.formerNames）。お気に入りを旧名でも引くために読む
             // name_kana: 機種名の読み（カタカナ・空白なし）。漢字の機種名をひらがなで引くために読む
-            const SELECT = 'name,type,prob,base_probability,border_equiv,rb,yutime_trigger,yutime_spins,avg_chain,avg_acquired,entry_rate,real_cont_rate,rush_rate,aliases,name_kana,release_date,maker,source_url,updated_at,created_at,formerNames:extra_data->formerNames,hitStatus:hit_spec->>status,hitTotal:hit_spec->total,hitZugara:hit_spec->zugara,hitCharge:hit_spec->charge,hitPublished:hit_spec->>published,hitSudden:hit_spec->rush->sudden,hitRushText:hit_spec->rushText->>value,hitSpecials:hit_spec->specials';
+            const SELECT = 'name,type,prob,base_probability,border_equiv,rb,yutime_trigger,yutime_spins,avg_chain,avg_chain_calc,avg_acquired,entry_rate,real_cont_rate,rush_rate,aliases,name_kana,release_date,maker,source_url,updated_at,created_at,formerNames:extra_data->formerNames,hitStatus:hit_spec->>status,hitTotal:hit_spec->total,hitZugara:hit_spec->zugara,hitCharge:hit_spec->charge,hitPublished:hit_spec->>published,hitRush:hit_spec->rush,hitJitan:hit_spec->jitan,hitEntryBasis:hit_spec->>entryBasis,hitSuddenRush:hit_spec->suddenRush,hitRushText:hit_spec->rushText,hitSpecials:hit_spec->specials';
             const HEADERS = { 'apikey': SUPABASE_KEY, 'Authorization': `Bearer ${SUPABASE_KEY}` };
             const allRows = [];
             for (let offset = 0; ; offset += PAGE) {
@@ -180,25 +213,27 @@
                 allRows.push(...rows);
                 if (rows.length < PAGE) break;
             }
-            allMachines = allRows.map(row => ({
+            allMachines = allRows.map(row => {
+              const hitSpec = toHitSpec(row);
+              return {
                 name: row.name,
                 type: row.type || '',
+                hitSpec,
                 prob: Number(row.prob) || 0,
-                baseProbability: headDenom(row),
+                // 機種ページの見出しと同じ値。内訳の無い機種は、元の値を第 2 位まで計算し直す
+                baseProbability: probabilityOf(hitSpec)?.value || refineDenom(Number(row.base_probability) || 0),
                 borderEquiv: Number(row.border_equiv) || 0,
                 rb: Number(row.rb) || 0,
                 yutimeTrigger: row.yutime_trigger || 0,
                 yutimeSpins: row.yutime_spins || 0,
-                avgChain: Number(row.avg_chain) || 0,
+                // 機種ページと同じく、突入率から計算した値を先に使う。突入率を確かめている途中の機種は出さない
+                avgChain: row.hitStatus === 'review' ? 0 : Number(row.avg_chain_calc) || Number(row.avg_chain) || 0,
                 avgAcquired: Number(row.avg_acquired) || 0,
-                entryRate: Number(row.entry_rate) || 0,
+                entryRate: entryRate(hitSpec) ?? (Number(row.entry_rate) || 0),
                 // 突入率の内訳を確かめている途中の機種（hit_spec.status が review）は「確認中」と出す
                 entryUnderReview: row.hitStatus === 'review',
                 // 突入率で表せない機種（CZ 経由など）の短い文
-                rushText: row.hitStatus === 'review' ? '' : row.hitRushText || '',
-                // 図柄揃いとチャージを分けられる機種だけ入る
-                zugara: row.hitCharge ? Number(row.hitZugara) || 0 : 0,
-                charge: Number(row.hitCharge) || 0,
+                rushText: row.hitStatus === 'review' ? '' : row.hitRushText?.value || '',
                 specials: Array.isArray(row.hitSpecials) ? row.hitSpecials : [],
                 realContRate: Number(row.real_cont_rate) || 0,
                 rushRate: Number(row.rush_rate) || 0,
@@ -211,7 +246,8 @@
                 // 機種名と別名・読みを正規化して 1 本につないだ検索キー（入力のたびに作り直さない）
                 searchKey: [row.name, ...(Array.isArray(row.aliases) ? row.aliases : []), row.name_kana || ''].map(normalizeSearch).join('\n'),
                 kanaKey: normalizeSearch(row.name_kana || ''),
-            }));
+              };
+            });
             // 最終更新日時（updated_atの最大値）
             const maxUpdated = allRows.reduce((max, r) => (!r.updated_at ? max : (!max || r.updated_at > max ? r.updated_at : max)), null);
             if (maxUpdated && lastUpdated) {
@@ -219,11 +255,38 @@
                 lastUpdated.textContent = `更新: ${d.toLocaleDateString('ja-JP')} ${d.toLocaleTimeString('ja-JP', { hour: '2-digit', minute: '2-digit' })}`;
             }
             buildMakerOptions();
-            loading.classList.add('hidden');
             applyFilters();
         } catch (e) {
+            loadFailed = true;
+            cardList.innerHTML = '';
+            loading.classList.remove('hidden');
             loading.textContent = `❌ データ読込エラー: ${e.message}`;
         }
+        loadSlugs();
+    }
+
+    // 機種名 → 機種ページの住所。無くても一覧は使えるので、失敗したら名前から推測する（findSlug）
+    let slugMap = {};
+    async function loadSlugs() {
+        try {
+            const res = await fetch('slug-map.json');
+            if (res.ok) slugMap = await res.json();
+        } catch { /* 推測に任せる */ }
+    }
+
+    // DB の hit_spec のうち、一覧で使う分だけを機種ページと同じ形に戻す
+    function toHitSpec(row) {
+        return {
+            status: row.hitStatus,
+            total: Number(row.hitTotal) || 0,
+            zugara: Number(row.hitZugara) || 0,
+            charge: Number(row.hitCharge) || 0,
+            published: row.hitPublished,
+            rush: row.hitRush,
+            jitan: row.hitJitan,
+            entryBasis: row.hitEntryBasis,
+            suddenRush: Number(row.hitSuddenRush) || 0,
+        };
     }
 
     function buildMakerOptions() {
@@ -269,8 +332,25 @@
         updateActiveFilterTags();
     }
 
+    // 値が無いと 0 になる並び替えの項目。値の無い機種は、昇順でも降順でも最後に回す
+    const SORT_VALUES = {
+        baseProb: m => m.baseProbability,
+        border: m => m.borderEquiv,
+        rb: m => m.rb,
+        chain: m => m.avgChain,
+        avg: m => m.avgAcquired,
+        entry: m => entrySortValue(m),
+        cont: m => m.realContRate,
+        release: m => (m.releaseDate ? 1 : 0),
+    };
+
     function applySorting() {
+        const valueOf = SORT_VALUES[sortKey];
         filteredMachines.sort((a, b) => {
+            if (valueOf) {
+                const gap = Number(valueOf(b) > 0) - Number(valueOf(a) > 0);
+                if (gap !== 0) return gap;
+            }
             let cmp = 0;
             switch (sortKey) {
                 case 'fav': {
@@ -300,42 +380,6 @@
         });
     }
 
-    function denomText(denom) {
-        return '1/' + Number(denom).toFixed(2);
-    }
-
-    // 分母を「range ÷ 整数」で表し、第 1 位まで同じになる値を第 2 位まで返す。無ければ null
-    function divideRange(range, denom) {
-        const near = Math.round(range / denom);
-        // 99.9 は 65536 ÷ 656 = 99.902。末尾の 0 を省いて書いた値なので、99.90 のままが正しい
-        if (Math.abs(range / near - denom) < 0.005) return denom;
-        const values = [near, near + 1, near - 1].filter(hits => hits > 0).map(hits => range / hits);
-        const tenths = Math.round(denom * 10);
-        const cut = values.find(v => Math.floor(v * 10 + 1e-6) === tenths);
-        if (cut) {
-            // 98.997 を 99.00 にすると第 1 位が変わるので、そのときは切り捨てて 98.99 にする
-            const rounded = Math.round(cut * 100) / 100;
-            return Math.floor(rounded * 10 + 1e-6) === tenths ? rounded : Math.floor(cut * 100) / 100;
-        }
-        if (Number.isInteger(denom)) return null;
-        const near10 = values.find(v => Math.round(v * 10) === tenths);
-        return near10 ? Math.round(near10 * 100) / 100 : null;
-    }
-
-    // 第 1 位までしか無い分母を、抽選の乱数（65536、合う割り方が無ければ 131072）から計算し直す（249.1 → 249.19）。
-    // 内訳のある機種の値は計算し直してあるので、内訳の無い機種にだけ使う。
-    // scripts/build/machine-hit.mjs の refineDenom と同じ（直すときは両方直す）
-    function refineDenom(denom) {
-        if (!(denom >= 30) || Math.round(denom * 100) % 10 !== 0) return denom;
-        return divideRange(65536, denom) ?? divideRange(131072, denom) ?? denom;
-    }
-
-    // 一覧と詳細に出す大当り確率。機種ページの見出し（machine-hit.mjs の probabilityOf）と同じ値にする
-    function headDenom(row) {
-        const isZugara = row.hitStatus !== 'review' && (row.hitPublished === 'zugara' || row.hitSudden > 0);
-        return Number(isZugara && row.hitZugara ? row.hitZugara : row.hitTotal) || refineDenom(Number(row.base_probability) || 0);
-    }
-
     // 「確認中」の機種は、間違った値で並べず、値の無い機種と同じ扱いにする
     function entrySortValue(m) {
         return m.entryUnderReview ? 0 : m.entryRate || 0;
@@ -348,7 +392,17 @@
 
     // 機種名カラム幅の永続化
     const NAME_COL_WIDTH_KEY = 'machineDB_nameColWidth';
-    let nameColWidth = parseInt(localStorage.getItem(NAME_COL_WIDTH_KEY)) || 0;
+    let nameColWidth = 0;
+    try {
+        nameColWidth = parseInt(localStorage.getItem(NAME_COL_WIDTH_KEY)) || 0;
+    } catch { /* localStorage 不可（記憶を禁止した端末・アプリ内の表示）。ここで止まると一覧が出ない */ }
+
+    function saveNameColWidth() {
+        try {
+            if (nameColWidth) localStorage.setItem(NAME_COL_WIDTH_KEY, nameColWidth);
+            else localStorage.removeItem(NAME_COL_WIDTH_KEY);
+        } catch { /* 無視 */ }
+    }
     let isResizing = false; // リサイズ中フラグ（ソート発火防止用）
 
     function applyNameColWidth(w) {
@@ -382,6 +436,7 @@
                 const key = th.dataset.sort;
                 if (sortKey === key) sortDir = sortDir === 'asc' ? 'desc' : 'asc';
                 else { sortKey = key; sortDir = 'asc'; }
+                syncSortSelect();
                 applySorting();
                 renderHeader();
                 renderTable();
@@ -414,7 +469,7 @@
                     handle.classList.remove('active');
                     document.body.style.cursor = '';
                     document.body.style.userSelect = '';
-                    if (nameColWidth) localStorage.setItem(NAME_COL_WIDTH_KEY, nameColWidth);
+                    saveNameColWidth();
                     // clickイベントが発火するのを防ぐため遅延リセット
                     requestAnimationFrame(() => { isResizing = false; });
                 }
@@ -442,7 +497,7 @@
                     document.removeEventListener('touchmove', onTouchMove);
                     document.removeEventListener('touchend', onTouchEnd);
                     handle.classList.remove('active');
-                    if (nameColWidth) localStorage.setItem(NAME_COL_WIDTH_KEY, nameColWidth);
+                    saveNameColWidth();
                     requestAnimationFrame(() => { isResizing = false; });
                 }
                 document.addEventListener('touchmove', onTouchMove, { passive: false });
@@ -454,12 +509,77 @@
         if (nameColWidth) applyNameColWidth(nameColWidth);
     }
 
+    // カード 1 枚（機種ページのバナーと同じ見た目を、文字と絵で組み立てる）
+    function cardHtml(m, index) {
+        const colors = TYPE_COLORS[m.type] ?? TYPE_COLORS['その他'];
+        const { kind, title } = splitKind(m.name);
+        const art = ART_RULES.find(([re]) => re.test(m.name))?.[1];
+        const [year, month] = (m.releaseDate || '').split('-');
+        const info = [m.maker, year && month ? `${year}年${Number(month)}月` : ''].filter(Boolean).join('　');
+        const typeLabel = m.type === 'ライト(甘デジ)' ? '甘デジ' : m.type;
+        const fav = isFavorite(m);
+        const attrs = index === null ? '' : ` data-index="${index}" role="button" tabindex="0" aria-label="${esc(m.name)}の詳細を開く"`;
+        return `<article class="mcard${art ? ' has-art' : ''}"${attrs} style="--bg1:${colors.bg1};--bg2:${colors.bg2};--ac:${colors.ac}">
+            ${art ? `<img class="mcard-art" src="${ART_BASE}${art}.webp" alt="" loading="lazy" decoding="async">` : ''}
+            <div class="mcard-top">
+                ${kind ? `<span class="mcard-kind">${esc(kind)}</span>` : ''}
+                ${typeLabel ? `<span class="mcard-type">${esc(typeLabel)}</span>` : ''}
+                <span class="mcard-info">${esc(info)}</span>
+                ${isNewMachine(m.createdAt) ? '<span class="new-badge">NEW</span>' : ''}
+                <button type="button" class="fav-btn${fav ? ' fav-active' : ''}" data-name="${esc(m.name)}" title="お気に入り" aria-label="お気に入り">${fav ? '★' : '☆'}</button>
+            </div>
+            <h2 class="mcard-title${title.length > 24 ? ' is-long' : ''}">${esc(title)}</h2>
+            <div class="mcard-stats">${probabilityBox(m)}${rushBox(m)}</div>
+            <div class="mcard-chips">${cardChips(m)}</div>
+        </article>`;
+    }
+
+    function statBox(label, value, rows, cls = '') {
+        return `<div class="mcard-stat"><span class="mcard-label">${label}</span><b class="${cls}">${value}</b>${rows.map(([k, v]) => `<span class="mcard-row"><span>${k}</span><span>${v}</span></span>`).join('')}</div>`;
+    }
+
+    function probabilityBox(m) {
+        const rows = probabilityOf(m.hitSpec)?.rows ?? [];
+        return statBox('大当り確率', m.baseProbability > 0 ? denomText(m.baseProbability) : '—', rows.map(([k, v]) => [k, denomText(v)]));
+    }
+
+    function rushBox(m) {
+        if (m.entryUnderReview) return statBox('RUSH突入率', '確認中', [], 'is-wait');
+        if (m.rushText) return statBox('RUSHへの入り方', esc(m.rushText), [], 'is-text');
+        const rate = entryRate(m.hitSpec);
+        if (rate === null) return statBox('RUSH突入率', m.entryRate > 0 ? rateText(m.entryRate) : '—', []);
+        return statBox('RUSH突入率', rateText(rate), rushRows(m.hitSpec).slice(0, 2).map(([k, v]) => [k, rateText(v)]));
+    }
+
+    // カードの下に並べる短い札（値のあるものだけ）
+    function cardChips(m) {
+        const chips = [];
+        if (m.borderEquiv > 0) chips.push(`<span class="${getBorderClass(m.borderEquiv)}">ボーダー <b>${m.borderEquiv.toFixed(2)}</b></span>`);
+        if (m.avgAcquired > 0) chips.push(`<span>平均 <b>${Math.round(m.avgAcquired).toLocaleString('ja-JP')}玉</b></span>`);
+        if (m.yutimeTrigger > 0) chips.push(`<span>遊タイム <b>${m.yutimeTrigger}</b></span>`);
+        const special = m.specials.find(s => s.spins > 0 && s.denom > 1);
+        if (special) chips.push(`<span class="chip-special">⚡ ${esc(special.name)} <b>${special.spins}回転</b></span>`);
+        return chips.join('');
+    }
+
+    // 読み込み中に出す、カードの形の下敷き
+    let loadFailed = false;
+    function showSkeleton() {
+        if (loadFailed) return; // 失敗の知らせを消さない
+        cardList.innerHTML = '<div class="mcard is-loading" aria-hidden="true"></div>'.repeat(6);
+        loading.classList.toggle('hidden', view === 'card');
+        loading.textContent = '⏳ 機種データを読み込み中...';
+    }
+
     function renderTable() {
         const start = (currentPage - 1) * perPage;
         const end = Math.min(start + perPage, filteredMachines.length);
         const pageData = filteredMachines.slice(start, end);
-        if (pageData.length === 0) { tbody.innerHTML = ''; noResults.classList.remove('hidden'); return; }
-        noResults.classList.add('hidden');
+        if (allMachines.length === 0) { showSkeleton(); return; }
+        loading.classList.add('hidden');
+        noResults.classList.toggle('hidden', pageData.length > 0);
+        cardList.innerHTML = view === 'card' ? pageData.map((m, i) => cardHtml(m, start + i)).join('') : '';
+        if (pageData.length === 0 || view === 'card') { tbody.innerHTML = ''; updatePaging(); return; }
 
         const v = columnVisibility;
         const html = pageData.map((m, i) => {
@@ -518,7 +638,7 @@
             if (cont > 0) return `<span class="entry-badge entry-full">100% / ${cont}%</span>`;
             return `<span class="entry-badge entry-full">100%</span>`;
         }
-        return `<span class="entry-badge">${entry}%</span>`;
+        return `<span class="entry-badge">${rateText(entry)}</span>`;
     }
 
     function formatContRate(m) {
@@ -540,7 +660,7 @@
         return border <= 17.5 ? 'border-easy' : border <= 20 ? 'border-normal' : 'border-hard';
     }
 
-    function esc(str) { const d = document.createElement('div'); d.textContent = str || ''; return d.innerHTML; }
+    function esc(str) { const d = document.createElement('div'); d.textContent = str || ''; return d.innerHTML.replace(/"/g, '&quot;'); }
 
     function updateStats() {
         machineCount.textContent = `${filteredMachines.length} 機種`;
@@ -559,16 +679,25 @@
     }
 
     function updateActiveFilterTags() {
+        // タイプの札と、検索ボタンに付ける条件の数も合わせる（年代は、基本のままなら数えない）
+        typeChips.querySelectorAll('button').forEach(b => {
+            b.classList.toggle('on', b.dataset.type === typeFilter.value);
+            b.setAttribute('aria-pressed', String(b.dataset.type === typeFilter.value));
+        });
+        const used = [searchInput.value.trim() !== '', typeFilter.value !== 'all', yearFilter.value !== DEFAULT_YEAR, makerFilter.value !== 'all', yutimeFilter.value !== 'all'].filter(Boolean).length;
+        filterCount.textContent = used || '';
+        filterCount.classList.toggle('hidden', used === 0);
+
         const tags = [];
         const search = searchInput.value.trim();
         if (search) tags.push({ label: `検索: "${search}"`, action: () => { searchInput.value = ''; applyFilters(); } });
-        if (typeFilter.value !== 'all') tags.push({ label: `タイプ: ${typeFilter.options[typeFilter.selectedIndex].text}`, action: () => { typeFilter.value = 'all'; applyFilters(); } });
+        if (typeFilter.value !== 'all') tags.push({ label: typeFilter.options[typeFilter.selectedIndex].text, action: () => { typeFilter.value = 'all'; applyFilters(); } });
         if (yutimeFilter.value !== 'all') tags.push({ label: yutimeFilter.value === 'yes' ? '遊タイム搭載' : '遊タイム非搭載', action: () => { yutimeFilter.value = 'all'; applyFilters(); } });
         if (yearFilter.value !== 'all') tags.push({ label: yearFilter.value + '年以降', action: () => { yearFilter.value = 'all'; applyFilters(); } });
         if (makerFilter.value !== 'all') tags.push({ label: 'メーカー: ' + makerFilter.value, action: () => { makerFilter.value = 'all'; applyFilters(); } });
         if (tags.length === 0) { activeFilters.classList.add('hidden'); return; }
         activeFilters.classList.remove('hidden');
-        activeFilters.innerHTML = tags.map((t, i) => `<span class="filter-tag" data-idx="${i}">${t.label} <span class="tag-close">✕</span></span>`).join('');
+        activeFilters.innerHTML = tags.map((t, i) => `<button type="button" class="filter-tag" data-idx="${i}">${esc(t.label)} <span class="tag-close">✕</span></button>`).join('');
         activeFilters.querySelectorAll('.filter-tag').forEach(el => el.addEventListener('click', () => tags[parseInt(el.dataset.idx)]?.action()));
     }
 
@@ -654,7 +783,6 @@
         if (!label) return;
         e.preventDefault();
         touchDragEl = label;
-        touchStartY = e.touches[0].clientY;
         label.classList.add('touch-dragging');
     }, { passive: false });
 
@@ -711,14 +839,15 @@
             searchInput.value = '';
             typeFilter.value = 'all';
             yutimeFilter.value = 'all';
-            yearFilter.value = '2022';
+            yearFilter.value = DEFAULT_YEAR;
             makerFilter.value = 'all';
             sortKey = 'release';
             sortDir = 'desc';
+            syncSortSelect();
             currentPage = 1;
             // 機種名カラム幅もリセット
             nameColWidth = 0;
-            localStorage.removeItem(NAME_COL_WIDTH_KEY);
+            saveNameColWidth();
             document.querySelectorAll('thead th:nth-child(2), .machine-name').forEach(el => {
                 el.style.width = '';
                 el.style.minWidth = '';
@@ -759,33 +888,31 @@
 
     function showDetail(machine) {
         const m = machine;
-        const slug = m.slug || findSlug(m.name);
-        const seoLink = slug ? `<a href="https://antigravity-portal.com/machine-db/${slug}/" class="modal-link modal-link-seo" target="_blank" rel="noopener">📊 詳細スペックと自前ボーダーを見る →</a>` : '';
+        const slug = slugMap[m.name] || findSlug(m.name);
+        const seoLink = slug ? `<a href="https://antigravity-portal.com/machine-db/${encodeURIComponent(slug)}/" class="modal-link modal-link-seo" target="_blank" rel="noopener">機種ページを見る（内訳・特殊な状態・公式PV）→</a>` : '';
         modalBody.innerHTML = `
-            <h2 class="modal-title">${esc(m.name)}</h2>
-            <div class="modal-type"><span class="type-badge ${getTypeClass(m.type)}">${esc(m.type || '不明')}</span>${m.maker ? ' <span class="modal-maker">' + esc(m.maker) + '</span>' : ''}</div>
+            ${cardHtml(m, null)}
+            ${seoLink}
             <div class="modal-specs">
-                <div class="spec-card"><div class="spec-label">大当り確率</div><div class="spec-value">${m.baseProbability > 0 ? denomText(m.baseProbability) : '—'}</div></div>
-                ${m.charge > 0 ? `<div class="spec-card"><div class="spec-label">図柄揃い</div><div class="spec-value">1/${m.zugara.toFixed(2)}</div></div>
-                <div class="spec-card"><div class="spec-label">チャージ</div><div class="spec-value">1/${m.charge.toFixed(2)}</div></div>` : ''}
                 <div class="spec-card"><div class="spec-label">トータル確率</div><div class="spec-value">1/${m.prob}</div></div>
                 <div class="spec-card"><div class="spec-label">等価ボーダー（4円・250玉あたり）</div><div class="spec-value ${getBorderClass(m.borderEquiv)}">${m.borderEquiv > 0 ? m.borderEquiv.toFixed(2) + ' 回転' : '—'}</div></div>
                 <div class="spec-card"><div class="spec-label">想定1R出玉</div><div class="spec-value">${m.rb > 0 ? m.rb.toFixed(0) + ' 玉' : '—'}</div></div>
-                <div class="spec-card"><div class="spec-label">平均連荘</div><div class="spec-value">${m.avgChain > 0 ? m.avgChain.toFixed(2) + ' 連' : '—'}</div></div>
+                <div class="spec-card"><div class="spec-label">平均連荘（目安）</div><div class="spec-value">${m.avgChain > 0 ? m.avgChain.toFixed(2) + ' 連' : '—'}</div></div>
                 <div class="spec-card"><div class="spec-label">平均獲得</div><div class="spec-value">${m.avgAcquired > 0 ? m.avgAcquired.toFixed(0) + ' 玉' : '—'}</div></div>
-                <div class="spec-card"><div class="spec-label">突入率</div><div class="spec-value">${formatEntryRate(m) || '—'}</div></div>
-                <div class="spec-card"><div class="spec-label">継続率(継続)</div><div class="spec-value">${formatContRate(m) || '—'}</div></div>
+                <div class="spec-card"><div class="spec-label">実質継続率</div><div class="spec-value">${formatContRate(m) || '—'}</div></div>
                 <div class="spec-card"><div class="spec-label">遊タイム</div><div class="spec-value">${m.yutimeTrigger > 0 ? m.yutimeTrigger + (m.yutimeSpins > 0 && m.yutimeSpins < 9999 ? ' / ' + m.yutimeSpins : m.yutimeSpins >= 9999 ? ' / 実質次回' : '') : '非搭載'}</div></div>
                 <div class="spec-card"><div class="spec-label">導入日</div><div class="spec-value">${m.releaseDate || '未定'}</div></div>
                 ${m.specials.map(s => `<div class="spec-card"><div class="spec-label">⚡ ${esc(s.name)}</div><div class="spec-value">${[s.denom > 1 ? '1/' + Number(s.denom).toFixed(2) : '', s.spins ? s.spins + '回転' : ''].filter(Boolean).join('・') || '詳細ページへ'}</div></div>`).join('\n                ')}
             </div>
-            ${seoLink}
             ${m.sourceUrl ? `<a href="${m.sourceUrl}" target="_blank" rel="noopener" class="modal-link">🔗 データ元を見る →</a>` : ''}
         `;
         modal.classList.remove('hidden');
     }
 
-    function hideDetail() { modal.classList.add('hidden'); }
+    function hideDetail() {
+        modal.classList.add('hidden');
+        modalBody.innerHTML = '';
+    }
 
     searchInput.addEventListener('input', debounce(applyFilters, 200));
     typeFilter.addEventListener('change', applyFilters);
@@ -793,30 +920,103 @@
     yearFilter.addEventListener('change', applyFilters);
     makerFilter.addEventListener('change', applyFilters);
 
-    prevBtn.addEventListener('click', () => { if (currentPage > 1) { currentPage--; renderTable(); } });
-    nextBtn.addEventListener('click', () => { if (currentPage < Math.ceil(filteredMachines.length / perPage)) { currentPage++; renderTable(); } });
-    pageSelect.addEventListener('change', () => { currentPage = parseInt(pageSelect.value); renderTable(); });
-    perPageSelect.addEventListener('change', () => { perPage = parseInt(perPageSelect.value); currentPage = 1; renderTable(); });
-    tbody.addEventListener('click', (e) => { if (e.target.closest('.fav-btn, .fav-cell')) return; const row = e.target.closest('tr'); if (row?.dataset.index !== undefined) showDetail(filteredMachines[parseInt(row.dataset.index)]); });
+    // タイプの札
+    typeChips.addEventListener('click', (e) => {
+        const chip = e.target.closest('button[data-type]');
+        if (!chip) return;
+        typeFilter.value = chip.dataset.type;
+        applyFilters();
+    });
+
+    // 検索と絞り込みの開け閉め。最初は閉じておく
+    function setFilterOpen(isOpen) {
+        filterPanel.classList.toggle('hidden', !isOpen);
+        filterToggle.setAttribute('aria-expanded', String(isOpen));
+        // マウスの端末ではすぐ打てるようにする（スマホは、開いただけでキーボードが出ると邪魔なのでしない）
+        if (isOpen && window.matchMedia?.('(hover: hover)').matches) searchInput.focus();
+    }
+    filterToggle.addEventListener('click', () => setFilterOpen(filterPanel.classList.contains('hidden')));
+    $('filter-done').addEventListener('click', () => { setFilterOpen(false); window.scrollTo({ top: 0 }); });
+    searchInput.addEventListener('keydown', (e) => {
+        if (e.key !== 'Enter' || e.isComposing) return; // 変換の確定では閉じない
+        applyFilters();
+        searchInput.blur();
+        setFilterOpen(false);
+    });
+
+    // 並び替え。表の見出しで選んだ並びが一覧に無いときは「表の見出しで並び替え中」にする
+    function syncSortSelect() {
+        const value = `${sortKey}:${sortDir}`;
+        sortSelect.value = [...sortSelect.options].some(o => o.value === value) ? value : 'custom';
+    }
+    sortSelect.addEventListener('change', () => {
+        if (sortSelect.value === 'custom') return;
+        [sortKey, sortDir] = sortSelect.value.split(':');
+        currentPage = 1;
+        applySorting();
+        renderHeader();
+        renderTable();
+    });
+
+    // カードと表の切り替え
+    function applyView() {
+        const isCard = view === 'card';
+        cardList.classList.toggle('hidden', !isCard);
+        tableContainer.classList.toggle('hidden', isCard);
+        colToggleBtn.classList.toggle('hidden', isCard);
+        if (isCard) colSettings.classList.add('hidden');
+        viewCardBtn.setAttribute('aria-pressed', String(isCard));
+        viewTableBtn.setAttribute('aria-pressed', String(!isCard));
+    }
+    function setView(next) {
+        view = next;
+        try { localStorage.setItem(VIEW_STORAGE_KEY, next); } catch { /* 無視 */ }
+        applyView();
+        renderTable();
+    }
+    viewCardBtn.addEventListener('click', () => setView('card'));
+    viewTableBtn.addEventListener('click', () => setView('table'));
+
+    // ページを替えたら、一覧の先頭から見せる
+    function goToPage(page) {
+        currentPage = page;
+        renderTable();
+        window.scrollTo({ top: 0 });
+    }
+    prevBtn.addEventListener('click', () => { if (currentPage > 1) goToPage(currentPage - 1); });
+    nextBtn.addEventListener('click', () => { if (currentPage < Math.ceil(filteredMachines.length / perPage)) goToPage(currentPage + 1); });
+    pageSelect.addEventListener('change', () => goToPage(parseInt(pageSelect.value)));
+    perPageSelect.addEventListener('change', () => { perPage = parseInt(perPageSelect.value); goToPage(1); });
+
+    // 行・カードを押すと詳細を開く（★は別の動き）
+    function openFrom(target) {
+        if (target.closest('.fav-btn, .fav-cell')) return;
+        const index = target.closest('[data-index]')?.dataset.index;
+        if (index !== undefined) showDetail(filteredMachines[parseInt(index)]);
+    }
+    tbody.addEventListener('click', (e) => openFrom(e.target));
+    cardList.addEventListener('click', (e) => openFrom(e.target));
+    cardList.addEventListener('keydown', (e) => {
+        if ((e.key !== 'Enter' && e.key !== ' ') || !e.target.matches('.mcard')) return;
+        e.preventDefault();
+        openFrom(e.target);
+    });
     modalClose.addEventListener('click', hideDetail);
     modal.querySelector('.modal-backdrop').addEventListener('click', hideDetail);
     document.addEventListener('keydown', (e) => { if (e.key === 'Escape') hideDetail(); });
 
     function debounce(fn, ms) { let t; return (...a) => { clearTimeout(t); t = setTimeout(() => fn(...a), ms); }; }
 
+    applyView();
     applyColumnVisibility();
     loadData();
 
-    // ★ボタンクリックイベント（イベント委譲）
-    tbody.addEventListener('click', (e) => {
+    // ★ボタンクリックイベント（イベント委譲。表・カード・詳細のどれでも効く）
+    document.addEventListener('click', (e) => {
         const btn = e.target.closest('.fav-btn');
-        if (btn) {
-            e.stopPropagation();
-            const name = btn.dataset.name;
-            const machine = allMachines.find(m => m.name === name);
-            if (machine) toggleFavorite(machine);
-            return;
-        }
+        if (!btn) return;
+        const machine = allMachines.find(m => m.name === btn.dataset.name);
+        if (machine) toggleFavorite(machine);
     });
 
     // 親フレームにお気に入り一覧を要求
