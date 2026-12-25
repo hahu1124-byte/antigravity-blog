@@ -1,0 +1,30 @@
+{
+  "series": [
+    ["ゴジラ対エヴァ|エヴァンゲリオン", "crimson_sea"],
+    ["海物語5 ?ブラック", "sea_deep"],
+    ["海物語.*(沖縄|アイランド|地中海)", "sea_okinawa"],
+    ["海物語", "sea_day"],
+    ["慶次.*(黄金|裂)|デカスタ.*慶次", "sengoku_gold"],
+    ["慶次", "sengoku_sakura"],
+    ["北斗", "seven_stars"],
+    ["牙狼", "golden_blade"],
+    ["ルパン三世", "moonlit_chase"],
+    ["ガンダム", "space_colony"],
+    ["リング.*(領域|呪い|貞子|運命|終焉)|貞子", "old_well"],
+    ["とある", "science_magic_city"],
+    ["必殺", "edo_night_rain"],
+    ["Re[:：]ゼロ", "snow_clockwork"],
+    ["シンフォギア", "song_of_light"],
+    ["喰種", "tokyo_red_moon"],
+    ["まどか", "dream_labyrinth"],
+    ["仮面ライダー", "quarry_rider"],
+    ["炎炎", "fire_city"],
+    ["ウルトラマン", "giant_shadow"],
+    ["大工の源さん", "carpenter_festival"],
+    ["からくりサーカス", "circus_strings"],
+    ["ソードアート", "night_sky_swords"],
+    ["リコリス", "red_lily_cafe"],
+    ["愛の不時着", "highland_flowers"]
+  ],
+  "extra": ["58637", "26364", "117326", "155760", "26645", "163278", "133387", "144208", "133039", "148055"]
+}

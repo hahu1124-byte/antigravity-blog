@@ -168,7 +168,7 @@
             const PAGE = 1000;
             // formerNames: 改名前の名前（extra_data.formerNames）。お気に入りを旧名でも引くために読む
             // name_kana: 機種名の読み（カタカナ・空白なし）。漢字の機種名をひらがなで引くために読む
-            const SELECT = 'name,type,prob,base_probability,border_equiv,rb,yutime_trigger,yutime_spins,avg_chain,avg_acquired,entry_rate,real_cont_rate,rush_rate,aliases,name_kana,release_date,maker,source_url,updated_at,created_at,formerNames:extra_data->formerNames,hitStatus:hit_spec->>status';
+            const SELECT = 'name,type,prob,base_probability,border_equiv,rb,yutime_trigger,yutime_spins,avg_chain,avg_acquired,entry_rate,real_cont_rate,rush_rate,aliases,name_kana,release_date,maker,source_url,updated_at,created_at,formerNames:extra_data->formerNames,hitStatus:hit_spec->>status,hitTotal:hit_spec->total,hitZugara:hit_spec->zugara,hitCharge:hit_spec->charge,hitPublished:hit_spec->>published,hitSudden:hit_spec->rush->sudden,hitRushText:hit_spec->rushText->>value,hitSpecials:hit_spec->specials';
             const HEADERS = { 'apikey': SUPABASE_KEY, 'Authorization': `Bearer ${SUPABASE_KEY}` };
             const allRows = [];
             for (let offset = 0; ; offset += PAGE) {
@@ -184,7 +184,7 @@
                 name: row.name,
                 type: row.type || '',
                 prob: Number(row.prob) || 0,
-                baseProbability: Number(row.base_probability) || 0,
+                baseProbability: headDenom(row),
                 borderEquiv: Number(row.border_equiv) || 0,
                 rb: Number(row.rb) || 0,
                 yutimeTrigger: row.yutime_trigger || 0,
@@ -194,6 +194,12 @@
                 entryRate: Number(row.entry_rate) || 0,
                 // 突入率の内訳を確かめている途中の機種（hit_spec.status が review）は「確認中」と出す
                 entryUnderReview: row.hitStatus === 'review',
+                // 突入率で表せない機種（CZ 経由など）の短い文
+                rushText: row.hitStatus === 'review' ? '' : row.hitRushText || '',
+                // 図柄揃いとチャージを分けられる機種だけ入る
+                zugara: row.hitCharge ? Number(row.hitZugara) || 0 : 0,
+                charge: Number(row.hitCharge) || 0,
+                specials: Array.isArray(row.hitSpecials) ? row.hitSpecials : [],
                 realContRate: Number(row.real_cont_rate) || 0,
                 rushRate: Number(row.rush_rate) || 0,
                 aliases: Array.isArray(row.aliases) ? row.aliases : [],
@@ -292,6 +298,42 @@
             }
             return sortDir === 'asc' ? cmp : -cmp;
         });
+    }
+
+    function denomText(denom) {
+        return '1/' + Number(denom).toFixed(2);
+    }
+
+    // 分母を「range ÷ 整数」で表し、第 1 位まで同じになる値を第 2 位まで返す。無ければ null
+    function divideRange(range, denom) {
+        const near = Math.round(range / denom);
+        // 99.9 は 65536 ÷ 656 = 99.902。末尾の 0 を省いて書いた値なので、99.90 のままが正しい
+        if (Math.abs(range / near - denom) < 0.005) return denom;
+        const values = [near, near + 1, near - 1].filter(hits => hits > 0).map(hits => range / hits);
+        const tenths = Math.round(denom * 10);
+        const cut = values.find(v => Math.floor(v * 10 + 1e-6) === tenths);
+        if (cut) {
+            // 98.997 を 99.00 にすると第 1 位が変わるので、そのときは切り捨てて 98.99 にする
+            const rounded = Math.round(cut * 100) / 100;
+            return Math.floor(rounded * 10 + 1e-6) === tenths ? rounded : Math.floor(cut * 100) / 100;
+        }
+        if (Number.isInteger(denom)) return null;
+        const near10 = values.find(v => Math.round(v * 10) === tenths);
+        return near10 ? Math.round(near10 * 100) / 100 : null;
+    }
+
+    // 第 1 位までしか無い分母を、抽選の乱数（65536、合う割り方が無ければ 131072）から計算し直す（249.1 → 249.19）。
+    // 内訳のある機種の値は計算し直してあるので、内訳の無い機種にだけ使う。
+    // scripts/build/machine-hit.mjs の refineDenom と同じ（直すときは両方直す）
+    function refineDenom(denom) {
+        if (!(denom >= 30) || Math.round(denom * 100) % 10 !== 0) return denom;
+        return divideRange(65536, denom) ?? divideRange(131072, denom) ?? denom;
+    }
+
+    // 一覧と詳細に出す大当り確率。機種ページの見出し（machine-hit.mjs の probabilityOf）と同じ値にする
+    function headDenom(row) {
+        const isZugara = row.hitStatus !== 'review' && (row.hitPublished === 'zugara' || row.hitSudden > 0);
+        return Number(isZugara && row.hitZugara ? row.hitZugara : row.hitTotal) || refineDenom(Number(row.base_probability) || 0);
     }
 
     // 「確認中」の機種は、間違った値で並べず、値の無い機種と同じ扱いにする
@@ -440,7 +482,7 @@
     function renderCell(col, m) {
         switch (col) {
             case 'type': return `<td><span class="type-badge ${getTypeClass(m.type)}">${esc(m.type || '—')}</span></td>`;
-            case 'baseProb': return `<td class="prob-value">${m.baseProbability > 0 ? '1/' + m.baseProbability : '—'}</td>`;
+            case 'baseProb': return `<td class="prob-value">${m.baseProbability > 0 ? denomText(m.baseProbability) : '—'}</td>`;
             case 'prob': return `<td class="prob-value">1/${m.prob}</td>`;
             case 'border': return `<td class="border-value ${getBorderClass(m.borderEquiv)}">${m.borderEquiv > 0 ? m.borderEquiv.toFixed(2) : '—'}</td>`;
             case 'rb': return `<td class="rb-value">${m.rb > 0 ? m.rb.toFixed(0) + '玉' : '—'}</td>`;
@@ -467,6 +509,7 @@
 
     function formatEntryRate(m) {
         if (m.entryUnderReview) return '<span class="entry-badge">確認中</span>';
+        if (m.rushText) return `<span class="entry-badge">${esc(m.rushText)}</span>`;
         const entry = m.entryRate || 0;
         const cont = m.realContRate || 0;
         if (entry <= 0 && cont <= 0) return '—';
@@ -722,9 +765,11 @@
             <h2 class="modal-title">${esc(m.name)}</h2>
             <div class="modal-type"><span class="type-badge ${getTypeClass(m.type)}">${esc(m.type || '不明')}</span>${m.maker ? ' <span class="modal-maker">' + esc(m.maker) + '</span>' : ''}</div>
             <div class="modal-specs">
-                <div class="spec-card"><div class="spec-label">大当り確率</div><div class="spec-value">${m.baseProbability > 0 ? '1/' + m.baseProbability : '—'}</div></div>
+                <div class="spec-card"><div class="spec-label">大当り確率</div><div class="spec-value">${m.baseProbability > 0 ? denomText(m.baseProbability) : '—'}</div></div>
+                ${m.charge > 0 ? `<div class="spec-card"><div class="spec-label">図柄揃い</div><div class="spec-value">1/${m.zugara.toFixed(2)}</div></div>
+                <div class="spec-card"><div class="spec-label">チャージ</div><div class="spec-value">1/${m.charge.toFixed(2)}</div></div>` : ''}
                 <div class="spec-card"><div class="spec-label">トータル確率</div><div class="spec-value">1/${m.prob}</div></div>
-                <div class="spec-card"><div class="spec-label">等価ボーダー</div><div class="spec-value ${getBorderClass(m.borderEquiv)}">${m.borderEquiv > 0 ? m.borderEquiv.toFixed(2) + ' 回転/k' : '—'}</div></div>
+                <div class="spec-card"><div class="spec-label">等価ボーダー（4円・250玉あたり）</div><div class="spec-value ${getBorderClass(m.borderEquiv)}">${m.borderEquiv > 0 ? m.borderEquiv.toFixed(2) + ' 回転' : '—'}</div></div>
                 <div class="spec-card"><div class="spec-label">想定1R出玉</div><div class="spec-value">${m.rb > 0 ? m.rb.toFixed(0) + ' 玉' : '—'}</div></div>
                 <div class="spec-card"><div class="spec-label">平均連荘</div><div class="spec-value">${m.avgChain > 0 ? m.avgChain.toFixed(2) + ' 連' : '—'}</div></div>
                 <div class="spec-card"><div class="spec-label">平均獲得</div><div class="spec-value">${m.avgAcquired > 0 ? m.avgAcquired.toFixed(0) + ' 玉' : '—'}</div></div>
@@ -732,6 +777,7 @@
                 <div class="spec-card"><div class="spec-label">継続率(継続)</div><div class="spec-value">${formatContRate(m) || '—'}</div></div>
                 <div class="spec-card"><div class="spec-label">遊タイム</div><div class="spec-value">${m.yutimeTrigger > 0 ? m.yutimeTrigger + (m.yutimeSpins > 0 && m.yutimeSpins < 9999 ? ' / ' + m.yutimeSpins : m.yutimeSpins >= 9999 ? ' / 実質次回' : '') : '非搭載'}</div></div>
                 <div class="spec-card"><div class="spec-label">導入日</div><div class="spec-value">${m.releaseDate || '未定'}</div></div>
+                ${m.specials.map(s => `<div class="spec-card"><div class="spec-label">⚡ ${esc(s.name)}</div><div class="spec-value">${[s.denom > 1 ? '1/' + Number(s.denom).toFixed(2) : '', s.spins ? s.spins + '回転' : ''].filter(Boolean).join('・') || '詳細ページへ'}</div></div>`).join('\n                ')}
             </div>
             ${seoLink}
             ${m.sourceUrl ? `<a href="${m.sourceUrl}" target="_blank" rel="noopener" class="modal-link">🔗 データ元を見る →</a>` : ''}

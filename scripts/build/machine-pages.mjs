@@ -13,6 +13,21 @@ import { BUILD_DATE_STAMP, OUTPUT_DIR, PROJECT_DIR } from "./context.mjs";
 import { SITE_URL, escapeHtml } from "./html.mjs";
 import { getUpdatesDataHash, gpHeaderBlock } from "./gp-header.mjs";
 import { assignSlugs, planRedirects } from "./machine-slugs.mjs";
+import {
+  MACHINE_HIT_CSS,
+  bannerHtml,
+  denomText,
+  entryRate,
+  hitSectionHtml,
+  machineId,
+  probabilityOf,
+  pvSectionHtml,
+  rateText,
+  refineDenom,
+  specialSectionHtml,
+} from "./machine-hit.mjs";
+
+const BANNER_DIR = join(PROJECT_DIR, "src", "images", "machine-banner");
 
 // ==========================================
 // 機種SEO個別ページ生成 (/machine-db/[slug]/index.html)
@@ -48,12 +63,27 @@ export function buildMachinePages() {
   const mData = JSON.parse(readFileSync(MACHINES_PATH, "utf-8"));
   const machines = (mData.machines || []).filter((m) => m.prob > 0 && m.name);
 
+  // バナーのある機種（画像名は GP の収集元の番号）。無い機種は画像なしで出す
+  const bannerIds = new Set(
+    existsSync(BANNER_DIR)
+      ? readdirSync(BANNER_DIR)
+          .filter((f) => f.endsWith(".webp"))
+          .map((f) => f.replace(/\.webp$/, ""))
+      : [],
+  );
+  const bannerPath = (m) =>
+    bannerIds.has(machineId(m))
+      ? `/blog/images/machine-banner/${machineId(m)}.webp`
+      : null;
+
   // 入力・テンプレート・環境変数に変化がなければ 1,690 ページ生成を丸ごとスキップ
   const machinesFingerprint = sha(
     [
       shaFile(MACHINES_PATH),
       shaFile(join(PROJECT_DIR, "scripts", "build", "machine-pages.mjs")),
       shaFile(join(PROJECT_DIR, "scripts", "build", "machine-slugs.mjs")),
+      shaFile(join(PROJECT_DIR, "scripts", "build", "machine-hit.mjs")),
+      sha([...bannerIds].sort().join(",")),
       shaFile(join(PROJECT_DIR, "scripts", "build", "gp-header.mjs")),
       shaFile(join(PROJECT_DIR, "scripts", "build", "html.mjs")),
       shaFile(join(PROJECT_DIR, "src", "machine-db", "machine-db.js")),
@@ -97,6 +127,10 @@ export function buildMachinePages() {
   }
 
   function fmtYt(m) {
+    // 回転数のデータが無くても、公式の資料に遊タイムの説明がある機種は「なし」にしない
+    const special = m.hitSpec?.specials?.find((s) => s.name === "遊タイム");
+    if (!m.yutimeTrigger && special)
+      return `<span class="accent">あり</span><div class="sp-when">${[special.when, special.effect].filter(Boolean).map(escapeHtml).join("。")}</div>`;
     if (!m.yutimeTrigger) return '<span class="dim">なし</span>';
     let s = `${m.yutimeTrigger}回転 → ${m.yutimeSpins || 0}回転`;
     if (m.holdOver > 0) s += `+${m.holdOver}`;
@@ -113,7 +147,7 @@ export function buildMachinePages() {
         : `${m.name}のボーダー・期待値・トータル確率完全解析`,
       description: incomplete
         ? `${m.name}のトータル確率は1/${m.prob}。`
-        : `${m.name}の等価ボーダー${border}回転/千円、トータル確率1/${m.prob}を徹底解析。`,
+        : `${m.name}の等価ボーダー${border}回転（4円パチンコ・250玉あたり）、トータル確率1/${m.prob}を徹底解析。`,
       url: machineUrl(slug),
       publisher: {
         "@type": "Organization",
@@ -140,12 +174,18 @@ export function buildMachinePages() {
     const underReview = m.hitSpec?.status === "review";
     const reviewing = '<span class="na">確認中</span>';
     const chainText = `${Math.round(chain * 100) / 100}`;
+    // 内訳の枠（大当り確率・突入率）を出せる機種は、同じ数字を下の枠と表に重ねない
+    const hitSection = hitSectionHtml(m);
+    // 突入率の内訳を出せる機種では、数え方の違う「RUSH発生率」を並べない
+    const showRushRate = !hitSection && rush > 0 && rush <= 100;
+    const checkedRate = entryRate(m.hitSpec);
+    const banner = bannerPath(m);
     const title = incomplete
       ? `${m.name}のスペック情報`
       : `${m.name}のボーダー・期待値・トータル確率完全解析`;
     const desc = incomplete
       ? `${m.name}（${m.maker || ""}）のスペック情報ページ。トータル確率1/${prob}。詳細データは未取得のため、データ元リンクをご確認ください。`
-      : `${m.name}の等価ボーダー${border}回転/千円、トータル確率1/${prob}。スペック・遊タイム情報と期待値計算ツールへのリンクあり。`;
+      : `${m.name}の等価ボーダー${border}回転（4円パチンコ・250玉あたり）、トータル確率1/${prob}。スペック・遊タイム情報と期待値計算ツールへのリンクあり。`;
 
     return `<!DOCTYPE html>
 <html lang="ja">
@@ -156,7 +196,7 @@ export function buildMachinePages() {
 <meta property="og:title" content="${escapeHtml(title)}">
 <meta property="og:description" content="${escapeHtml(desc)}">
 <meta property="og:type" content="article">
-<meta property="og:url" content="${machineUrl(slug)}">
+<meta property="og:url" content="${machineUrl(slug)}">${banner ? `\n<meta property="og:image" content="${SITE_URL}${banner}">\n<meta name="twitter:card" content="summary_large_image">` : ""}
 <meta name="robots" content="${isThinPage(m) ? "noindex, follow" : "index, follow"}">
 <link rel="canonical" href="${machineUrl(slug)}">
 <script type="application/ld+json">${machineJsonLd(m, border, slug)}</script>
@@ -198,22 +238,25 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;backgrou
 .link-card:hover{background:rgba(99,102,241,.1);border-color:rgba(99,102,241,.3)}
 .ft{padding:2rem 0;border-top:1px solid rgba(255,255,255,.05);text-align:center;font-size:.75rem;color:#3a3d4e;margin-top:2rem}.ft a{color:#7c7ff2;text-decoration:none}
 @media(max-width:600px){.hero-val{font-size:1.35rem}.hdr h1{font-size:1.15rem}.hero-grid{grid-template-columns:repeat(2,1fr)}}
+${MACHINE_HIT_CSS}
 </style>
 </head>
 <body>
 ${gpHeaderBlock()}
 <div class="wrap">
 <nav class="bc"><a href="/">トップ</a> &gt; <a href="/machine-db/">機種データベース</a> &gt; ${escapeHtml(m.name)}</nav>
+${bannerHtml(m, banner)}
 <header class="hdr">
 <h1>${escapeHtml(title)}</h1>
 <div class="meta">${mTypeBadge(m.type)}${m.maker ? ` <span class="maker">${escapeHtml(m.maker)}</span>` : ""}${m.releaseDate ? ` <span class="rel">導入日: ${m.releaseDate}</span>` : ""}</div>
 </header>
 ${incomplete ? `<div class="notice">⚠️ この機種はボーダー・出玉データが未取得のため、一部情報が表示できません。${m.sourceUrl ? `<br>詳細スペックは <a href="${m.sourceUrl}" target="_blank" rel="noopener">データ元サイト</a> でご確認ください。` : ""}</div>` : ""}
+${hitSection}
 <section class="hero"><div class="hero-grid">
-${!incomplete ? `<div class="hero-item"><div class="hero-lbl">等価ボーダー</div><div class="hero-val ${bdrClass(border)}">${border}<span class="hero-unit"> 回転/千円</span></div></div>` : ""}
+${!incomplete ? `<div class="hero-item"><div class="hero-lbl">等価ボーダー</div><div class="hero-val ${bdrClass(border)}">${border}<span class="hero-unit"> 回転</span></div><div class="hero-sub">4円パチンコ・250玉あたり</div></div>` : ""}
 <div class="hero-item"><div class="hero-lbl">トータル確率</div><div class="hero-val clr-prob">1/<span>${prob}</span></div></div>
-${!incomplete ? `<div class="hero-item"><div class="hero-lbl">平均連荘</div><div class="hero-val clr-chain">${underReview ? reviewing : `${chainText}<span class="hero-unit"> 連</span>`}</div></div>` : ""}
-${entry > 0 ? `<div class="hero-item"><div class="hero-lbl">RUSH突入率</div><div class="hero-val clr-entry">${underReview ? reviewing : `${entry}<span class="hero-unit"> %</span>`}</div></div>` : ""}
+${!incomplete ? `<div class="hero-item"><div class="hero-lbl">平均連荘（目安）</div><div class="hero-val clr-chain">${underReview ? reviewing : `${chainText}<span class="hero-unit"> 連</span>`}</div></div>` : ""}
+${entry > 0 && !hitSection ? `<div class="hero-item"><div class="hero-lbl">RUSH突入率</div><div class="hero-val clr-entry">${underReview ? reviewing : `${entry}<span class="hero-unit"> %</span>`}</div></div>` : ""}
 </div></section>
 ${
   !incomplete
@@ -221,16 +264,18 @@ ${
 <p class="cta-sub">店舗の換金率・実出玉に合わせた正確な期待値を算出できます</p>`
     : ""
 }
+${specialSectionHtml(m)}
+${pvSectionHtml(m)}
 <section class="sec"><h2>📋 基本スペック</h2><div class="t-card"><table class="spec">
-${base > 0 ? `<tr><th>大当り確率（通常時）</th><td>1/${base}</td></tr>` : ""}
+${base > 0 ? `<tr><th>大当り確率（通常時）</th><td>${denomText(probabilityOf(m.hitSpec)?.value || refineDenom(base))}</td></tr>` : ""}
 <tr><th>トータル確率</th><td>1/${prob}</td></tr>
-<tr><th>等価ボーダー</th><td>${border > 0 ? border + " 回転/千円" : '<span class="na">データなし</span>'}</td></tr>
+<tr><th>等価ボーダー</th><td>${border > 0 ? border + ' 回転<div class="sp-when">4円パチンコ・250玉あたり</div>' : '<span class="na">データなし</span>'}</td></tr>
 <tr><th>想定1R出玉</th><td>${rb > 0 ? rb + " 玉" : '<span class="na">データなし</span>'}</td></tr>
 ${avg > 0 ? `<tr><th>平均獲得出玉</th><td>${avg} 玉</td></tr>` : ""}
-${!incomplete ? `<tr><th>平均連荘</th><td>${underReview ? reviewing : `${chainText} 連`}</td></tr>` : ""}
+${!incomplete ? `<tr><th>平均連荘（目安）</th><td>${underReview ? reviewing : `${chainText} 連`}</td></tr>` : ""}
 ${cont > 0 ? `<tr><th>実質継続率</th><td>${cont}%</td></tr>` : ""}
-${entry > 0 ? `<tr><th>RUSH突入率</th><td>${underReview ? reviewing : `${entry}%`}</td></tr>` : ""}
-${rush > 0 ? `<tr><th>RUSH発生率</th><td>${rush}%${m.rushType ? ` (${m.rushType})` : ""}</td></tr>` : ""}
+${entry > 0 && !m.hitSpec?.rushText ? `<tr><th>RUSH突入率</th><td>${underReview ? reviewing : rateText(checkedRate ?? entry)}</td></tr>` : ""}
+${showRushRate ? `<tr><th>RUSH発生率</th><td>${rush}%${m.rushType ? ` (${m.rushType})` : ""}</td></tr>` : ""}
 ${m.maker ? `<tr><th>メーカー</th><td>${escapeHtml(m.maker)}</td></tr>` : ""}
 ${m.releaseDate ? `<tr><th>導入日</th><td>${m.releaseDate}</td></tr>` : ""}
 </table></div></section>
