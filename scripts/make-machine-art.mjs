@@ -286,7 +286,7 @@ const SCENES = {
   night_stadium:
     "A baseball stadium at night under floodlights, a white ball with a comet tail flying over the outfield, a wooden bat on the grass, bright pop colors.",
   savanna_king:
-    "A golden African savanna at sunrise, a male lion standing on a rock in silhouette, herds of animals far away, dust and warm light, majestic mood.",
+    "A wide golden grassland at sunrise with a big rock and an acacia tree, the dark shape of a lion resting on the rock, distant zebras and elephants, warm light and drifting dust.",
   clear_stream:
     "A crystal-clear Japanese mountain stream in early summer, sweetfish jumping with water splashes, a fishing rod on a rock, fresh green leaves.",
   zodiac_shrine:
