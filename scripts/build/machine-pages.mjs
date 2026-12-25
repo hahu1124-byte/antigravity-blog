@@ -417,10 +417,10 @@ ${m.yutimeTrigger > 0 ? `<tr><th>発動回転数</th><td>${m.yutimeTrigger} 回�
   writeIfChanged(join(OUTPUT_DIR, "data", "stats.json"), JSON.stringify(stats));
 
   // 一覧が最初に読む軽い控え（DB から全機種を取るのを待たずに描くため）
-  writeIfChanged(
-    join(OUTPUT_DIR, "machine-db", "list.json"),
-    machineListJson(machines, mData.dbUpdatedAt),
-  );
+  const list = machineListJson(machines, mData.dbUpdatedAt);
+  const listDir = join(OUTPUT_DIR, "machine-db");
+  writeIfChanged(join(listDir, "list-recent.json"), list.recent);
+  writeIfChanged(join(listDir, "list-older.json"), list.older);
 
   // machine-db.js に Supabase 設定と、機種ページと共通の部品を埋め込んで出力
   const machineDbJsSrc = join(

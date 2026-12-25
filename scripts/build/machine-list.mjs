@@ -1,5 +1,7 @@
-// 機種 DB の一覧（src/machine-db/machine-db.js）が最初に読む、軽いデータの控え（machine-db/list.json）を作る。
-// DB から全機種を取ると 1 秒以上待つので、一覧はこの控えで先に描き、控えより新しい分だけを裏で DB に聞く。
+// 機種 DB の一覧（src/machine-db/machine-db.js）が最初に読む、軽いデータの控えを作る。
+//   machine-db/list-recent.json : 最初に出る年代（今年の 2 年前以降）と、導入日の分からない機種。これで先に描く
+//   machine-db/list-older.json  : それより前の機種。描いたあとに裏で読む
+// DB から全機種を取ると 1 秒以上待つので、一覧はこの控えで描き、控えより新しい分だけを裏で DB に聞く。
 // 列の名前は、一覧が DB から取るとき（SELECT の別名）と同じにする（同じ関数 toMachine で読むため）
 const SOURCE_BASE = "https://pachinko-spec.info/spec/";
 
@@ -61,13 +63,29 @@ const COLUMNS = {
 /**
  * @param {object[]} machines 住所（slug）を付けた機種
  * @param {string | undefined} updatedAt 控えを作った時点の、DB の最後の更新日時
+ * @param {number} [thisYear] 今年
+ * @returns {{ recent: string, older: string }} 2 つの控えの中身
  */
-export function machineListJson(machines, updatedAt) {
+export function machineListJson(
+  machines,
+  updatedAt,
+  thisYear = new Date().getFullYear(),
+) {
+  // 一覧の年代の基本（machine-db.js の DEFAULT_YEAR）と同じ区切り
+  const since = `${thisYear - 2}-01-01`;
+  const isOlder = (m) => Boolean(m.releaseDate) && m.releaseDate < since;
   const columns = Object.entries(COLUMNS);
-  return JSON.stringify({
-    updatedAt: updatedAt ?? null,
-    sourceBase: SOURCE_BASE,
-    cols: columns.map(([name]) => name),
-    rows: machines.map((m) => columns.map(([, read]) => orNull(read(m)))),
-  });
+  const toJson = (list) =>
+    JSON.stringify({
+      updatedAt: updatedAt ?? null,
+      since,
+      total: machines.length,
+      sourceBase: SOURCE_BASE,
+      cols: columns.map(([name]) => name),
+      rows: list.map((m) => columns.map(([, read]) => orNull(read(m)))),
+    });
+  return {
+    recent: toJson(machines.filter((m) => !isOlder(m))),
+    older: toJson(machines.filter(isOlder)),
+  };
 }

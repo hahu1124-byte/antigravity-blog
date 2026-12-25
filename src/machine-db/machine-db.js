@@ -196,19 +196,33 @@
         .join('') + '<option value="all">すべて</option>';
     yearFilter.value = DEFAULT_YEAR;
 
-    // 読み込み。DB から全機種を取ると 1 秒以上待つので、ビルドで作った控え（list.json）で先に描き、
-    // DB には控えより新しい分だけを裏で聞く。控えが読めないときだけ、DB から全部取る
+    // 全機種の数。古い機種の控えを読み終わる前でも「全○件中」を正しく出すために、控えに書いてある数を使う
+    let totalMachines = 0;
+    // 古い機種の控えまで読み終わったか。それまでは「条件に合う機種がありません」と出さない
+    let isAllRead = false;
+    const keyOf = m => m.sourceUrl || m.name;
+
+    // 読み込み。DB から全機種を取ると 1 秒以上待つので、ビルドで作った控えで先に描き、
+    // DB には控えより新しい分だけを裏で聞く。控えが読めないときだけ、DB から全部取る。
+    // 控えは 2 つ: 最初に出る年代の分（list-recent.json）で描いてから、それより前の分（list-older.json）を足す
     async function loadData() {
-        const list = await readList();
-        if (list) {
-            allMachines = list.machines;
-            showLoaded(list.updatedAt);
-            refreshFromDb(list.updatedAt);
+        const recent = await readList('list-recent.json');
+        if (recent) {
+            allMachines = recent.machines;
+            totalMachines = recent.total;
+            showLoaded(recent.updatedAt);
+            const older = await readList('list-older.json');
+            isAllRead = true;
+            if (older) addOlder(older.machines, recent.since);
+            updateNoResults();
+            // 2 つの控えの作られた時がずれていたら、早い方に合わせる。古い分が読めなければ DB から全部取って補う
+            refreshFromDb(older && [recent.updatedAt, older.updatedAt].sort()[0]);
             return;
         }
         try {
             const rows = await fetchRows('');
             allMachines = rows.map(toMachine);
+            isAllRead = true;
             showLoaded(latestUpdate(rows));
         } catch (e) {
             loadFailed = true;
@@ -219,20 +233,41 @@
     }
 
     /** ビルドで作った控えを読む（scripts/build/machine-list.mjs）。読めなければ null */
-    async function readList() {
+    async function readList(file) {
         try {
-            const res = await fetch('list.json');
+            const res = await fetch(file);
             if (!res.ok) return null;
-            const { updatedAt, sourceBase, cols, rows } = await res.json();
+            const { updatedAt, since, total, sourceBase, cols, rows } = await res.json();
             const machines = rows.map(values => {
                 const row = Object.fromEntries(cols.map((col, i) => [col, values[i]]));
                 if (typeof row.source_url === 'number') row.source_url = `${sourceBase}${row.source_url}/`;
                 return toMachine(row);
             });
-            return machines.length > 0 ? { updatedAt, machines } : null;
+            return machines.length > 0 ? { updatedAt, since, total, machines } : null;
         } catch {
             return null;
         }
+    }
+
+    /** 最初の控えに無かった、古い機種を足す */
+    function addOlder(machines, since) {
+        const known = new Set(allMachines.map(keyOf));
+        allMachines = allMachines.concat(machines.filter(m => !known.has(keyOf(m))));
+        // いまの年代の条件では出ない機種しか増えていなければ、カードは描き直さない
+        if (yearFilter.value !== 'all' && `${yearFilter.value}-01-01` >= since) {
+            buildMakerOptions();
+            updateStats();
+            return;
+        }
+        redrawKeepingPage();
+    }
+
+    /** 見ているページ・条件はそのままにして描き直す */
+    function redrawKeepingPage(updatedAt) {
+        const page = currentPage;
+        showLoaded(updatedAt);
+        const last = Math.max(1, Math.ceil(filteredMachines.length / perPage));
+        if (page > 1) { currentPage = Math.min(page, last); renderTable(); }
     }
 
     /** 控えを作ったあとに変わった機種を DB に聞き、あれば差し替える。失敗しても控えのまま使える */
@@ -240,7 +275,6 @@
         try {
             const rows = await fetchRows(since ? `&updated_at=gt.${encodeURIComponent(since)}` : '');
             if (rows.length === 0) return;
-            const keyOf = m => m.sourceUrl || m.name;
             const indexes = new Map(allMachines.map((m, i) => [keyOf(m), i]));
             for (const row of rows) {
                 const next = toMachine(row);
@@ -248,11 +282,7 @@
                 if (index === undefined) allMachines.push(next);
                 else allMachines[index] = { ...next, slug: allMachines[index].slug };
             }
-            // 見ているページ・条件はそのままにして描き直す
-            const page = currentPage;
-            showLoaded(latestUpdate(rows));
-            const last = Math.max(1, Math.ceil(filteredMachines.length / perPage));
-            if (page > 1) { currentPage = Math.min(page, last); renderTable(); }
+            redrawKeepingPage(latestUpdate(rows));
         } catch { /* 控えのまま */ }
     }
 
@@ -632,13 +662,17 @@
         loading.textContent = '⏳ 機種データを読み込み中...';
     }
 
+    function updateNoResults() {
+        noResults.classList.toggle('hidden', filteredMachines.length > 0 || !isAllRead);
+    }
+
     function renderTable() {
         const start = (currentPage - 1) * perPage;
         const end = Math.min(start + perPage, filteredMachines.length);
         const pageData = filteredMachines.slice(start, end);
         if (allMachines.length === 0) { showSkeleton(); return; }
         loading.classList.add('hidden');
-        noResults.classList.toggle('hidden', pageData.length > 0);
+        updateNoResults();
         cardList.innerHTML = view === 'card' ? pageData.map((m, i) => cardHtml(m, start + i)).join('') : '';
         if (pageData.length === 0 || view === 'card') { tbody.innerHTML = ''; updatePaging(); return; }
 
@@ -724,8 +758,9 @@
     function esc(str) { const d = document.createElement('div'); d.textContent = str || ''; return d.innerHTML.replace(/"/g, '&quot;'); }
 
     function updateStats() {
+        const total = Math.max(totalMachines, allMachines.length);
         machineCount.textContent = `${filteredMachines.length} 機種`;
-        filteredInfo.textContent = filteredMachines.length < allMachines.length ? `(全${allMachines.length}件中)` : '';
+        filteredInfo.textContent = filteredMachines.length < total ? `(全${total}件中)` : '';
     }
 
     function updatePaging() {
