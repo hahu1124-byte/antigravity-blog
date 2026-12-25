@@ -8,10 +8,7 @@
       name="description"
       content="確変・ST・遊タイム・プレステージを再現したパチンコ放置ゲーム。5機種を打ち分けて大当たりを引こう！αテスト公開中。"
     />
-    <meta
-      property="og:title"
-      content="🎰 Pachinko Idle — パチンコ放置ゲーム"
-    />
+    <meta property="og:title" content="🎰 Pachinko Idle — パチンコ放置ゲーム" />
     <meta
       property="og:description"
       content="確変・ST・遊タイム・プレステージを再現した放置ゲーム。5機種を打ち分けよう！"
@@ -38,10 +35,7 @@
       name="twitter:image"
       content="https://antigravity-portal.com/ogp-pachinko-idle.webp"
     />
-    <link
-      rel="stylesheet"
-      href="../styles.css"
-    />
+    <link rel="stylesheet" href="../styles.css" />
     <script>
       (function () {
         try {
@@ -68,16 +62,10 @@
         <h1 class="top-title">🎰 Pachinko Idle</h1>
         <div class="header-right" id="headerRight">
           <span class="alpha-badge">α TEST</span>
-          <span
-            class="sync-badge"
-            id="syncBadge"
-            style="display: none"
+          <span class="sync-badge" id="syncBadge" style="display: none"
             >☁️ 同期中...</span
           >
-          <span
-            class="premium-badge"
-            id="premiumBadge"
-            style="display: none"
+          <span class="premium-badge" id="premiumBadge" style="display: none"
             >💎 プレミアム</span
           >
         </div>
@@ -181,6 +169,8 @@
         }
 
         window.addEventListener("message", function (e) {
+          // 受け取るのはゲーム（iframe）からだけ。ほかの枠からの知らせでセーブを書き換えない
+          if (e.source !== iframe.contentWindow) return;
           if (!e.data || !e.data.type) return;
           if (e.data.type === "get-premium-status") {
             sendPremiumStatus();

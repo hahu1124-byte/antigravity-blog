@@ -3,6 +3,8 @@
  */
 
 function handlePortalMessage(e) {
+    // 受け取るのは、このゲームを載せているページからだけ
+    if (e.source !== window.parent) return;
     if (!e.data?.type) return;
 
     switch (e.data.type) {

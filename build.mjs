@@ -18,7 +18,13 @@ try {
     "./scripts/build/context.mjs"
   );
   const [
-    { buildArticlePages, buildIndexPage, buildRssFeed, buildTagPages },
+    {
+      buildArticlePages,
+      buildIndexPage,
+      buildRssFeed,
+      buildTagPages,
+      prepareThumbnails,
+    },
     { buildMachinePages },
     { buildNovelsPages, buildSettingsPages },
     { buildBlogNovelPages },
@@ -38,6 +44,7 @@ try {
   ]);
 
   // ブログ・カテゴリ・記事・RSS・機種ページ
+  await prepareThumbnails();
   buildIndexPage();
   buildTagPages();
   buildArticlePages();

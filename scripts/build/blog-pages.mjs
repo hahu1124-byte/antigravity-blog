@@ -38,32 +38,85 @@ import {
   htmlHead,
 } from "./html.mjs";
 import { findRelated, getRelatedPostsHtml } from "../lib/related.mjs";
+import { buildThumbnails, thumbRel } from "./thumbs.mjs";
 
 // ==========================================
 // 記事一覧ページ生成 (/blog/index.html)
 // ==========================================
 
-function getThumbnailUrl(post, activeTag) {
-  const prefix = activeTag ? "../../images/" : "./images/";
-
+/** 一覧に出す絵の、images フォルダからの相対パス */
+function getThumbnailRel(post) {
   // 1. 本文からヒーロー画像（最初のimg）を抽出
   if (post.content) {
     const heroMatch = post.content.match(
       /src="(?:\/blog\/images\/|\.\.\/images\/|\.\/images\/)([^"]+)"/,
     );
     if (heroMatch) {
-      const imgName = heroMatch[1].replace(/\.(png|jpe?g)$/i, ".webp");
-      return `${prefix}${imgName}`;
+      return heroMatch[1].replace(/\.(png|jpe?g)$/i, ".webp");
     }
   }
 
-  // 2. post.ogImage
-  if (post.ogImage) {
-    return `${prefix}${post.ogImage}`;
-  }
+  // 2. post.ogImage、3. デフォルト画像
+  return post.ogImage || "ai_dev_day1.webp";
+}
 
-  // 3. デフォルト画像
-  return `${prefix}ai_dev_day1.webp`;
+let thumbnails = new Map();
+
+/** 一覧を作る前に呼ぶ。HTML に寸法を書くため、小さい版を先に作る */
+export async function prepareThumbnails() {
+  const rels = new Set();
+  for (const post of posts) {
+    rels.add(getThumbnailRel(post));
+    if (post.ogImage) rels.add(post.ogImage);
+    // GP のトップは og/ の絵を使うので、一覧が本文の絵の記事でも作る
+    const ogRel = `og/${post.slug}.webp`;
+    if (existsSync(join(PROJECT_DIR, "src", "images", ogRel))) rels.add(ogRel);
+  }
+  thumbnails = await buildThumbnails(rels);
+}
+
+// .article-grid の 1 列の幅（blog-index.css の列数と site-parts.css の左右の余白）
+const THUMBNAIL_SIZES = [
+  "(min-width: 1240px) 382px",
+  "(min-width: 1024px) calc((100vw - 96px) / 3)",
+  "(min-width: 769px) calc((100vw - 72px) / 2)",
+  "(min-width: 641px) calc((100vw - 64px) / 2)",
+  "calc(100vw - 40px)",
+].join(", ");
+
+function getThumbnailAttrs(post, activeTag) {
+  const prefix = activeTag ? "../../images/" : "./images/";
+  const rel = getThumbnailRel(post);
+  const src = `src="${prefix}${rel}"`;
+  const info = thumbnails.get(rel);
+  if (!info) return src;
+
+  const size = ` width="${info.width}" height="${info.height}"`;
+  if (info.widths.length === 0) return src + size;
+
+  // srcset は空白とカンマが区切りなので、住所の中のものは符号化する
+  const url = (path) =>
+    `${prefix}${path}`.replace(/ /g, "%20").replace(/,/g, "%2C");
+  const srcset = [
+    ...info.widths.map((w) => `${url(thumbRel(rel, w))} ${w}w`),
+    `${url(rel)} ${info.width}w`,
+  ].join(", ");
+  return `${src} srcset="${srcset}" sizes="${THUMBNAIL_SIZES}"${size}`;
+}
+
+/** 本文の絵は画面に近づいてから読む。skipFirst は開いてすぐ見える 1 枚目を残すため */
+function addLazyLoading(content, skipFirst) {
+  let count = 0;
+  return content.replace(
+    /<!--[\s\S]*?-->|<script\b[\s\S]*?<\/script>|<img\b(?:"[^"]*"|'[^']*'|[^>"'])*>/gi,
+    (tag) => {
+      if (!/^<img/i.test(tag)) return tag;
+      if (count++ === 0 && skipFirst) return tag;
+      if (/\sloading\s*=/i.test(tag)) return tag;
+      const decoding = /\sdecoding\s*=/i.test(tag) ? "" : ' decoding="async"';
+      return `<img loading="lazy"${decoding}${tag.slice("<img".length)}`;
+    },
+  );
 }
 
 export function buildArticleListHtml(
@@ -97,7 +150,7 @@ export function buildArticleListHtml(
             </div>
             <h2 class="card-title">${escapeHtml(post.title)}</h2>
             <div class="card-thumbnail">
-                <img src="${getThumbnailUrl(post, activeTag)}" alt="${escapeHtml(post.title)}" loading="lazy">
+                <img ${getThumbnailAttrs(post, activeTag)} alt="${escapeHtml(post.title)}" loading="lazy">
             </div>
             <p class="card-excerpt">${escapeHtml(post.excerpt)}</p>
         </a>`,
@@ -228,6 +281,9 @@ function getBlogListFingerprint() {
         shaFile(join(PROJECT_DIR, "scripts", "build", "blog-pages.mjs")),
         shaFile(join(PROJECT_DIR, "scripts", "build", "html.mjs")),
         shaFile(join(PROJECT_DIR, "scripts", "build", "gp-header.mjs")),
+        shaFile(join(PROJECT_DIR, "scripts", "build", "thumbs.mjs")),
+        // 絵だけを差し替えても、一覧の寸法を書き直すため
+        sha(JSON.stringify([...thumbnails])),
         getUpdatesDataHash(),
       ].join(":"),
     );
@@ -355,6 +411,9 @@ export function buildArticlePages() {
       /(src="[^"]*\/images\/[^"]+)\.(png|jpe?g)"/gi,
       '$1.webp"',
     );
+
+    // タイトル下に OGP 画像を出す記事は、それが最初の絵
+    content = addLazyLoading(content, !showOgHero);
 
     // テーブルをスクロール可能なラッパーで囲む（スマホ対応）
     content = content.replace(/<table/g, '<div class="table-scroll"><table');

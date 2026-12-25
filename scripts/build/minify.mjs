@@ -19,7 +19,7 @@ async function getEsbuildTransform() {
 // ==========================================
 
 const MINIFY_CACHE_PATH = join(OUTPUT_DIR, ".minify-cache.json");
-const MINIFY_CACHE_VERSION = 3;
+const MINIFY_CACHE_VERSION = 4;
 const MINIFY_CONCURRENCY = 12;
 
 function getFileSig(filePath) {
@@ -136,17 +136,20 @@ async function transformInline(code, loader, transformCache) {
  * <pre>タグは壊さないよう、src属性付き<script>はスキップ
  */
 export async function minifyHtmlContent(html, transformCache = new Map()) {
-  // <style>ブロックをesbuildでminify
-  const styleMatches = [...html.matchAll(/<style>([\s\S]*?)<\/style>/g)];
-  for (const m of styleMatches) {
-    if (!m[1].trim()) continue;
+  // <style>ブロック（属性付きも）をesbuildでminify。属性は目印に使うので残す
+  const styleRe = /<style(\s[^>]*)?>([\s\S]*?)<\/style>/g;
+  const minifiedStyles = new Map();
+  for (const [block, attrs = "", css] of html.matchAll(styleRe)) {
+    if (!css.trim()) continue;
     try {
-      const code = await transformInline(m[1], "css", transformCache);
-      html = html.replace(m[0], `<style>${code}</style>`);
+      const code = await transformInline(css, "css", transformCache);
+      minifiedStyles.set(block, `<style${attrs}>${code}</style>`);
     } catch {
       /* 元のまま維持 */
     }
   }
+  // 関数で返すのは、CSS の中の $& などを置き換えの記号にしないため
+  html = html.replace(styleRe, (block) => minifiedStyles.get(block) ?? block);
 
   // src属性なしの<script>ブロックをesbuildでminify
   const scriptMatches = [
@@ -156,7 +159,7 @@ export async function minifyHtmlContent(html, transformCache = new Map()) {
     if (!m[1].trim()) continue;
     try {
       const code = await transformInline(m[1], "js", transformCache);
-      html = html.replace(m[0], m[0].replace(m[1], code));
+      html = html.replace(m[0], () => m[0].replace(m[1], () => code));
     } catch {
       /* 元のまま維持 */
     }

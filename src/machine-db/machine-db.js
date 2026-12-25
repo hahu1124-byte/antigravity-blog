@@ -84,6 +84,7 @@
 
     // 親フレームからのお気に入り一覧を受信
     window.addEventListener('message', (e) => {
+        if (e.source !== parent) return;
         if (e.data?.type === 'favorite-list') {
             favoriteNames = new Set(e.data.names || []);
             updateFavoriteStars();
@@ -700,7 +701,7 @@
             case 'entry': return `<td class="entry-value">${formatEntryRate(m)}</td>`;
             case 'cont': return `<td class="cont-value">${formatContRate(m)}</td>`;
             case 'yutime': return `<td class="yutime-cell">${formatYutime(m)}</td>`;
-            case 'release': return `<td class="release-value">${m.releaseDate || '—'}</td>`;
+            case 'release': return `<td class="release-value">${esc(m.releaseDate || '—')}</td>`;
             default: return '';
         }
     }
@@ -708,7 +709,7 @@
     function formatYutime(m) {
         const trigger = m.yutimeTrigger || 0;
         const spins = m.yutimeSpins || 0;
-        const desc = m.yutimeDesc || '';
+        const desc = esc(m.yutimeDesc);
         if (trigger > 0 && desc) return `<span class="yutime-badge yutime-yes">${trigger}/${desc}</span>`;
         if (trigger > 0 && spins > 0 && spins < 9999) return `<span class="yutime-badge yutime-yes">${trigger}/${spins}</span>`;
         if (trigger > 0 && spins >= 9999) return `<span class="yutime-badge yutime-yes">${trigger}/次回</span>`;
@@ -961,10 +962,10 @@
                 <div class="spec-card"><div class="spec-label">平均獲得</div><div class="spec-value">${m.avgAcquired > 0 ? m.avgAcquired.toFixed(0) + ' 玉' : '—'}</div></div>
                 <div class="spec-card"><div class="spec-label">実質継続率</div><div class="spec-value">${formatContRate(m) || '—'}</div></div>
                 <div class="spec-card"><div class="spec-label">遊タイム</div><div class="spec-value">${m.yutimeTrigger > 0 ? m.yutimeTrigger + (m.yutimeSpins > 0 && m.yutimeSpins < 9999 ? ' / ' + m.yutimeSpins : m.yutimeSpins >= 9999 ? ' / 実質次回' : '') : '非搭載'}</div></div>
-                <div class="spec-card"><div class="spec-label">導入日</div><div class="spec-value">${m.releaseDate || '未定'}</div></div>
+                <div class="spec-card"><div class="spec-label">導入日</div><div class="spec-value">${esc(m.releaseDate || '未定')}</div></div>
                 ${m.specials.map(s => `<div class="spec-card"><div class="spec-label">⚡ ${esc(s.name)}</div><div class="spec-value">${[s.denom > 1 ? '1/' + Number(s.denom).toFixed(2) : '', s.spins ? s.spins + '回転' : ''].filter(Boolean).join('・') || '詳細ページへ'}</div></div>`).join('\n                ')}
             </div>
-            ${m.sourceUrl ? `<a href="${m.sourceUrl}" target="_blank" rel="noopener" class="modal-link">🔗 データ元を見る →</a>` : ''}
+            ${/^https?:/.test(m.sourceUrl || '') ? `<a href="${esc(m.sourceUrl)}" target="_blank" rel="noopener" class="modal-link">🔗 データ元を見る →</a>` : ''}
         `;
         modal.classList.remove('hidden');
     }

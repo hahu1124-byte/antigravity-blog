@@ -41,14 +41,11 @@ import { ZONE_CSS, zoneOf, zoneSectionHtml } from "./machine-zone.mjs";
 
 const BANNER_DIR = join(PROJECT_DIR, "src", "images", "machine-banner");
 const CARD_ART_DIR = join(PROJECT_DIR, "src", "images", "machine-art");
-const MACHINE_DB_CSS = join(
-  PROJECT_DIR,
-  "src",
-  "machine-db",
-  "machine-db.css",
-);
+const MACHINE_DB_CSS = join(PROJECT_DIR, "src", "machine-db", "machine-db.css");
 const ART_DIR = join(PROJECT_DIR, "assets", "machine-art");
 const ART_INDEX = join(ART_DIR, "index.json");
+/** JSON の中での「<」の書き方（バックスラッシュ＋u003c） */
+const JSON_LT = `${String.fromCharCode(92)}u003c`;
 
 // 機種ページの見た目。色と書体は site-shell.css の変数を使う（明るいテーマ・Space でも読める）。
 // PC は左に絵と数字、右に「この台、打てる？」を固定。スマホは 絵 → 数字 → 点の図 → 回転率 → 詳しい表
@@ -238,7 +235,8 @@ export function buildMachinePages() {
       },
       datePublished: m.releaseDate || undefined,
       dateModified: machineModifiedDate,
-    });
+      // 「<」を残すと、機種名などに </script> があったときにページの外へ出られる。JSON の書き方で逃がす
+    }).replaceAll("<", JSON_LT);
   }
 
   function machinePageHtml(m, slug) {
@@ -508,9 +506,8 @@ ${similarSectionHtml(similar(m), cardArt)}
   // 一覧の CSS の先頭に、サイト共通の色の決まりを入れる（GP の画面の iframe の中なので、親の色は届かない）
   writeIfChanged(
     join(OUTPUT_DIR, "machine-db", "machine-db.css"),
-    readFileSync(MACHINE_DB_CSS, "utf-8").replace(
-      "/* __SITE_SHELL__ */",
-      () => shellCss(),
+    readFileSync(MACHINE_DB_CSS, "utf-8").replace("/* __SITE_SHELL__ */", () =>
+      shellCss(),
     ),
   );
 
