@@ -25,6 +25,15 @@ function loadLinksCache() {
   return null;
 }
 
+/** 符号化した住所（日本語の機種ページなど）を、dist のファイル名と同じ文字に戻す */
+function decodePath(path) {
+  try {
+    return decodeURIComponent(path);
+  } catch {
+    return path; // 「99%」のように、符号化していない % を含む住所
+  }
+}
+
 /**
  * dist内の全HTMLから内部リンク(href="/...")を抽出し、リンク先ファイルの実在を検証する。
  * writeFileSync漏れ等でリンクだけ残り実体が無い状態(2026-07-22 timeline/index.html404)を
@@ -106,7 +115,7 @@ export function checkInternalLinks(distInventory = null) {
     for (const href of hrefs) {
       if (href.startsWith("//")) continue; // プロトコル相対の外部リンク
 
-      const cleanPath = href.split("?")[0].split("#")[0];
+      const cleanPath = decodePath(href.split("?")[0].split("#")[0]);
       if (!cleanPath || cleanPath === "/") continue;
 
       const firstSegment = cleanPath.split("/").filter(Boolean)[0];

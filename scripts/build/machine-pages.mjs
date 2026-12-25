@@ -7,16 +7,18 @@ import {
   setSectionHash,
   sha,
   shaFile,
+  syncDirIncremental,
   writeIfChanged,
 } from "./cache.mjs";
 import { BUILD_DATE_STAMP, OUTPUT_DIR, PROJECT_DIR } from "./context.mjs";
 import { SITE_URL, escapeHtml } from "./html.mjs";
-import { getUpdatesDataHash, gpHeaderBlock } from "./gp-header.mjs";
+import { getUpdatesDataHash, gpHeaderBlock, shellCss } from "./gp-header.mjs";
 import { assignSlugs, planRedirects } from "./machine-slugs.mjs";
+import { FLOW_CSS, flowSectionHtml } from "./machine-flow.mjs";
 import {
   CLIENT_HELPERS,
   MACHINE_HIT_CSS,
-  bannerHtml,
+  TYPE_COLORS,
   denomText,
   entryRate,
   hitSectionHtml,
@@ -26,14 +28,57 @@ import {
   rateText,
   refineDenom,
   specialSectionHtml,
+  splitKind,
 } from "./machine-hit.mjs";
-
+import {
+  SIDE_CSS,
+  borderSectionHtml,
+  createSimilarFinder,
+  similarSectionHtml,
+} from "./machine-side.mjs";
 import { machineListJson } from "./machine-list.mjs";
 import { ZONE_CSS, zoneOf, zoneSectionHtml } from "./machine-zone.mjs";
 
 const BANNER_DIR = join(PROJECT_DIR, "src", "images", "machine-banner");
 const CARD_ART_DIR = join(PROJECT_DIR, "src", "images", "machine-art");
-const ART_INDEX = join(PROJECT_DIR, "assets", "machine-art", "index.json");
+const MACHINE_DB_CSS = join(
+  PROJECT_DIR,
+  "src",
+  "machine-db",
+  "machine-db.css",
+);
+const ART_DIR = join(PROJECT_DIR, "assets", "machine-art");
+const ART_INDEX = join(ART_DIR, "index.json");
+
+// 機種ページの見た目。色と書体は site-shell.css の変数を使う（明るいテーマ・Space でも読める）。
+// PC は左に絵と数字、右に「この台、打てる？」を固定。スマホは 絵 → 数字 → 点の図 → 回転率 → 詳しい表
+const MACHINE_PAGE_CSS = `*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:var(--gp-sans);background:var(--gp-bg);color:var(--gp-ink);min-height:100vh;line-height:1.7}
+.mp{max-width:1240px;margin:0 auto;padding:0 24px 40px}
+.bc{padding:14px 0;font-size:13px;color:var(--gp-mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.bc a{color:var(--gp-ink2);text-decoration:none}.bc a:hover{color:var(--gp-accent)}
+.mp-top{position:relative;display:flex;align-items:flex-end;min-height:min(420px,46vw);overflow:hidden;border-radius:24px;background:var(--t2);color:#fff}
+.mp-top>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:70% 45%}
+.mp-top.has-art::after{content:"";position:absolute;inset:0;background:linear-gradient(to top,rgba(8,10,13,.93),rgba(8,10,13,.35) 55%,rgba(8,10,13,0) 85%)}
+.mp-top:not(.has-art){min-height:240px;background:radial-gradient(circle at 88% 20%,transparent 0 88px,var(--ta) 89px 94px,transparent 95px 122px,var(--ta) 123px 125px,transparent 126px) var(--t1)}
+.mp-top>div{position:relative;z-index:1;max-width:820px;padding:32px 36px}
+.mp-type{font-size:15px;font-weight:600;color:var(--ta)}
+.mp h1{font-size:16px;font-weight:600;line-height:1.6;color:#dfe3e8}.mp h1 span{display:block;margin:2px 0 6px;font-size:clamp(28px,4.4vw,50px);font-weight:900;line-height:1.2;color:#fff;text-wrap:balance;word-break:auto-phrase;overflow-wrap:anywhere}
+.mp-meta{display:flex;flex-wrap:wrap;gap:0 18px;margin-top:4px;font-size:14px;color:#c8ced6}
+.mp-grid{display:grid;grid-template-columns:minmax(0,1fr) 372px;gap:0 48px;padding-top:32px}.mp-grid>*{min-width:0}.mp-b{grid-column:1}
+.mp-side{grid-column:2;grid-row:1/span 2;position:sticky;top:88px;align-self:start;display:flex;flex-direction:column;gap:18px}
+.cta .gp-btn{width:100%;height:auto;min-height:56px;padding:12px 18px;border-radius:28px;font-size:16px;line-height:1.4;white-space:normal;text-align:center}.cta p{margin-top:8px;font-size:13px;line-height:1.6;color:var(--gp-mute);text-align:center}
+.keys{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:20px;padding:26px 0;border-top:1px solid var(--gp-line)}.keys span{display:block;font-size:14px;color:var(--gp-mute)}.keys b{font:600 34px/1.2 var(--gp-num)}.keys small{margin-left:3px;font:600 14px var(--gp-sans)}.keys .na{display:inline;font:600 18px var(--gp-sans)}
+.clr-easy{color:var(--gp-good)}.clr-normal{color:var(--gp-ink)}.clr-hard{color:var(--gp-bad)}
+.notice{padding:14px 16px;margin-bottom:22px;border-radius:14px;background:var(--gp-surface);font-size:14px;color:var(--gp-warn)}.notice a{color:var(--gp-accent)}
+.sec{padding:24px 0 8px}.sec h2{margin-bottom:12px;font-size:18px;font-weight:700;line-height:1.5}
+.spec{width:100%;border-collapse:collapse}.spec th{width:44%;padding:12px 10px 12px 0;border-bottom:1px solid var(--gp-line);font-size:15px;font-weight:400;line-height:1.6;color:var(--gp-mute);text-align:left;vertical-align:top}.spec td{padding:12px 0;border-bottom:1px solid var(--gp-line);font:600 19px/1.4 var(--gp-num);vertical-align:top}
+.accent{color:var(--gp-accent)}.dim,.na{color:var(--gp-mute)}.spec .na{font:400 15px var(--gp-sans)}
+.more,.links a{display:flex;align-items:center;min-height:52px;padding:10px 0;border-bottom:1px solid var(--gp-line);font-size:15px;font-weight:600;line-height:1.5;color:var(--gp-accent);text-decoration:none}.links a{color:var(--gp-ink)}.links a:hover,.more:hover{text-decoration:underline}
+.ft{margin-top:40px;padding:22px 0;border-top:1px solid var(--gp-line);text-align:center;font-size:13px;color:var(--gp-mute)}.ft a{color:var(--gp-ink2);text-decoration:none}
+@media(min-width:1024px){.near>div{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(max-width:1023px){.mp-grid{grid-template-columns:minmax(0,1fr)}.mp-side{grid-column:1;grid-row:auto;position:static;padding-bottom:26px}.mp-side:empty{display:none}}
+@media(max-width:768px){.mp{padding:0 20px 24px}.bc{padding:10px 0;font-size:13px}.mp-top{min-height:400px;margin:0 -20px;border-radius:0}.mp-top.has-art::after{background:linear-gradient(to top,var(--gp-bg) 0,rgba(8,10,13,.72) 34%,rgba(8,10,13,0) 72%)}.mp-top>div{padding:20px}.mp-grid{padding-top:20px}.keys{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:768px){[data-theme="light"] .mp-top.has-art::after{background:linear-gradient(to top,rgba(8,10,13,.93),rgba(8,10,13,.4) 50%,rgba(8,10,13,0) 78%)}}`;
 
 // ==========================================
 // 機種SEO個別ページ生成 (/machine-db/[slug]/index.html)
@@ -88,6 +133,14 @@ export function buildMachinePages() {
         existsSync(join(CARD_ART_DIR, `${art}.webp`)),
       )
     : [];
+  // 機種ページの上に敷く大きい絵（dist/data/machine-art/）。一覧のカード用の小さい絵とは別
+  syncDirIncremental(ART_DIR, join(OUTPUT_DIR, "data", "machine-art"), {
+    skipRelSet: new Set(
+      ["index.json", "banner-manifest.json"].map(
+        (name) => `data/machine-art/${name}`,
+      ),
+    ),
+  });
 
   // 入力・テンプレート・環境変数に変化がなければ 1,690 ページ生成を丸ごとスキップ
   const machinesFingerprint = sha(
@@ -98,11 +151,14 @@ export function buildMachinePages() {
       shaFile(join(PROJECT_DIR, "scripts", "build", "machine-hit.mjs")),
       shaFile(join(PROJECT_DIR, "scripts", "build", "machine-list.mjs")),
       shaFile(join(PROJECT_DIR, "scripts", "build", "machine-zone.mjs")),
+      shaFile(join(PROJECT_DIR, "scripts", "build", "machine-flow.mjs")),
+      shaFile(join(PROJECT_DIR, "scripts", "build", "machine-side.mjs")),
       sha([...bannerIds].sort().join(",")),
       sha(JSON.stringify(artSeries)),
       shaFile(join(PROJECT_DIR, "scripts", "build", "gp-header.mjs")),
       shaFile(join(PROJECT_DIR, "scripts", "build", "html.mjs")),
       shaFile(join(PROJECT_DIR, "src", "machine-db", "machine-db.js")),
+      shaFile(MACHINE_DB_CSS),
       getUpdatesDataHash(),
       sha(process.env.SUPABASE_URL || ""),
       sha(process.env.SUPABASE_ANON_KEY || ""),
@@ -127,16 +183,25 @@ export function buildMachinePages() {
     ? mData.lastUpdated.slice(0, 10)
     : BUILD_DATE_STAMP.replace(/(\d{4})(\d{2})(\d{2})/, "$1-$2-$3");
 
-  function mTypeBadge(type) {
-    const map = {
-      ハイミドル: ["highmid", "ハイミドル"],
-      ミドル: ["mid", "ミドル"],
-      ライトミドル: ["lightmid", "ライトミドル"],
-      "ライト(甘デジ)": ["ama", "甘デジ"],
-    };
-    const [cls, lbl] = map[type] || ["other", type || "不明"];
-    return `<span class="type-badge type-${cls}">${lbl}</span>`;
+  /** 上の絵に重ねる「スマパチ・ハイミドル」 */
+  function typeName(m) {
+    const type = m.type === "ライト(甘デジ)" ? "甘デジ" : m.type || "不明";
+    const isSmart = /e/.test(splitKind(m.name).kind);
+    return escapeHtml(isSmart ? `スマパチ・${type}` : type);
   }
+
+  const similar = createSimilarFinder(machines);
+
+  // 絵の割り当て（一覧のカードと同じ決まり）
+  const artRules = artSeries.map(([pattern, art]) => [
+    new RegExp(pattern),
+    art,
+  ]);
+  const artOf = (m) => artRules.find(([re]) => re.test(m.name))?.[1] ?? null;
+  const cardArt = (m) => {
+    const name = artOf(m);
+    return name ? `/blog/images/machine-art/${name}.webp` : null;
+  };
 
   function bdrClass(v) {
     return v <= 17 ? "clr-easy" : v <= 20 ? "clr-normal" : "clr-hard";
@@ -195,7 +260,11 @@ export function buildMachinePages() {
     // 突入率の内訳を出せる機種では、数え方の違う「RUSH発生率」を並べない
     const showRushRate = !hitSection && rush > 0 && rush <= 100;
     const checkedRate = entryRate(m.hitSpec);
+    // 検索や SNS に出る画像は、文字の入ったバナー。ページの上は絵だけにして、文字は HTML で重ねる
     const banner = bannerPath(m);
+    const artName = artOf(m);
+    const art = artName ? `/data/machine-art/${artName}.webp` : null;
+    const colors = TYPE_COLORS[m.type] ?? TYPE_COLORS["その他"];
     const title = incomplete
       ? `${m.name}のスペック情報`
       : `${m.name}のボーダー・期待値・トータル確率完全解析`;
@@ -217,73 +286,50 @@ export function buildMachinePages() {
 <link rel="canonical" href="${machineUrl(slug)}">
 <script type="application/ld+json">${machineJsonLd(m, border, slug)}</script>
 <style>
-*{margin:0;padding:0;box-sizing:border-box}
-body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:#0a0b10;color:#e0e0e8;min-height:100vh;line-height:1.7}
-.wrap{max-width:820px;margin:0 auto;padding:1rem 1rem 2rem}
-.bc{font-size:.78rem;color:#6b6f80;margin-bottom:1.2rem}.bc a{color:#7c7ff2;text-decoration:none}.bc a:hover{text-decoration:underline}
-.hdr{margin-bottom:1.4rem}.hdr h1{font-size:1.45rem;font-weight:800;color:#f0f0f8;line-height:1.4;margin-bottom:.5rem}
-.meta{display:flex;gap:.7rem;align-items:center;flex-wrap:wrap}
-.type-badge{display:inline-block;padding:.18rem .6rem;border-radius:5px;font-size:.74rem;font-weight:700}
-.type-highmid{background:rgba(239,68,68,.12);color:#f87171;border:1px solid rgba(239,68,68,.2)}
-.type-mid{background:rgba(234,179,8,.12);color:#facc15;border:1px solid rgba(234,179,8,.2)}
-.type-lightmid{background:rgba(34,197,94,.12);color:#4ade80;border:1px solid rgba(34,197,94,.2)}
-.type-ama{background:rgba(96,165,250,.12);color:#93c5fd;border:1px solid rgba(96,165,250,.2)}
-.type-other{background:rgba(148,163,184,.12);color:#94a3b8;border:1px solid rgba(148,163,184,.2)}
-.maker{font-size:.8rem;color:#8b8fa0}.rel{font-size:.78rem;color:#6b6f80}
-.hero{background:linear-gradient(135deg,rgba(30,32,48,.95),rgba(20,22,36,.95));border:1px solid rgba(99,102,241,.25);border-radius:16px;padding:1.5rem;margin-bottom:1.5rem}
-.hero-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:1.2rem}
-.hero-item{text-align:center}.hero-lbl{font-size:.72rem;font-weight:700;color:#8b8fa0;text-transform:uppercase;letter-spacing:.07em;margin-bottom:.3rem}
-.hero-val{font-family:'SF Mono',Consolas,monospace;font-size:1.75rem;font-weight:800}.hero-unit{font-size:.8rem;color:#6b6f80;font-weight:400}
-.clr-easy{color:#22c55e}.clr-normal{color:#eab308}.clr-hard{color:#ef4444}.clr-prob{color:#a78bfa}.clr-chain{color:#c084fc}.clr-entry{color:#facc15}
-.notice{background:rgba(234,179,8,.08);border:1px solid rgba(234,179,8,.25);border-radius:10px;padding:.85rem 1rem;margin-bottom:1.5rem;font-size:.85rem;color:#fbbf24;line-height:1.6}
-.notice a{color:#fde68a;text-decoration:underline}
-.cta-primary{display:block;text-align:center;padding:1rem 2rem;background:linear-gradient(135deg,#6366f1,#7c3aed);color:#fff;font-size:1rem;font-weight:700;border-radius:12px;text-decoration:none;transition:transform .2s,box-shadow .2s;box-shadow:0 4px 20px rgba(99,102,241,.3);margin-bottom:.4rem}
-.cta-primary:hover{transform:translateY(-2px);box-shadow:0 6px 30px rgba(99,102,241,.45)}
-.cta-sub{text-align:center;font-size:.78rem;color:#6b6f80;margin-bottom:1.8rem}
-.cta-secondary{display:block;text-align:center;padding:.8rem 1.5rem;background:rgba(99,102,241,.1);border:1px solid rgba(99,102,241,.25);color:#a78bfa;font-size:.9rem;font-weight:700;border-radius:10px;text-decoration:none;margin-bottom:1.8rem;transition:all .2s}
-.cta-secondary:hover{background:rgba(99,102,241,.2);border-color:#7c7ff2}
-.sec{margin-bottom:1.8rem}.sec h2{font-size:1.08rem;font-weight:700;color:#e0e0e8;margin-bottom:.7rem;padding-bottom:.4rem;border-bottom:1px solid rgba(99,102,241,.15)}
-.t-card{background:rgba(18,19,26,.9);border:1px solid rgba(99,102,241,.12);border-radius:12px;overflow:hidden}
-.spec{width:100%;border-collapse:collapse}
-.spec th{text-align:left;padding:.65rem .8rem;font-size:.82rem;font-weight:600;color:#8b8fa0;background:rgba(30,32,48,.6);border-bottom:1px solid rgba(255,255,255,.05);width:40%;white-space:nowrap}
-.spec td{padding:.65rem .8rem;font-size:.9rem;color:#e0e0e8;border-bottom:1px solid rgba(255,255,255,.04);font-family:'SF Mono',Consolas,monospace}
-.accent{color:#a78bfa;font-weight:600}.dim{color:#3a3d4e}.na{color:#4a4d5e;font-style:italic}
-.hero-val .na{color:#a5a9b8;font-size:1.1rem;font-style:normal;font-family:inherit}
-.link-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:.8rem}
-.link-card{display:block;padding:.8rem 1rem;background:rgba(30,32,48,.6);border:1px solid rgba(99,102,241,.12);border-radius:10px;color:#a78bfa;text-decoration:none;font-size:.85rem;font-weight:600;transition:all .2s}
-.link-card:hover{background:rgba(99,102,241,.1);border-color:rgba(99,102,241,.3)}
-.ft{padding:2rem 0;border-top:1px solid rgba(255,255,255,.05);text-align:center;font-size:.75rem;color:#3a3d4e;margin-top:2rem}.ft a{color:#7c7ff2;text-decoration:none}
-@media(max-width:600px){.hero-val{font-size:1.35rem}.hdr h1{font-size:1.15rem}.hero-grid{grid-template-columns:repeat(2,1fr)}}
-${MACHINE_HIT_CSS}${zoneOf(m.hitSpec) ? `\n${ZONE_CSS}` : ""}
+${MACHINE_PAGE_CSS}
+${MACHINE_HIT_CSS}
+${FLOW_CSS}
+${SIDE_CSS}${zoneOf(m.hitSpec) ? `\n${ZONE_CSS}` : ""}
 </style>
+<script>try{var t=localStorage.getItem("gp-theme");if(t)document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
 </head>
 <body>
 ${gpHeaderBlock()}
-<div class="wrap">
-<nav class="bc"><a href="/">トップ</a> &gt; <a href="/machine-db/">機種データベース</a> &gt; ${escapeHtml(m.name)}</nav>
-${bannerHtml(m, banner)}
-<header class="hdr">
-<h1>${escapeHtml(title)}</h1>
-<div class="meta">${mTypeBadge(m.type)}${m.maker ? ` <span class="maker">${escapeHtml(m.maker)}</span>` : ""}${m.releaseDate ? ` <span class="rel">導入日: ${m.releaseDate}</span>` : ""}</div>
+<main class="mp">
+<nav class="bc" aria-label="現在の場所"><a href="/">トップ</a> &gt; <a href="/tools/machine-db/">機種データベース</a> &gt; ${escapeHtml(m.name)}</nav>
+<header class="mp-top${art ? " has-art" : ""}" style="--t1:${colors.bg1};--t2:${colors.bg2};--ta:${colors.ac}">
+${art ? `<img src="${art}" alt="" width="1200" height="630" fetchpriority="high">` : ""}
+<div><p class="mp-type">${typeName(m)}</p>
+<h1><span>${escapeHtml(m.name)}</span>${escapeHtml(title.slice(m.name.length))}</h1>
+<p class="mp-meta">${m.maker ? `<span>${escapeHtml(m.maker)}</span>` : ""}${m.releaseDate ? `<span>導入日: ${m.releaseDate}</span>` : ""}</p></div>
 </header>
-${incomplete ? `<div class="notice">⚠️ この機種はボーダー・出玉データが未取得のため、一部情報が表示できません。${m.sourceUrl ? `<br>詳細スペックは <a href="${m.sourceUrl}" target="_blank" rel="noopener">データ元サイト</a> でご確認ください。` : ""}</div>` : ""}
+<div class="mp-grid">
+<div class="mp-a">
+${incomplete ? `<div class="notice">この機種はボーダー・出玉データが未取得のため、一部情報が表示できません。${m.sourceUrl ? `<br>詳細スペックは <a href="${m.sourceUrl}" target="_blank" rel="noopener">データ元サイト</a> でご確認ください。` : ""}</div>` : ""}
 ${hitSection}
-<section class="hero"><div class="hero-grid">
-${!incomplete ? `<div class="hero-item"><div class="hero-lbl">等価ボーダー</div><div class="hero-val ${bdrClass(border)}">${border}<span class="hero-unit"> 回転</span></div><div class="hero-sub">4円パチンコ・250玉あたり</div></div>` : ""}
-<div class="hero-item"><div class="hero-lbl">トータル確率</div><div class="hero-val clr-prob">1/<span>${prob}</span></div></div>
-${!incomplete ? `<div class="hero-item"><div class="hero-lbl">平均連荘（目安）</div><div class="hero-val clr-chain">${underReview ? reviewing : `${chainText}<span class="hero-unit"> 連</span>`}</div></div>` : ""}
-${entry > 0 && !hitSection ? `<div class="hero-item"><div class="hero-lbl">RUSH突入率</div><div class="hero-val clr-entry">${underReview ? reviewing : `${entry}<span class="hero-unit"> %</span>`}</div></div>` : ""}
-</div></section>
+${flowSectionHtml(m)}
+</div>
+<aside class="mp-side">
+${borderSectionHtml(m, bdrClass)}
 ${
   !incomplete
-    ? `<a href="/tools/ev-calculator/" class="cta-primary">📊 この機種の正確な期待値を計算する</a>
-<p class="cta-sub">店舗の換金率・実出玉に合わせた正確な期待値を算出できます</p>`
+    ? `<div class="cta"><a href="/tools/ev-calculator/" class="gp-btn gp-btn-main">この機種の正確な期待値を計算する</a>
+<p>店舗の換金率・実出玉に合わせた正確な期待値を算出できます</p></div>`
     : ""
 }
+</aside>
+<div class="mp-b">
+<section class="keys">
+${avg > 0 ? `<div><span>平均獲得出玉</span><b>${Math.round(avg).toLocaleString("ja-JP")}<small>玉</small></b></div>` : ""}
+${!incomplete ? `<div><span>平均連荘（目安）</span><b>${underReview ? reviewing : `${chainText}<small>連</small>`}</b></div>` : ""}
+<div><span>トータル確率</span><b>1/${prob}</b></div>
+${rb > 0 ? `<div><span>想定1R出玉</span><b>${rb}<small>玉</small></b></div>` : ""}
+${entry > 0 && !hitSection ? `<div><span>RUSH突入率</span><b>${underReview ? reviewing : `${entry}<small>%</small>`}</b></div>` : ""}
+</section>
 ${specialSectionHtml(m)}
 ${zoneSectionHtml(m)}
 ${pvSectionHtml(m)}
-<section class="sec"><h2>📋 基本スペック</h2><div class="t-card"><table class="spec">
+<section class="sec"><h2>基本スペック</h2><div class="t-card"><table class="spec">
 ${base > 0 ? `<tr><th>大当り確率（通常時）</th><td>${denomText(probabilityOf(m.hitSpec)?.value || refineDenom(base))}</td></tr>` : ""}
 <tr><th>トータル確率</th><td>1/${prob}</td></tr>
 <tr><th>等価ボーダー</th><td>${border > 0 ? border + ' 回転<div class="sp-when">4円パチンコ・250玉あたり</div>' : '<span class="na">データなし</span>'}</td></tr>
@@ -298,22 +344,25 @@ ${m.releaseDate ? `<tr><th>導入日</th><td>${m.releaseDate}</td></tr>` : ""}
 </table></div></section>
 ${
   !incomplete
-    ? `<section class="sec"><h2>⏱ 遊タイム</h2><div class="t-card"><table class="spec">
+    ? `<section class="sec"><h2>遊タイム</h2><div class="t-card"><table class="spec">
 <tr><th>遊タイム</th><td>${fmtYt(m)}</td></tr>
 ${m.yutimeTrigger > 0 ? `<tr><th>発動回転数</th><td>${m.yutimeTrigger} 回転</td></tr><tr><th>時短回転数</th><td>${m.yutimeSpins || 0} 回転</td></tr>${m.holdOver > 0 ? `<tr><th>残保留</th><td>${m.holdOver} 個</td></tr>` : ""}` : ""}
 </table></div></section>
-<a href="/tools/ev-calculator/" class="cta-secondary">🔧 EV計算ツールで ${escapeHtml(m.name)} を分析する →</a>`
+<a href="/tools/ev-calculator/" class="more">EV計算ツールで ${escapeHtml(m.name)} を分析する</a>`
     : ""
 }
-<section class="sec"><h2>🔗 関連ツール</h2><div class="link-grid">
-<a href="/machine-db/?q=${encodeURIComponent(m.name)}" class="link-card">🔍 機種DBで ${escapeHtml(m.name)} を検索</a>
-<a href="/machine-db/" class="link-card">📖 機種データベース一覧</a>
-<a href="/tools/ev-calculator/" class="link-card">📊 期待値計算ツール</a>
-<a href="/tools/" class="link-card">🛠 ツール一覧</a>
-<a href="/guide/" class="link-card">📚 パチンコ初心者ガイド</a>
-</div></section>
-<footer class="ft"><p>&copy; ${new Date().getFullYear()} <a href="/">Gravity Portal</a></p></footer>
+${similarSectionHtml(similar(m), cardArt)}
+<section class="sec links"><h2>関連ツール</h2>
+<a href="/tools/machine-db/?q=${encodeURIComponent(m.name)}">機種DBで ${escapeHtml(m.name)} を検索</a>
+<a href="/tools/machine-db/">機種データベース一覧</a>
+<a href="/tools/ev-calculator/">期待値計算ツール</a>
+<a href="/tools/">ツール一覧</a>
+<a href="/guide/">パチンコ初心者ガイド</a>
+</section>
 </div>
+</div>
+<footer class="ft"><p>&copy; ${new Date().getFullYear()} <a href="/">Gravity Portal</a></p></footer>
+</main>
 </body>
 </html>`;
   }
@@ -352,10 +401,13 @@ ${m.yutimeTrigger > 0 ? `<tr><th>発動回転数</th><td>${m.yutimeTrigger} 回�
   const slugMap = new Map();
   let generated = 0;
   const { slugs, dupes } = assignSlugs(machines);
+  // 機種データにスラッグを直接追加（ほかの機種のページからもリンクするので、先に全部付ける）
   machines.forEach((m, i) => {
-    const slug = slugs[i];
+    m.slug = slugs[i];
+  });
+  machines.forEach((m) => {
+    const slug = m.slug;
     slugMap.set(slug, m.name);
-    m.slug = slug; // 機種データにスラッグを直接追加
     const dir = join(OUTPUT_DIR, "machine-db", slug);
     writeIfChanged(join(dir, "index.html"), machinePageHtml(m, slug));
     generated++;
@@ -451,6 +503,15 @@ ${m.yutimeTrigger > 0 ? `<tr><th>発動回転数</th><td>${m.yutimeTrigger} 回�
     );
     writeIfChanged(machineDbJsDst, jsContent);
   }
+
+  // 一覧の CSS の先頭に、サイト共通の色の決まりを入れる（GP の画面の iframe の中なので、親の色は届かない）
+  writeIfChanged(
+    join(OUTPUT_DIR, "machine-db", "machine-db.css"),
+    readFileSync(MACHINE_DB_CSS, "utf-8").replace(
+      "/* __SITE_SHELL__ */",
+      () => shellCss(),
+    ),
+  );
 
   setSectionHash("machines", machinesFingerprint);
 

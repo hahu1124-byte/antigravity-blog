@@ -600,57 +600,51 @@
         if (nameColWidth) applyNameColWidth(nameColWidth);
     }
 
-    // カード 1 枚（機種ページのバナーと同じ見た目を、文字と絵で組み立てる）
+    // カード 1 枚。スマホは最初の 1 枚だけ大きく、あとは絵つきの行になる（形の違いは CSS だけ）。
+    // 内訳（.mcard-more）は、狭い行では隠し、押して開く詳細で見せる
     function cardHtml(m, index) {
         const colors = TYPE_COLORS[m.type] ?? TYPE_COLORS['その他'];
         const { kind, title } = splitKind(m.name);
         const art = ART_RULES.find(([re]) => re.test(m.name))?.[1];
         const [year, month] = (m.releaseDate || '').split('-');
-        const info = [m.maker, year && month ? `${year}年${Number(month)}月` : ''].filter(Boolean).join('　');
         const typeLabel = m.type === 'ライト(甘デジ)' ? '甘デジ' : m.type;
+        const kindLabel = [kind, typeLabel].filter(Boolean).join('・');
+        const info = [m.maker, year && month ? `${year}年${Number(month)}月` : ''].filter(Boolean).join('　');
         const fav = isFavorite(m);
         const attrs = index === null ? '' : ` data-index="${index}" role="button" tabindex="0" aria-label="${esc(m.name)}の詳細を開く"`;
-        return `<article class="mcard${art ? ' has-art' : ''}"${attrs} style="--bg1:${colors.bg1};--bg2:${colors.bg2};--ac:${colors.ac}">
-            ${art ? `<img class="mcard-art" src="${ART_BASE}${art}.webp" alt="" loading="lazy" decoding="async">` : ''}
-            <div class="mcard-top">
-                ${kind ? `<span class="mcard-kind">${esc(kind)}</span>` : ''}
-                ${typeLabel ? `<span class="mcard-type">${esc(typeLabel)}</span>` : ''}
-                <span class="mcard-info">${esc(info)}</span>
-                ${isNewMachine(m.createdAt) ? '<span class="new-badge">NEW</span>' : ''}
-                <button type="button" class="fav-btn${fav ? ' fav-active' : ''}" data-name="${esc(m.name)}" title="お気に入り" aria-label="お気に入り">${fav ? '★' : '☆'}</button>
+        return `<article class="mcard"${attrs} style="--t1:${colors.bg1};--ta:${colors.ac}">
+            <div class="mcard-pic${art ? '' : ' is-plain'}">${art ? `<img src="${ART_BASE}${art}.webp" alt="" width="720" height="378" loading="lazy" decoding="async">` : ''}</div>
+            <div class="mcard-body">
+                <p class="mcard-info">${isNewMachine(m.createdAt) ? '<span class="new-badge">NEW</span>' : ''}<b>${esc(kindLabel)}</b><span>${esc(info)}</span></p>
+                <h2 class="mcard-title">${esc(title)}</h2>
+                <div class="mcard-nums">${cardNumbers(m)}</div>
+                ${cardDetails(m)}
             </div>
-            <h2 class="mcard-title${title.length > 24 ? ' is-long' : ''}">${esc(title)}</h2>
-            <div class="mcard-stats">${probabilityBox(m)}${rushBox(m)}</div>
-            <div class="mcard-chips">${cardChips(m)}</div>
+            <button type="button" class="fav-btn${fav ? ' fav-active' : ''}" data-name="${esc(m.name)}" title="お気に入り" aria-label="お気に入り">${fav ? '★' : '☆'}</button>
         </article>`;
     }
 
-    function statBox(label, value, rows, cls = '') {
-        return `<div class="mcard-stat"><span class="mcard-label">${label}</span><b class="${cls}">${value}</b>${rows.map(([k, v]) => `<span class="mcard-row"><span>${k}</span><span>${v}</span></span>`).join('')}</div>`;
+    /** 大当り・突入・ボーダーの 3 つ */
+    function cardNumbers(m) {
+        const cell = (label, value, cls = '') => `<div><span>${label}</span><b class="${cls}">${value}</b></div>`;
+        const rate = entryRate(m.hitSpec) ?? (m.entryRate > 0 ? m.entryRate : null);
+        let rush = cell('突入', rate === null ? '—' : rateText(rate), 'is-rush');
+        if (m.entryUnderReview) rush = cell('突入', '確認中', 'is-wait');
+        else if (m.rushText) rush = cell('突入', esc(m.rushText), 'is-wait');
+        return cell('大当り', m.baseProbability > 0 ? denomText(m.baseProbability) : '—')
+            + rush
+            + cell('ボーダー', m.borderEquiv > 0 ? m.borderEquiv.toFixed(2) : '—', getBorderClass(m.borderEquiv));
     }
 
-    function probabilityBox(m) {
-        const rows = probabilityOf(m.hitSpec)?.rows ?? [];
-        return statBox('大当り確率', m.baseProbability > 0 ? denomText(m.baseProbability) : '—', rows.map(([k, v]) => [k, denomText(v)]));
-    }
-
-    function rushBox(m) {
-        if (m.entryUnderReview) return statBox('RUSH突入率', '確認中', [], 'is-wait');
-        if (m.rushText) return statBox('RUSHへの入り方', esc(m.rushText), [], 'is-text');
-        const rate = entryRate(m.hitSpec);
-        if (rate === null) return statBox('RUSH突入率', m.entryRate > 0 ? rateText(m.entryRate) : '—', []);
-        return statBox('RUSH突入率', rateText(rate), rushRows(m.hitSpec).slice(0, 2).map(([k, v]) => [k, rateText(v)]));
-    }
-
-    // カードの下に並べる短い札（値のあるものだけ）
-    function cardChips(m) {
-        const chips = [];
-        if (m.borderEquiv > 0) chips.push(`<span class="${getBorderClass(m.borderEquiv)}">ボーダー <b>${m.borderEquiv.toFixed(2)}</b></span>`);
-        if (m.avgAcquired > 0) chips.push(`<span>平均 <b>${Math.round(m.avgAcquired).toLocaleString('ja-JP')}玉</b></span>`);
-        if (m.yutimeTrigger > 0) chips.push(`<span>遊タイム <b>${m.yutimeTrigger}</b></span>`);
+    /** 確率と突入率の内訳、平均獲得など（値のあるものだけ） */
+    function cardDetails(m) {
+        const rows = (probabilityOf(m.hitSpec)?.rows ?? []).map(([k, v]) => [k, denomText(v)]);
+        if (entryRate(m.hitSpec) !== null) rows.push(...rushRows(m.hitSpec).slice(0, 2).map(([k, v]) => [k, rateText(v)]));
+        if (m.avgAcquired > 0) rows.push(['平均獲得', `${Math.round(m.avgAcquired).toLocaleString('ja-JP')}玉`]);
+        if (m.yutimeTrigger > 0) rows.push(['遊タイム', `${m.yutimeTrigger}回転`]);
         const special = m.specials.find(s => s.spins > 0 && s.denom > 1);
-        if (special) chips.push(`<span class="chip-special">⚡ ${esc(special.name)} <b>${special.spins}回転</b></span>`);
-        return chips.join('');
+        if (special) rows.push([special.name, `${special.spins}回転`]);
+        return rows.length === 0 ? '' : `<dl class="mcard-more">${rows.map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${v}</dd></div>`).join('')}</dl>`;
     }
 
     // 読み込み中に出す、カードの形の下敷き

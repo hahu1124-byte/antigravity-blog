@@ -221,10 +221,14 @@ for (const tool of staticTools) {
   const toolDst = join(OUTPUT_DIR, tool);
   if (existsSync(toolSrc)) {
     mkdirSync(toolDst, { recursive: true });
-    // machine-db の index.html と machine-db.js は直後/machine-pages.mjs で置換後に出力する
+    // machine-db の 3 つのファイルは直後/machine-pages.mjs で置換後に出力する
     const skipRelSet =
       tool === "machine-db"
-        ? new Set(["machine-db/index.html", "machine-db/machine-db.js"])
+        ? new Set(
+            ["index.html", "machine-db.js", "machine-db.css"].map(
+              (name) => `machine-db/${name}`,
+            ),
+          )
         : undefined;
     syncDirIncremental(toolSrc, toolDst, { skipRelSet });
   } else {

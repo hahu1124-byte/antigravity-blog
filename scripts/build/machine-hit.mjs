@@ -49,7 +49,7 @@ export const denomText = (n) => `1/${Number(n).toFixed(2)}`;
 export const rateText = (n) => `${Number(n).toFixed(2)}%`;
 
 /** 突破型の時短の分を、公表の突入率に足していない機種か（例: 必殺仕事人Ⅵ 必殺ループ） */
-const isDirectOnly = (spec) =>
+export const isDirectOnly = (spec) =>
   spec.jitan?.kind === "突破" && spec.entryBasis === "direct";
 
 /**
@@ -265,7 +265,7 @@ export function specialSectionHtml(m) {
       })
       .join("\n");
     parts.push(
-      `<section class="sec"><h2>⚡ 特殊な状態</h2><div class="t-card"><table class="spec spec-wrap">\n${rows}\n</table></div></section>`,
+      `<section class="sec"><h2>特殊な状態</h2><div class="t-card"><table class="spec spec-wrap">\n${rows}\n</table></div></section>`,
     );
   }
   if (spec?.settings?.length > 1) {
@@ -276,7 +276,7 @@ export function specialSectionHtml(m) {
       )
       .join("\n");
     parts.push(
-      `<section class="sec"><h2>🎚 設定ごとの大当り確率</h2><div class="t-card"><table class="spec">\n${rows}\n</table></div></section>`,
+      `<section class="sec"><h2>設定ごとの大当り確率</h2><div class="t-card"><table class="spec">\n${rows}\n</table></div></section>`,
     );
   }
   return parts.join("\n");
@@ -286,24 +286,16 @@ export function specialSectionHtml(m) {
 export function pvSectionHtml(m) {
   const pv = m.hitSpec?.pv;
   if (!pv?.id || !/^[\w-]{11}$/.test(pv.id)) return "";
-  return `<section class="sec"><h2>🎬 公式PV</h2><div class="pv"><iframe src="https://www.youtube-nocookie.com/embed/${pv.id}" title="${escapeHtml(pv.title || `${m.name} 公式PV`)}" loading="lazy" allow="encrypted-media; picture-in-picture; fullscreen" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe></div></section>`;
+  return `<section class="sec"><h2>公式PV</h2><div class="pv"><iframe src="https://www.youtube-nocookie.com/embed/${pv.id}" title="${escapeHtml(pv.title || `${m.name} 公式PV`)}" loading="lazy" allow="encrypted-media; picture-in-picture; fullscreen" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe></div></section>`;
 }
 
-/** 上部のバナー。画像は GP の番号で置いてある（src/images/machine-banner/<番号>.webp） */
-export function bannerHtml(m, url) {
-  if (!url) return "";
-  return `<img class="banner" src="${url}" width="1200" height="630" alt="${escapeHtml(m.name)}" fetchpriority="high">`;
-}
-
-export const MACHINE_HIT_CSS = `.banner{display:block;width:100%;height:auto;border-radius:16px;margin-bottom:1.2rem}
-.hit{margin-bottom:1.5rem}.hit-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.8rem}
-.hit-card{background:linear-gradient(135deg,rgba(30,32,48,.95),rgba(20,22,36,.95));border:1px solid rgba(99,102,241,.25);border-radius:14px;padding:1rem 1.1rem}
-.hit-lbl{font-size:.8rem;font-weight:700;color:#a5a9b8}.hit-val{font-family:'SF Mono',Consolas,monospace;font-size:1.9rem;font-weight:800;line-height:1.3;color:#c4b5fd;margin-bottom:.35rem;white-space:nowrap}
-.hit-rush{color:#facc15}.hit-wait{color:#a5a9b8;font-family:inherit;font-size:1.4rem}.hit-text{color:#facc15;font-family:inherit;font-size:1.4rem}
-.hit-row{display:flex;justify-content:space-between;gap:.6rem;padding:.3rem 0;border-top:1px solid rgba(255,255,255,.07);font-size:.85rem;color:#a5a9b8}.hit-row b{font-family:'SF Mono',Consolas,monospace;color:#f0f0f8;white-space:nowrap}
-.hit-note{font-size:.8rem;color:#8b8fa0}.hit-src{margin-top:.6rem;font-size:.78rem;color:#8b8fa0;line-height:1.8}.hit-src a{color:#a5a7ff}
-.hit-badge{display:inline-block;padding:.05rem .55rem;border-radius:999px;font-weight:700;border:1px solid currentColor}.hit-confirmed{color:#4ade80}.hit-calculated{color:#93c5fd}.hit-review{color:#facc15}
-.hero-sub{font-size:.7rem;color:#8b8fa0}.spec-wrap th{white-space:normal}.sp-when{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;font-size:.8rem;color:#a5a9b8;line-height:1.6;margin-top:.2rem}.sp-when b{color:#f0f0f8}
-.sp-hits{width:100%;margin-top:.5rem;border-collapse:collapse;font-size:.8rem}.spec .sp-hits th,.spec .sp-hits td{width:auto;padding:.3rem .2rem;font-size:.8rem;background:none;text-align:right;border-bottom:1px solid rgba(255,255,255,.06)}.spec .sp-hits th:first-child,.spec .sp-hits td:first-child{text-align:left}.sp-hits small{display:block;font-size:.68rem;color:#8b8fa0}.spec .sp-hits .sp-sum td{color:#facc15;border-bottom:0}
-.pv{position:relative;aspect-ratio:16/9;border-radius:12px;overflow:hidden;background:#000}.pv iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
-@media(max-width:480px){.hit-grid{gap:.55rem}.hit-card{padding:.75rem .7rem}.hit-val{font-size:1.32rem}.hit-row{font-size:.76rem;flex-wrap:wrap;gap:0 .5rem}}`;
+export const MACHINE_HIT_CSS = `.hit{padding-bottom:22px}.hit-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px}
+.hit-lbl{font-size:14px;color:var(--gp-mute)}.hit-val{font:600 clamp(42px,12.4vw,68px)/1.05 var(--gp-num);margin:2px 0 10px;white-space:nowrap}
+.hit-rush{color:var(--gp-accent)}.hit-wait,.hit-text{font-family:var(--gp-sans);font-weight:700;font-size:24px;line-height:1.5;white-space:normal}.hit-wait{color:var(--gp-mute)}.hit-text{color:var(--gp-accent)}
+.hit-row{display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:0 8px;font-size:14px;line-height:1.75;color:var(--gp-ink2)}.hit-row b{font:600 18px/1.4 var(--gp-num);color:var(--gp-ink)}
+.hit-note{font-size:14px;line-height:1.6;color:var(--gp-mute)}.hit-src{margin-top:16px;font-size:13px;color:var(--gp-mute);line-height:1.8}.hit-src a{color:var(--gp-accent)}
+.hit-badge{font-weight:700}.hit-confirmed{color:var(--gp-good)}.hit-calculated{color:var(--gp-accent)}.hit-review{color:var(--gp-warn)}
+.hero-sub{font-size:13px;color:var(--gp-mute)}.spec-wrap th{white-space:normal}.sp-when{font:400 14px/1.65 var(--gp-sans);color:var(--gp-ink2);margin-top:3px}.sp-when b{color:var(--gp-ink)}
+.sp-hits{width:100%;margin-top:8px;border-collapse:collapse}.spec .sp-hits th,.spec .sp-hits td{width:auto;padding:6px 2px;font-size:15px;text-align:right;border-bottom:1px solid var(--gp-line)}.spec .sp-hits th{font-size:13px}.spec .sp-hits th:first-child,.spec .sp-hits td:first-child{text-align:left}.sp-hits small{display:block;font:400 13px/1.4 var(--gp-sans);color:var(--gp-mute)}.spec .sp-hits .sp-sum td{color:var(--gp-accent);border-bottom:0}
+.pv{position:relative;aspect-ratio:16/9;border-radius:16px;overflow:hidden;background:#000}.pv iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+@media(max-width:480px){.hit-grid{gap:16px}}`;

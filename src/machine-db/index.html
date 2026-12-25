@@ -1,8 +1,10 @@
 <!DOCTYPE html>
-<html lang="ja">
+<html lang="ja" data-gp-bar="off">
 
 <head>
     <meta charset="UTF-8">
+    <!-- 明るさは GP 本体と同じ設定（gp-theme）。GP の画面で切り替えると、storage の知らせでここも変わる -->
+    <script>(function () { function a(t) { document.documentElement.setAttribute('data-theme', t === 'light' ? 'light' : 'dark') } try { a(localStorage.getItem('gp-theme')) } catch (e) { } addEventListener('storage', function (e) { if (e.key === 'gp-theme') a(e.newValue) }) })()</script>
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>機種データベース | Gravity Portal</title>
     <!-- 機種データの控えとスクリプトを、画面の組み立てを待たずに取り始める -->
@@ -17,7 +19,7 @@
         <div class="search-head">
             <div class="head-line">
                 <button type="button" id="filter-toggle" class="head-btn" aria-expanded="false"
-                    aria-controls="filter-panel">🔍 検索<span class="wide-only">・絞り込み</span><span id="filter-count"
+                    aria-controls="filter-panel"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 4.5a6.5 6.5 0 1 0 0 13 6.5 6.5 0 0 0 0-13zM16 16l4.5 4.5"/></svg>検索<span class="wide-only">・絞り込み</span><span id="filter-count"
                         class="filter-count hidden"></span></button>
                 <select id="sort-select" class="sort-select" aria-label="並び替え">
                     <option value="release:desc">導入日が新しい順</option>
@@ -32,15 +34,15 @@
                     <option value="custom" hidden>表の見出しで並び替え中</option>
                 </select>
                 <div class="view-switch" role="group" aria-label="見た目の切り替え">
-                    <button type="button" id="view-card" aria-pressed="true" title="カードで見る" aria-label="カードで見る">▦<span
-                            class="wide-only"> カード</span></button>
-                    <button type="button" id="view-table" aria-pressed="false" title="表で見る" aria-label="表で見る">☰<span
-                            class="wide-only"> 表</span></button>
+                    <button type="button" id="view-card" aria-pressed="true" title="カードで見る" aria-label="カードで見る"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h6.5v6.5H4zM13.5 4H20v6.5h-6.5zM4 13.5h6.5V20H4zM13.5 13.5H20V20h-6.5z"/></svg><span
+                            class="wide-only">カード</span></button>
+                    <button type="button" id="view-table" aria-pressed="false" title="表で見る" aria-label="表で見る"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg><span
+                            class="wide-only">表</span></button>
                 </div>
             </div>
             <div class="filter-panel hidden" id="filter-panel">
             <label class="search-box">
-                <span class="search-icon" aria-hidden="true">🔍</span>
+                <span class="search-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M11 4.5a6.5 6.5 0 1 0 0 13 6.5 6.5 0 0 0 0-13zM16 16l4.5 4.5"/></svg></span>
                 <input type="search" id="search-input" placeholder="機種名で探す（ひらがなでもOK）" autocomplete="off"
                     enterkeyhint="search" aria-label="機種名で探す">
             </label>

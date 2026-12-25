@@ -88,7 +88,7 @@ export function zoneSectionHtml(m) {
   const { border, left, rows } = zoneCalc(zone, input);
   const data = escapeHtml(JSON.stringify(zone));
   const name = escapeHtml(zone.name);
-  return `<section class="sec"><h2>🧮 ${name}の期待値（試算）</h2><div class="t-card zone" data-zone="${data}">
+  return `<section class="sec"><h2>${name}の期待値（試算）</h2><div class="t-card zone" data-zone="${data}">
 <div class="zone-head"><span>この${zone.spins}回転だけのボーダー<small>4円パチンコ・250玉あたり</small></span><b><i data-out="border">${border.toFixed(2)}</i> 回転</b></div>
 <div class="zone-in"><label>今の回転数<input type="number" inputmode="numeric" min="0" max="${zone.spins - 1}" step="1" value="0" data-in="now"></label><label>回転率（250玉）<input type="number" inputmode="decimal" min="1" step="0.1" value="${rate}" data-in="rate"></label><label>1R出玉（実出玉）<input type="number" inputmode="decimal" min="1" step="1" value="${BASE_RB}" data-in="rb"></label></div>
 <table class="zone-t"><thead><tr><th>交換率</th><th>現金単価</th><th>持玉単価</th><th>残り<span data-out="left">${left}</span>回転</th></tr></thead><tbody>${rows.map(rowHtml).join("")}</tbody></table>
@@ -102,7 +102,7 @@ const draw=()=>{const input=Object.fromEntries(inputs.map((i)=>[i.dataset.in,Num
 el.addEventListener("input",draw);draw()})})()</script>`;
 }
 
-export const ZONE_CSS = `.zone{padding:1rem}.zone-head{display:flex;justify-content:space-between;align-items:center;gap:.8rem;font-size:.88rem;color:#e0e0e8}.zone-head small{display:block;font-size:.72rem;color:#8b8fa0}.zone-head b{flex-shrink:0;font-size:1.15rem;color:#facc15}.zone-head i{font-style:normal;font-size:1.7rem;font-weight:900;font-variant-numeric:tabular-nums}
-.zone-in{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.6rem;margin:.9rem 0}.zone-in label{display:flex;flex-direction:column;justify-content:flex-end;gap:.3rem;font-size:.72rem;color:#a5a9b8}.zone-in input{width:100%;height:44px;padding:0 .6rem;background:#0d0f18;border:1px solid rgba(99,102,241,.35);border-radius:9px;color:#fff;font-size:16px;font-weight:700}
-.zone-t{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}.zone-t th,.zone-t td{padding:.5rem .3rem;border-top:1px solid rgba(255,255,255,.07);font-size:.84rem;text-align:right;white-space:nowrap}.zone-t thead th{border-top:0;font-size:.72rem;font-weight:600;color:#8b8fa0}.zone-t th:first-child{text-align:left;font-weight:600;color:#c4c8d8}.zone-t td{color:#f0f0f8}.zone-t td:last-child{font-weight:800;color:#facc15}
-.zone-note{margin-top:.8rem;font-size:.76rem;line-height:1.7;color:#8b8fa0}@media(max-width:480px){.zone{padding:.8rem .7rem}.zone-t th,.zone-t td{padding:.5rem .15rem;font-size:.78rem}.zone-t thead th{font-size:.68rem}}`;
+export const ZONE_CSS = `.zone{padding:20px;background:var(--gp-surface);border-radius:20px}.zone-head{display:flex;justify-content:space-between;align-items:center;gap:12px;font-size:15px;line-height:1.5}.zone-head small{display:block;font-size:13px;color:var(--gp-mute)}.zone-head b{flex-shrink:0;font-size:16px;color:var(--gp-accent)}.zone-head i{font:600 34px/1 var(--gp-num)}
+.zone-in{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:16px 0}.zone-in label{display:flex;flex-direction:column;justify-content:flex-end;gap:5px;font-size:13px;line-height:1.4;color:var(--gp-mute)}.zone-in input{width:100%;height:48px;padding:0 10px;background:var(--gp-raised);border:1px solid var(--gp-line);border-radius:10px;color:var(--gp-ink);font:600 20px var(--gp-num)}
+.zone-t{width:100%;border-collapse:collapse}.zone-t th,.zone-t td{padding:9px 4px;border-top:1px solid var(--gp-line);font-size:14px;text-align:right;white-space:nowrap}.zone-t thead th{border-top:0;font-size:13px;font-weight:400;color:var(--gp-mute)}.zone-t tbody th{text-align:left;font-weight:400}.zone-t thead th:first-child{text-align:left}.zone-t td{font:600 18px/1.4 var(--gp-num)}.zone-t td:last-child{color:var(--gp-accent)}
+.zone-note{margin-top:14px;font-size:13px;line-height:1.75;color:var(--gp-mute)}@media(max-width:480px){.zone{padding:16px 14px}.zone-t th,.zone-t td{padding:9px 2px;font-size:13px}.zone-t td{font-size:16px}}`;

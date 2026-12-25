@@ -1,6 +1,8 @@
 // ==========================================
-// ブログ・GAME・LAB共通ヘッダー
-// このファイルを公開HTMLへ注入する唯一の正本とする
+// ブログ・GAME・LAB・機種ページの共通の枠（上の帯・下のバー・メニュー）
+// このファイルを公開 HTML へ注入する唯一の正本とする。
+// 見た目は src/styles/site-shell.css（GP の src/app/site-shell.css と同じファイル）、
+// 並び・絵・保存の名前は GP の src/components/SiteNav.tsx とそろえる
 // ==========================================
 
 import { readFileSync } from "fs";
@@ -13,17 +15,20 @@ const UPDATES_DATA_PATH = resolve(
   __dirname,
   "../../src/static-pages/updates/updates-data.json",
 );
+const SHELL_CSS_PATH = resolve(__dirname, "../../src/styles/site-shell.css");
 
 let cachedVersion = null;
 let cachedHeaderBlock = null;
 let cachedUpdatesHash = null;
+let cachedShellCss = null;
 
+/** 更新履歴（版）と枠の見た目のハッシュ。どちらかが変わったら、枠を入れるページを作り直す */
 export function getUpdatesDataHash() {
   if (cachedUpdatesHash !== null) return cachedUpdatesHash;
   try {
-    const raw = readFileSync(UPDATES_DATA_PATH, "utf-8");
     cachedUpdatesHash = createHash("sha256")
-      .update(raw)
+      .update(readFileSync(UPDATES_DATA_PATH, "utf-8"))
+      .update(shellCss())
       .digest("hex")
       .slice(0, 12);
   } catch {
@@ -59,183 +64,129 @@ function getLatestVersion() {
   return cachedVersion;
 }
 
-const SITE_ORIGIN = "https://antigravity-portal.com";
-
-const NAV_LINKS = [
-  { href: `${SITE_ORIGIN}/tools`, emoji: "🛠️", label: "ツール" },
-  { href: `${SITE_ORIGIN}/game`, emoji: "🎮", label: "GAME" },
-  { href: `${SITE_ORIGIN}/lab`, emoji: "🔬", label: "LAB" },
-  { href: `${SITE_ORIGIN}/blog`, emoji: "✏️", label: "ブログ" },
-];
-
-const SOCIAL_LINKS = [
-  { href: "https://x.com/hahu1124", emoji: "𝕏", label: "X" },
-  { href: "https://note.com/hahu1124", emoji: "📝", label: "Note" },
-];
-
-function navLinkHtml(link, hideMobile = false) {
-  return `<a href="${link.href}" class="header-nav-link${hideMobile ? " hidden-mobile" : ""}" aria-label="${link.label}" title="${link.label}">
-        <span class="nav-emoji">${link.emoji}</span><span class="nav-label">${link.label}</span>
-      </a>`;
+/** 色の決まりと枠の CSS。機種 DB の一覧（iframe の中）にも同じ色を渡すために使う */
+export function shellCss() {
+  cachedShellCss ??= readFileSync(SHELL_CSS_PATH, "utf-8");
+  return cachedShellCss;
 }
 
-/** ヘッダーHTML・スタイル・UI/テーマ切替スクリプトをまとめて返す（1ビルド内メモ化） */
+const NAV_LINKS = [
+  { href: "/tools/machine-db/", label: "機種" },
+  { href: "/tools/", label: "ツール" },
+  { href: "/game/", label: "GAME" },
+  { href: "/lab/", label: "LAB" },
+  { href: "/blog/", label: "ブログ" },
+];
+
+const ICONS = {
+  home: "M4 11.5 12 5l8 6.5V20h-5.5v-5h-5v5H4z",
+  machine:
+    "M7.5 3.5h9A2.5 2.5 0 0 1 19 6v12a2.5 2.5 0 0 1-2.5 2.5h-9A2.5 2.5 0 0 1 5 18V6a2.5 2.5 0 0 1 2.5-2.5zM12 7a3 3 0 1 0 0 6 3 3 0 0 0 0-6zM9 17h6",
+  tools:
+    "M4 4h6.5v6.5H4zM13.5 4H20v6.5h-6.5zM4 13.5h6.5V20H4zM13.5 13.5H20V20h-6.5z",
+  blog: "M5 4h14v16H5zM8.5 8.5h7M8.5 12h7M8.5 15.5h4",
+  menu: "M5 7h14M5 12h14M5 17h14",
+  view: "M4 7h9M17 7h3M4 17h3M11 17h9M15 4.8v4.4M9 14.8v4.4",
+};
+
+const iconSvg = (name) =>
+  `<svg class="gp-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="${ICONS[name]}"/></svg>`;
+
+const barLink = (href, label, icon) =>
+  `<a href="${href}" data-gp-nav>${iconSvg(icon)}${label}</a>`;
+
+const segment = (label, name, options) =>
+  `<p>${label}</p><div class="gp-seg">${options
+    .map(
+      ([value, text]) =>
+        `<button type="button" data-gp-${name}="${value}" aria-pressed="false">${text}</button>`,
+    )
+    .join("")}</div>`;
+
+/** 枠の HTML・スタイル・切り替えのスクリプトをまとめて返す（1 ビルド内メモ化） */
 export function gpHeaderBlock() {
   if (cachedHeaderBlock !== null) return cachedHeaderBlock;
-  const latestVersion = getLatestVersion();
-  const navHtml = NAV_LINKS.map((link) => navLinkHtml(link)).join("\n        ");
-  const socialHtml = SOCIAL_LINKS.map((link) => navLinkHtml(link, true)).join(
-    "\n        ",
-  );
-
   cachedHeaderBlock = `<!-- gp-canonical-header:start -->
-<header class="gp-blog-header" data-gp-canonical-header>
-  <div class="header-inner">
-    <div class="header-left">
-      <a href="${SITE_ORIGIN}/" class="site-logo">
-        Gravity Portal
-        <span class="site-version-tag">${latestVersion}</span>
-      </a>
-      <nav class="header-nav" aria-label="主要ナビゲーション">
-        ${navHtml}
-        ${socialHtml}
-      </nav>
-    </div>
-    <div class="auth-area">
-      <div class="gp-bh-ui" id="gpBhUiDropdown">
-        <button type="button" class="gp-bh-ui-trigger" id="gpBhUiTrigger" aria-haspopup="menu" aria-expanded="false" aria-controls="gpBhUiMenu">
-          <span id="gpBhUiIcon">🎲</span>
-          <span class="gp-bh-ui-label" id="gpBhUiLabel">UI: Auto</span>
-          <span class="gp-bh-caret" aria-hidden="true">▼</span>
-        </button>
-        <div class="gp-bh-ui-menu" id="gpBhUiMenu" role="menu" hidden>
-          <div class="gp-bh-ui-heading">UI DESIGN THEME</div>
-          <button type="button" class="gp-bh-ui-option" data-gp-ui="auto" role="menuitemradio" aria-checked="false">
-            <span class="gp-bh-ui-option-icon">🎲</span><span><strong>Auto</strong><small>アクセス時に自動で選出</small></span><span class="gp-bh-check">✓</span>
-          </button>
-          <button type="button" class="gp-bh-ui-option" data-gp-ui="classic" role="menuitemradio" aria-checked="false">
-            <span class="gp-bh-ui-option-icon">🏛️</span><span><strong>Classic</strong><small>動画・画像の背景</small></span><span class="gp-bh-check">✓</span>
-          </button>
-          <button type="button" class="gp-bh-ui-option" data-gp-ui="space" role="menuitemradio" aria-checked="false">
-            <span class="gp-bh-ui-option-icon">🚀</span><span><strong>Space</strong><small>星と粒子の背景</small></span><span class="gp-bh-check">✓</span>
-          </button>
-          <a href="${SITE_ORIGIN}/admin/" class="gp-bh-ui-option gp-bh-admin" id="gpBhAdminLink" role="menuitem" hidden>
-            <span class="gp-bh-ui-option-icon">🔧</span><span><strong>管理ページ</strong><small>サイト管理を開く</small></span><span></span>
-          </a>
-        </div>
+<header class="gp-head gp-blog-header" data-gp-canonical-header>
+  <div class="gp-head-in">
+    <a href="/" class="gp-logo">Gravity Portal<small>${getLatestVersion()}</small></a>
+    <nav class="gp-nav" aria-label="主なページ">${NAV_LINKS.map((l) => `<a href="${l.href}" data-gp-nav>${l.label}</a>`).join("")}</nav>
+    <div class="gp-head-end" id="gpMenuBox">
+      <button type="button" class="gp-btn gp-head-menu" data-gp-menu-button aria-expanded="false" aria-controls="gpMenuPanel">${iconSvg("view")}表示</button>
+      <div class="gp-menu-back" id="gpMenuBack" hidden></div>
+      <div class="gp-menu" id="gpMenuPanel" role="group" aria-label="表示とメニュー" hidden>
+        ${segment("明るさ", "theme", [
+          ["dark", "暗い"],
+          ["light", "明るい"],
+        ])}
+        ${segment("背景", "ui", [
+          ["classic", "標準"],
+          ["space", "Space（星）"],
+        ])}
+        <div class="gp-menu-links"><a href="/game/" class="gp-only-phone">GAME</a><a href="/lab/" class="gp-only-phone">LAB</a><a href="/guide/">初心者ガイド</a><a href="/updates/">更新履歴</a><a href="https://x.com/hahu1124" target="_blank" rel="noopener noreferrer">X</a><a href="https://note.com/hahu1124" target="_blank" rel="noopener noreferrer">Note</a><a href="/admin/" id="gpAdminLink" hidden>管理ページ</a></div>
       </div>
-      <button type="button" class="theme-toggle" id="gpBhThemeToggle" aria-label="テーマ切替">🌙</button>
+      <nav class="gp-bar" aria-label="主なページ（下のバー）">${barLink("/", "ホーム", "home")}${barLink("/tools/machine-db/", "機種", "machine")}${barLink("/tools/", "ツール", "tools")}${barLink("/blog/", "ブログ", "blog")}<button type="button" data-gp-menu-button aria-expanded="false" aria-controls="gpMenuPanel">${iconSvg("menu")}メニュー</button></nav>
     </div>
   </div>
 </header>
 <style id="gpCanonicalHeaderStyles">
+${shellCss()}
 html{overflow-x:clip}
-.gp-blog-header{position:sticky;top:0;z-index:1000;background:rgba(12,13,20,.65);border-bottom:1px solid rgba(180,190,220,.1);box-shadow:0 6px 24px rgba(0,0,0,.16);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
-[data-theme="light"] .gp-blog-header{background:rgba(255,255,255,.85);border-bottom-color:rgba(0,0,0,.1)}
-.header-inner{max-width:1400px;margin:0 auto;padding:0 1.5rem;height:64px;display:flex;align-items:center;justify-content:space-between;gap:1rem}
-.header-left{display:flex;align-items:center;gap:1.25rem;min-width:0}
-.site-logo{display:inline-flex;align-items:baseline;gap:.35rem;font-size:1.25rem;font-weight:700;background:linear-gradient(135deg,#c8cde6 0%,#7c7ff2 40%,#a78bfa 60%,#d0d4f0 100%);background-size:200% auto;-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;text-decoration:none;white-space:nowrap;animation:shimmer 6s linear infinite;flex-shrink:0}
-@keyframes shimmer{0%{background-position:0% center}100%{background-position:200% center}}
-.site-version-tag{font-size:.7rem;font-weight:700;padding:.12rem .42rem;border-radius:5px;background:rgba(124,127,242,.18);border:1px solid rgba(124,127,242,.4);color:#a78bfa;-webkit-text-fill-color:#a78bfa;letter-spacing:.04em;vertical-align:middle;line-height:1}
-.header-nav{display:flex;align-items:center;gap:.25rem;overflow-x:auto;scrollbar-width:none}
-.header-nav::-webkit-scrollbar{display:none}
-.header-nav-link{display:inline-flex;align-items:center;justify-content:center;gap:.3rem;height:38px;padding:0 .8rem;font-size:.95rem;color:#9aa5be!important;text-decoration:none;border-radius:9999px;border:1px solid rgba(180,190,220,.1);white-space:nowrap;transition:all 150ms ease}
-[data-theme="light"] .header-nav-link{color:#4a5568!important;border-color:rgba(0,0,0,.1)}
-.header-nav-link:hover{color:#a78bfa!important;border-color:#7c7ff2;background:rgba(124,127,242,.18)}
-.nav-emoji{font-size:1rem;line-height:1}
-.nav-label{font-size:.9rem;font-weight:500;letter-spacing:.02em}
-.auth-area{display:flex;align-items:center;gap:.75rem;flex-shrink:0}
-.gp-bh-ui{position:relative;flex:none}
-.gp-bh-ui-trigger{display:inline-flex;align-items:center;gap:.4rem;height:36px;padding:0 .85rem;background:rgba(255,255,255,.05);border:1px solid rgba(180,190,220,.15);border-radius:9999px;color:#9aa5be;font:600 .85rem/1 Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;cursor:pointer;white-space:nowrap;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);transition:all .2s ease}
-[data-theme="light"] .gp-bh-ui-trigger{color:#4a5568;background:rgba(0,0,0,.035);border-color:rgba(0,0,0,.1)}
-.gp-bh-ui-trigger:hover,.gp-bh-ui-trigger[aria-expanded="true"]{border-color:#7c7ff2;color:#fff;background:rgba(124,127,242,.15);box-shadow:0 0 14px rgba(124,127,242,.2)}
-.gp-bh-caret{font-size:.65rem;color:#6b7899;transition:transform .2s ease}
-.gp-bh-ui-trigger[aria-expanded="true"] .gp-bh-caret{transform:rotate(180deg)}
-.gp-bh-ui-menu{position:absolute;right:0;top:calc(100% + 8px);width:260px;padding:.5rem;background:#161828;border:1px solid rgba(140,155,215,.25);border-radius:16px;box-shadow:0 18px 48px rgba(0,0,0,.42);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px)}
-[data-theme="light"] .gp-bh-ui-menu{background:rgba(255,255,255,.97);border-color:rgba(0,0,0,.12);box-shadow:0 18px 48px rgba(0,0,0,.16)}
-.gp-bh-ui-menu[hidden]{display:none}
-.gp-bh-ui-heading{padding:.35rem .55rem .5rem;color:#747b91;font-size:.65rem;font-weight:700;letter-spacing:.08em}
-.gp-bh-ui-option{width:100%;display:grid;grid-template-columns:30px 1fr 18px;align-items:center;gap:.5rem;padding:.65rem .55rem;color:#d8dbea;background:transparent;border:0;border-radius:9px;text-align:left;cursor:pointer;font:inherit}
-[data-theme="light"] .gp-bh-ui-option{color:#25283a}
-.gp-bh-ui-option:hover{background:rgba(124,127,242,.11)}
-.gp-bh-ui-option[aria-checked="true"]{background:rgba(124,127,242,.16)}
-.gp-bh-ui-option-icon{font-size:1.1rem;text-align:center}
-.gp-bh-ui-option strong,.gp-bh-ui-option small{display:block}
-.gp-bh-ui-option strong{font-size:.82rem}
-.gp-bh-ui-option small{margin-top:.12rem;color:#858ca2;font-size:.68rem}
-.gp-bh-check{color:#8b8ef5;font-weight:800;opacity:0}
-.gp-bh-ui-option[aria-checked="true"] .gp-bh-check{opacity:1}
-.gp-bh-admin{margin-top:.25rem;border-top:1px solid rgba(140,155,215,.25);border-radius:0 0 9px 9px;text-decoration:none}
-.gp-bh-admin[hidden]{display:none}
-.theme-toggle{display:flex;align-items:center;justify-content:center;width:36px;height:36px;border:1px solid rgba(180,190,220,.1);border-radius:50%;background:transparent;color:#9aa5be;font-size:1.1rem;cursor:pointer;transition:all 150ms ease;flex-shrink:0}
-[data-theme="light"] .theme-toggle{background:rgba(0,0,0,.025);border-color:rgba(0,0,0,.1);color:#4a5568}
-.theme-toggle:hover{border-color:#7c7ff2;color:#a78bfa;background:rgba(124,127,242,.18)}
-body.gp-ui-shell{min-height:100vh;background:#0c0d14!important}
-[data-theme="light"] body.gp-ui-shell{background:#f5f6fa!important}
+.gp-blog-header{z-index:1000}
+body.gp-ui-shell{min-height:100vh;background:var(--gp-bg)!important}
 body.gp-ui-shell .hub-layout{background:transparent!important}
 body.gp-ui-shell>#gp-hero-bg{position:fixed;inset:0;width:100vw;height:100vh;z-index:0;pointer-events:none;overflow:hidden;opacity:0;transition:opacity 1s ease-in-out}
-body.gp-ui-shell>#gp-hero-bg.visible{opacity:.55}
-body.gp-ui-shell>#gp-hero-bg[data-bg-dark="true"].visible{opacity:.45}
-body.gp-ui-shell>#gp-hero-bg[data-gp-ui-active="space"].visible{opacity:1;background:radial-gradient(circle at 20% 15%,rgba(124,127,242,.14),transparent 38%),radial-gradient(circle at 80% 70%,rgba(56,189,248,.1),transparent 42%),#070911}
-.gp-hero-media{position:absolute;inset:0;width:100%;height:100%}
-.gp-hero-video{object-fit:cover}
-.gp-hero-image{top:-10%;left:-10%;width:120%;height:120%;background-size:cover;background-position:center;background-repeat:no-repeat;animation:gpHeroBgDrift 8s ease-in-out infinite alternate}
+body.gp-ui-shell>#gp-hero-bg.visible{opacity:1;background:radial-gradient(circle at 20% 15%,rgba(124,127,242,.14),transparent 38%),radial-gradient(circle at 80% 70%,rgba(56,189,248,.1),transparent 42%),#070911}
 .gp-space-canvas{display:block;width:100%;height:100%}
 body.gp-ui-shell>:where(:not(#gp-hero-bg)){position:relative;z-index:1}
 body.gp-ui-shell>.gp-blog-header{position:sticky;top:0;z-index:1000}
 html[data-gp-ui-active="space"] body.gp-ui-shell{--bg-primary:#070911;--bg-secondary:#10131f;--bg-card:#181b2a;--text-primary:#f1f3fc;--text-secondary:#aab3c8;--text-muted:#7f8ba8;--border:rgba(180,190,220,.14);--lab-bg:#070911;--lab-bg-card:#181b2a;--lab-bg-table:#151827;--lab-border:#343a4d;--lab-text:#f1f3fc;--lab-text-muted:#9aa5be;--game-bg:#070911;--game-bg-secondary:#181b2a;--game-border:rgba(180,190,220,.14);--game-text:#f1f3fc;--game-text-secondary:#aab3c8;--game-text-muted:#7f8ba8;background:#070911!important;color:#f1f3fc;color-scheme:dark}
 body.gp-ui-shell .hub-card,body.gp-ui-shell .tool-card{background:rgba(24,27,40,.76)!important;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
 [data-theme="light"] body.gp-ui-shell .hub-card,[data-theme="light"] body.gp-ui-shell .tool-card{background:rgba(255,255,255,.76)!important}
-@keyframes gpHeroBgDrift{0%{transform:translate(0,0) scale(1)}50%{transform:translate(3%,-2%) scale(1.08)}100%{transform:translate(-3%,2%) scale(1.05)}}
-@media(prefers-reduced-motion:reduce){.gp-hero-image{animation:none}}
-@media(min-width:769px) and (max-width:1199px){.nav-label{display:none}.header-nav-link{width:38px;padding:0;border-radius:50%}.gp-bh-ui-trigger{width:36px;padding:0;justify-content:center;border-radius:50%}.gp-bh-ui-label,.gp-bh-caret{display:none}}
-@media(max-width:768px){.header-inner{padding:0 1rem}.site-logo{font-size:.85rem!important}.header-left{gap:.5rem}.header-nav{gap:.15rem}.nav-label{display:none}.header-nav-link{width:32px;height:32px;padding:0;border-radius:50%;justify-content:center}.nav-emoji{font-size:.9rem}.hidden-mobile{display:none!important}.gp-bh-ui-trigger{width:34px;height:34px;padding:0;justify-content:center}.gp-bh-ui-label,.gp-bh-caret{display:none}.gp-bh-ui-menu{position:fixed;top:60px;right:.5rem;width:min(260px,calc(100vw - 1rem))}.theme-toggle{width:32px;height:32px}}
 </style>
 <script id="gpCanonicalHeaderScript">
 (function(){
     document.body.classList.add('gp-ui-shell');
-    var UI_KEY='gp-ui-preference';
-    var allowed={auto:true,classic:true,space:true};
-    var dropdown=document.getElementById('gpBhUiDropdown');
-    var trigger=document.getElementById('gpBhUiTrigger');
-    var menu=document.getElementById('gpBhUiMenu');
-    var label=document.getElementById('gpBhUiLabel');
-    var icon=document.getElementById('gpBhUiIcon');
-    var themeButton=document.getElementById('gpBhThemeToggle');
-    var displays={auto:{icon:'🎲',label:'UI: Auto'},classic:{icon:'🏛️',label:'UI: Classic'},space:{icon:'🚀',label:'UI: Space'}};
-    function readPreference(){
-        try{var saved=localStorage.getItem(UI_KEY);return allowed[saved]?saved:'auto'}catch(e){return 'auto'}
-    }
-    function renderPreference(preference){
-        var display=displays[preference]||displays.auto;
-        icon.textContent=display.icon;
-        label.textContent=display.label;
-        menu.querySelectorAll('[data-gp-ui]').forEach(function(option){option.setAttribute('aria-checked',option.getAttribute('data-gp-ui')===preference?'true':'false')});
-    }
-    function closeMenu(){menu.hidden=true;trigger.setAttribute('aria-expanded','false')}
-    renderPreference(readPreference());
-    // GP 本体で管理者と判定されたときだけ UiSelectorDropdown が残す印（リンクを出すだけ。/admin の認証はそのまま）
-    try{if(localStorage.getItem('gp-admin-link')==='1')document.getElementById('gpBhAdminLink').hidden=false}catch(e){}
-    trigger.addEventListener('click',function(){var open=menu.hidden;menu.hidden=!open;trigger.setAttribute('aria-expanded',open?'true':'false')});
-    menu.addEventListener('click',function(event){
-        var option=event.target.closest('[data-gp-ui]');
-        if(!option)return;
-        var preference=option.getAttribute('data-gp-ui');
-        try{localStorage.setItem(UI_KEY,preference)}catch(e){}
-        renderPreference(preference);
-        window.dispatchEvent(new CustomEvent('gp-ui-change',{detail:preference}));
-        closeMenu();
+    var root=document.documentElement;
+    // 明るさを選んでいない人は暗い表示。印が無いと、端末の設定が明るい人だけ一部の色が明るくなる
+    if(!root.getAttribute('data-theme'))root.setAttribute('data-theme','dark');
+    var path=location.pathname;
+    // GAME の中（遊ぶ画面）には下のバーを出さない。操作ボタンと重なるため
+    if(/^\\/game\\/[^/]+/.test(path))root.setAttribute('data-gp-bar','off');
+    // いま見ているページに当たる入口に印を付ける。機種ページは「機種」
+    var here=path.indexOf('/machine-db/')===0?'/tools/machine-db/':path;
+    document.querySelectorAll('[data-gp-nav]').forEach(function(a){
+        var href=a.getAttribute('href');
+        var isHere=href==='/'?here==='/':here.indexOf(href)===0&&!(href==='/tools/'&&here.indexOf('/tools/machine-db/')===0);
+        if(isHere)a.setAttribute('aria-current','page');
     });
-    document.addEventListener('click',function(event){if(dropdown&&!dropdown.contains(event.target))closeMenu()});
-    document.addEventListener('keydown',function(event){if(event.key==='Escape')closeMenu()});
-    function renderTheme(){var theme=document.documentElement.getAttribute('data-theme');themeButton.textContent=theme==='light'?'🌙':'☀️'}
-    renderTheme();
-    themeButton.addEventListener('click',function(){
-        var current=document.documentElement.getAttribute('data-theme');
-        var next=current==='light'?'dark':'light';
-        document.documentElement.setAttribute('data-theme',next);
-        try{localStorage.setItem('gp-theme',next)}catch(e){}
-        renderTheme();
+    var box=document.getElementById('gpMenuBox');
+    var panel=document.getElementById('gpMenuPanel');
+    var back=document.getElementById('gpMenuBack');
+    var buttons=box.querySelectorAll('[data-gp-menu-button]');
+    function setOpen(open){
+        panel.hidden=!open;back.hidden=!open;
+        buttons.forEach(function(b){b.setAttribute('aria-expanded',String(open))});
+    }
+    buttons.forEach(function(b){b.addEventListener('click',function(){setOpen(panel.hidden)})});
+    back.addEventListener('click',function(){setOpen(false)});
+    document.addEventListener('click',function(e){if(!box.contains(e.target))setOpen(false)});
+    document.addEventListener('keydown',function(e){if(e.key==='Escape')setOpen(false)});
+    // GP 本体で管理者と判定されたときだけ SiteNav が残す印（リンクを出すだけ。/admin の認証はそのまま）
+    try{if(localStorage.getItem('gp-admin-link')==='1')document.getElementById('gpAdminLink').hidden=false}catch(e){}
+    function save(key,value){try{localStorage.setItem(key,value)}catch(e){}}
+    function press(name,value){panel.querySelectorAll('[data-gp-'+name+']').forEach(function(b){b.setAttribute('aria-pressed',String(b.getAttribute('data-gp-'+name)===value))})}
+    var ui='classic';
+    try{if(localStorage.getItem('gp-ui-preference')==='space')ui='space'}catch(e){}
+    press('ui',ui);
+    press('theme',root.getAttribute('data-theme')==='light'?'light':'dark');
+    panel.addEventListener('click',function(e){
+        var button=e.target.closest('button');
+        if(!button)return;
+        var theme=button.getAttribute('data-gp-theme');
+        var nextUi=button.getAttribute('data-gp-ui');
+        if(theme){root.setAttribute('data-theme',theme);save('gp-theme',theme);press('theme',theme)}
+        if(nextUi){save('gp-ui-preference',nextUi);press('ui',nextUi);window.dispatchEvent(new CustomEvent('gp-ui-change',{detail:nextUi}))}
     });
 })()
 </script>

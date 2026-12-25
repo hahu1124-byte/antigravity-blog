@@ -114,8 +114,8 @@ function verifyEnhancedHtml(html, path) {
   if (countMatches(html, CANONICAL_HEADER_MARKER) !== 1) {
     errors.push("正本ヘッダーが1件ではありません");
   }
-  if (countMatches(html, 'class="gp-blog-header"') !== 1) {
-    errors.push("共通ヘッダーが重複しています");
+  if (countMatches(html, 'id="gpMenuPanel"') !== 1) {
+    errors.push("共通のメニューが重複または欠落しています");
   }
   if (countMatches(html, 'id="gp-hero-bg"') !== 1) {
     errors.push("背景コンテナが重複または欠落しています");
@@ -123,8 +123,8 @@ function verifyEnhancedHtml(html, path) {
   if (countMatches(html, HERO_SCRIPT_PATH) !== 1) {
     errors.push("背景スクリプトが重複または欠落しています");
   }
-  if (countMatches(html, "gpBhThemeToggle") !== 2) {
-    errors.push("旧テーマ切替スクリプトが残っている可能性があります");
+  if (html.includes("gpBhThemeToggle")) {
+    errors.push("2026-12 より前のヘッダーが残っています");
   }
   if (html.includes(LEGACY_HEADER_OPEN) || html.includes(HEADER_PLACEHOLDER)) {
     errors.push("共通ヘッダーの目印・旧ヘッダーが未置換です");

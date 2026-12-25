@@ -1,31 +1,10 @@
 /**
  * hero-bg.js - GP共通背景
- * gp-ui-preference（auto/classic/space）をページ遷移なしで反映する。
+ * 標準は無地。自分で Space を選んだ人（gp-ui-preference が space）にだけ、星の背景を出す。
+ * 保存済みの auto・classic は標準として扱う（GP の src/lib/ui-preference.ts と同じ）
  */
 (function () {
   const UI_KEY = "gp-ui-preference";
-  const AUTO_SESSION_KEY = "gp-ui-auto-resolved";
-  const DARK_VIDEOS = [
-    "https://antigravity-portal.com/images/hero/dark-particles.mp4",
-  ];
-  const LIGHT_VIDEOS = [
-    "https://antigravity-portal.com/images/hero/dark-particles.mp4",
-  ];
-  const DARK_IMAGES = [
-    "https://antigravity-portal.com/images/hero/dark-cosmic.png",
-    "https://antigravity-portal.com/images/hero/dark-geometric.png",
-    "https://antigravity-portal.com/images/hero/dark-aurora.png",
-    "https://antigravity-portal.com/images/hero/dark-cosmic.jpg",
-    "https://antigravity-portal.com/images/hero/dark-aurora.jpg",
-  ];
-  const LIGHT_IMAGES = [
-    "https://antigravity-portal.com/images/hero/light-watercolor.png",
-    "https://antigravity-portal.com/images/hero/light-gradient.png",
-    "https://antigravity-portal.com/images/hero/light-wave.png",
-    "https://antigravity-portal.com/images/hero/light-watercolor.jpg",
-    "https://antigravity-portal.com/images/hero/light-gradient.jpg",
-    "https://antigravity-portal.com/images/hero/light-wave.jpg",
-  ];
   const SPACE_COLORS = ["#7c7ff2", "#38bdf8", "#c084fc", "#f43f5e", "#10b981"];
 
   function pickRandom(items) {
@@ -34,47 +13,10 @@
 
   function readPreference() {
     try {
-      const saved = localStorage.getItem(UI_KEY);
-      return saved === "classic" || saved === "space" ? saved : "auto";
+      return localStorage.getItem(UI_KEY) === "space" ? "space" : "classic";
     } catch {
-      return "auto";
+      return "classic";
     }
-  }
-
-  function resolvePreference(container, preference, renewAuto) {
-    if (preference !== "auto") return preference;
-    if (!renewAuto && container.dataset.autoChoice) {
-      return container.dataset.autoChoice;
-    }
-    try {
-      if (!renewAuto) {
-        const saved = sessionStorage.getItem(AUTO_SESSION_KEY);
-        if (saved === "classic" || saved === "space") {
-          container.dataset.autoChoice = saved;
-          return saved;
-        }
-      }
-      const selected = Math.random() < 0.5 ? "classic" : "space";
-      sessionStorage.setItem(AUTO_SESSION_KEY, selected);
-      container.dataset.autoChoice = selected;
-      return selected;
-    } catch {
-      const selected = Math.random() < 0.5 ? "classic" : "space";
-      container.dataset.autoChoice = selected;
-      return selected;
-    }
-  }
-
-  async function isLowPowerMode() {
-    try {
-      if (typeof navigator.getBattery === "function") {
-        const battery = await navigator.getBattery();
-        return !battery.charging && battery.level <= 0.2;
-      }
-    } catch {
-      // Battery Status API非対応時は通常表示を続ける。
-    }
-    return false;
   }
 
   function clearBackground(container) {
@@ -82,48 +24,6 @@
     container._gpCleanup = null;
     container.replaceChildren();
     container.classList.remove("visible");
-  }
-
-  async function renderClassic(container, renderId) {
-    const isDark = document.documentElement.getAttribute("data-theme") !== "light";
-    const videos = isDark ? DARK_VIDEOS : LIGHT_VIDEOS;
-    const images = isDark ? DARK_IMAGES : LIGHT_IMAGES;
-    const lowPower = await isLowPowerMode();
-    if (container.dataset.renderId !== String(renderId)) return;
-
-    container.dataset.bgDark = isDark ? "true" : "false";
-    let useVideo = !lowPower && videos.length > 0;
-
-    function renderMedia() {
-      if (container.dataset.renderId !== String(renderId)) return;
-      container.replaceChildren();
-      if (useVideo) {
-        const video = document.createElement("video");
-        video.src = pickRandom(videos);
-        video.autoplay = true;
-        video.loop = true;
-        video.muted = true;
-        video.setAttribute("playsinline", "");
-        video.setAttribute("aria-hidden", "true");
-        video.className = "gp-hero-media gp-hero-video";
-        video.onerror = function () {
-          useVideo = false;
-          renderMedia();
-        };
-        container.appendChild(video);
-      } else {
-        const image = document.createElement("div");
-        image.className = "gp-hero-media gp-hero-image";
-        image.style.backgroundImage = `url(${pickRandom(images)})`;
-        image.setAttribute("aria-hidden", "true");
-        container.appendChild(image);
-      }
-      requestAnimationFrame(function () {
-        container.classList.add("visible");
-      });
-    }
-
-    renderMedia();
   }
 
   function renderSpace(container, renderId) {
@@ -266,16 +166,14 @@
     });
   }
 
-  function applyPreference(container, preference, renewAuto) {
+  /** Space なら星を描く。標準は無地なので、前の絵を片付けるだけ */
+  function applyPreference(container, active) {
     clearBackground(container);
     const renderId = Number(container.dataset.renderId || 0) + 1;
     container.dataset.renderId = String(renderId);
-    const active = resolvePreference(container, preference, renewAuto);
-    container.dataset.preference = preference;
     container.dataset.gpUiActive = active;
     document.documentElement.dataset.gpUiActive = active;
     if (active === "space") renderSpace(container, renderId);
-    else renderClassic(container, renderId);
   }
 
   function init() {
@@ -287,27 +185,13 @@
       document.body.insertBefore(container, document.body.firstChild);
     }
 
-    applyPreference(container, readPreference(), false);
+    applyPreference(container, readPreference());
     window.addEventListener("gp-ui-change", function (event) {
       const preference =
         typeof event.detail === "string"
           ? event.detail
           : event.detail && event.detail.preference;
-      const safePreference =
-        preference === "classic" || preference === "space"
-          ? preference
-          : "auto";
-      applyPreference(container, safePreference, safePreference === "auto");
-    });
-
-    new MutationObserver(function () {
-      const preference = container.dataset.preference || readPreference();
-      if (container.dataset.gpUiActive === "classic") {
-        applyPreference(container, preference, false);
-      }
-    }).observe(document.documentElement, {
-      attributes: true,
-      attributeFilter: ["data-theme"],
+      applyPreference(container, preference === "space" ? "space" : "classic");
     });
   }
 

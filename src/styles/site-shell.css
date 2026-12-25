@@ -1,0 +1,399 @@
+/* ============================================================
+   GP とブログ（GAME・LAB・機種ページ）で同じ見た目にする、色の決まりと共通の枠（上の帯・下のバー・メニュー）。
+   同じファイルを 2 か所に置く。片方を直したら、もう片方にも写す（scripts/check-site-shell.mjs が違いを知らせる）:
+     gravity-portal/src/app/site-shell.css
+     antigravity-blog/src/styles/site-shell.css
+   ============================================================ */
+
+/* 数字用の書体。英数字と記号だけに使う（日本語は端末の書体） */
+@font-face {
+  font-family: "GP Numbers";
+  src: url("/fonts/barlow-condensed-600.woff2") format("woff2");
+  font-weight: 100 900;
+  font-display: swap;
+  unicode-range: U+0020-007E;
+}
+
+:root {
+  --gp-bg: #0d0f12;
+  --gp-surface: #15181d;
+  --gp-raised: #1e2228;
+  --gp-line: #2c323a;
+  --gp-ink: #f3f4f6;
+  --gp-ink2: #d5d9df;
+  --gp-mute: #a9b0ba;
+  --gp-accent: #a9cdff;
+  --gp-on-accent: #0d0f12;
+  --gp-good: #7fd6a4;
+  --gp-warn: #f3bd8d;
+  --gp-bad: #ff9d94;
+  --gp-sans:
+    "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Noto Sans JP", "Yu Gothic UI",
+    Meiryo, system-ui, sans-serif;
+  --gp-num: "GP Numbers", "Arial Narrow", var(--gp-sans);
+  /* 下のバーの高さ。バーを出さない幅・ページでは 0 */
+  --gp-bar: 0px;
+  color-scheme: dark;
+}
+
+[data-theme="light"] {
+  color-scheme: light;
+  --gp-bg: #f4f5f7;
+  --gp-surface: #ffffff;
+  --gp-raised: #e8ebef;
+  --gp-line: #d0d5db;
+  --gp-ink: #14161a;
+  --gp-ink2: #33383f;
+  --gp-mute: #565d67;
+  --gp-accent: #1d5fae;
+  --gp-on-accent: #ffffff;
+  --gp-good: #1a7446;
+  --gp-warn: #99490c;
+  --gp-bad: #b3261e;
+}
+
+/* 背景に星が動く Space は、いつも暗い色 */
+html[data-gp-ui-active="space"] {
+  color-scheme: dark;
+  --gp-bg: #070911;
+  --gp-surface: #111422;
+  --gp-raised: #1a1e30;
+  --gp-line: #2c3247;
+  --gp-ink: #f3f4f6;
+  --gp-ink2: #d5d9df;
+  --gp-mute: #a9b0ba;
+  --gp-accent: #a9cdff;
+  --gp-on-accent: #0d0f12;
+  --gp-good: #7fd6a4;
+  --gp-warn: #f3bd8d;
+  --gp-bad: #ff9d94;
+}
+
+/* --- 上の帯 --- */
+.gp-head {
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  background: var(--gp-bg);
+  border-bottom: 1px solid var(--gp-line);
+  color: var(--gp-ink);
+  font-family: var(--gp-sans);
+  line-height: 1.5;
+}
+
+.gp-head-in {
+  display: flex;
+  align-items: center;
+  gap: 28px;
+  box-sizing: border-box;
+  max-width: 1240px;
+  height: 64px;
+  margin: 0 auto;
+  padding: 0 24px;
+}
+
+.gp-head .gp-logo {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  color: var(--gp-ink);
+  font-size: 18px;
+  font-weight: 800;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.gp-logo small {
+  color: var(--gp-mute);
+  font-family: var(--gp-num);
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.gp-nav {
+  display: flex;
+  flex: 1;
+  gap: 4px;
+  min-width: 0;
+}
+
+.gp-nav a {
+  display: inline-flex;
+  align-items: center;
+  height: 44px;
+  padding: 0 14px;
+  border-radius: 22px;
+  color: var(--gp-ink2);
+  font-size: 15px;
+  font-weight: 600;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.gp-nav a:hover {
+  background: var(--gp-raised);
+  color: var(--gp-ink);
+}
+
+.gp-nav a[aria-current="page"] {
+  color: var(--gp-accent);
+}
+
+.gp-head-end {
+  position: relative;
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 10px;
+  margin-left: auto;
+}
+
+.gp-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  height: 44px;
+  padding: 0 16px;
+  background: var(--gp-raised);
+  border: 0;
+  border-radius: 22px;
+  color: var(--gp-ink);
+  font: 600 15px/1 var(--gp-sans);
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.gp-btn:hover {
+  background: var(--gp-line);
+}
+
+.gp-btn-main {
+  background: var(--gp-accent);
+  color: var(--gp-on-accent);
+}
+
+.gp-btn-main:hover {
+  background: var(--gp-accent);
+  filter: brightness(1.08);
+}
+
+.gp-icon {
+  width: 24px;
+  height: 24px;
+  flex-shrink: 0;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.9;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.gp-head :focus-visible,
+.gp-bar :focus-visible,
+.gp-menu :focus-visible {
+  outline: 3px solid var(--gp-accent);
+  outline-offset: 2px;
+}
+
+/* --- 表示・メニューの板（PC は右上から下へ、スマホは下から） --- */
+.gp-menu {
+  position: absolute;
+  top: calc(100% + 10px);
+  right: 0;
+  z-index: 2;
+  box-sizing: border-box;
+  width: 320px;
+  padding: 18px;
+  background: var(--gp-surface);
+  border: 1px solid var(--gp-line);
+  border-radius: 18px;
+  box-shadow: 0 18px 44px rgba(0, 0, 0, 0.35);
+  color: var(--gp-ink);
+}
+
+/* 開いている間は、画面に固定した道具（機種データベースなど）より手前に出す */
+.gp-head:has(.gp-menu:not([hidden])) {
+  z-index: 1100;
+}
+
+.gp-menu[hidden],
+.gp-menu-back[hidden] {
+  display: none;
+}
+
+.gp-menu-back {
+  display: none;
+}
+
+.gp-menu p {
+  margin: 0 0 8px;
+  color: var(--gp-mute);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.gp-seg {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 4px;
+  margin: 0 0 16px;
+  padding: 4px;
+  background: var(--gp-raised);
+  border-radius: 14px;
+}
+
+.gp-seg button {
+  height: 44px;
+  padding: 0 8px;
+  background: transparent;
+  border: 0;
+  border-radius: 11px;
+  color: var(--gp-ink2);
+  font: 600 15px/1 var(--gp-sans);
+  cursor: pointer;
+}
+
+.gp-seg button[aria-pressed="true"] {
+  background: var(--gp-accent);
+  color: var(--gp-on-accent);
+}
+
+.gp-menu-links {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0 8px;
+}
+
+.gp-menu-links a {
+  display: flex;
+  align-items: center;
+  min-height: 46px;
+  color: var(--gp-ink);
+  font-size: 15px;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.gp-menu-links a[hidden] {
+  display: none;
+}
+
+.gp-menu-links a:hover {
+  color: var(--gp-accent);
+}
+
+/* --- 下のバー（スマホだけ） --- */
+.gp-bar {
+  display: none;
+}
+
+@media (min-width: 769px) {
+  .gp-only-phone {
+    display: none !important;
+  }
+}
+
+@media (min-width: 769px) and (max-width: 1023px) {
+  .gp-head-in {
+    gap: 14px;
+    padding: 0 18px;
+  }
+
+  .gp-nav a {
+    padding: 0 10px;
+  }
+}
+
+@media (max-width: 768px) {
+  :root:not([data-gp-bar="off"]) {
+    --gp-bar: 66px;
+  }
+
+  .gp-head-in {
+    gap: 12px;
+    height: 56px;
+    padding: 0 16px;
+  }
+
+  .gp-head .gp-logo {
+    font-size: 17px;
+  }
+
+  .gp-nav {
+    display: none;
+  }
+
+  /* 下のバーがあるページでは、メニューのボタンはバーの方だけ */
+  :root:not([data-gp-bar="off"]) .gp-head-menu {
+    display: none;
+  }
+
+  :root:not([data-gp-bar="off"]) body {
+    padding-bottom: var(--gp-bar);
+  }
+
+  :root:not([data-gp-bar="off"]) .gp-bar {
+    position: fixed;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    z-index: 100;
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    box-sizing: border-box;
+    height: var(--gp-bar);
+    padding: 0 6px;
+    background: var(--gp-surface);
+    border-top: 1px solid var(--gp-line);
+    font-family: var(--gp-sans);
+  }
+
+  .gp-bar a,
+  .gp-bar button {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
+    min-width: 0;
+    padding: 0;
+    background: transparent;
+    border: 0;
+    color: var(--gp-ink2);
+    font: 600 12px/1.3 var(--gp-sans);
+    text-decoration: none;
+    white-space: nowrap;
+    cursor: pointer;
+  }
+
+  .gp-bar a[aria-current="page"],
+  .gp-bar button[aria-expanded="true"] {
+    color: var(--gp-accent);
+  }
+
+  .gp-menu {
+    position: fixed;
+    top: auto;
+    right: 0;
+    bottom: var(--gp-bar);
+    left: 0;
+    width: auto;
+    max-height: calc(100dvh - var(--gp-bar) - 60px);
+    padding: 20px 20px 24px;
+    overflow-y: auto;
+    border-width: 1px 0 0;
+    border-radius: 22px 22px 0 0;
+    box-shadow: none;
+  }
+
+  .gp-menu-back:not([hidden]) {
+    position: fixed;
+    inset: 0;
+    z-index: 1;
+    display: block;
+    background: rgba(0, 0, 0, 0.55);
+  }
+}
