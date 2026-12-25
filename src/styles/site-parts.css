@@ -342,10 +342,12 @@ body {
     gap: 20px;
   }
 
+  /* 後ろの渦が少し透けて見える。ぼかし（backdrop-filter）は、動く背景では毎回かけ直しで重いので使わない */
   .gp-card,
   .gp-row {
     position: relative;
     overflow: hidden;
+    background: color-mix(in srgb, var(--gp-surface) 74%, transparent);
     box-shadow: inset 0 0 0 1px var(--gp-line);
     transition:
       background-color 0.2s ease,
@@ -379,6 +381,7 @@ body {
 
   .gp-card:is(:hover, :focus-visible),
   .gp-row:is(:hover, :focus-visible) {
+    background: color-mix(in srgb, var(--gp-raised) 88%, transparent);
     box-shadow:
       inset 0 0 0 1px var(--gp-accent),
       0 24px 40px -28px rgba(0, 0, 0, 0.7);

@@ -75,6 +75,9 @@ html[data-gp-ui-active="space"] {
 :root {
   /* 釘の色（見出しの後ろの並び） */
   --gp-pin: color-mix(in srgb, var(--gp-mute) 38%, transparent);
+  /* 背景の渦の色（まん中・外側）。前の動画の青と紫を、この黒に合わせて落ち着かせたもの */
+  --gp-swirl-a: #a9cdff;
+  --gp-swirl-b: #7a5cff;
   /* 画面の幅いっぱいに広げるときの左右の余白。50vw はスクロールバーの幅も含むので、その半分を引く */
   --gp-bleed: calc(50% - 50vw + 8px);
   --gp-ease: cubic-bezier(0.2, 0.8, 0.2, 1);
@@ -350,6 +353,64 @@ html[data-gp-ui-active="space"] {
   .gp-nav a {
     padding: 0 10px;
   }
+}
+
+[data-theme="light"] {
+  --gp-swirl-a: #1d5fae;
+  --gp-swirl-b: #8f7bea;
+}
+
+/* --- 標準の背景（PC だけ。描くのは site-vortex.js）。本文を読むページ
+   （GP は .gp-read、ブログは gp-header.mjs が住所を見て付ける data-gp-read）では薄くする --- */
+body > canvas.gp-vortex {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  width: 100%;
+  height: 100%;
+  opacity: 0.7;
+  pointer-events: none;
+  animation: gp-vortex-in 1.2s ease;
+  transition: opacity 0.6s ease;
+}
+
+@keyframes gp-vortex-in {
+  from {
+    opacity: 0;
+  }
+}
+
+[data-theme="light"] body > canvas.gp-vortex {
+  opacity: 0.42;
+}
+
+:root[data-gp-read] body > canvas.gp-vortex,
+body:has(.gp-read) > canvas.gp-vortex {
+  opacity: 0.3;
+}
+
+/* 粒が文字の後ろを通っても読めるように、文字の周りだけ地の色で沈める。
+   本文を読むページは渦が薄く、無くても読める（色の付いた囲みの文字がにじむので、付けない） */
+:root:not([data-gp-read])
+  body:has(> canvas.gp-vortex):not(:has(.gp-read))
+  > :not(.gp-head) {
+  text-shadow:
+    0 0 3px var(--gp-bg),
+    0 0 5px var(--gp-bg),
+    0 0 9px var(--gp-bg),
+    0 0 14px var(--gp-bg);
+}
+
+/* 自分の地がある物（ボタン・札・ブログのタグ）には付けない */
+body:has(> canvas.gp-vortex)
+  :is(.gp-btn, .gp-tag, .tag-filter .tag, button, input, select) {
+  text-shadow: none;
+}
+
+/* 後ろが動いている間は、カードのぼかしを毎回かけ直すことになって重いので外す（上の帯だけ残す） */
+body:has(> canvas.gp-vortex) > :not(.gp-head) * {
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
 }
 
 /* --- PC の帯の動き --- */

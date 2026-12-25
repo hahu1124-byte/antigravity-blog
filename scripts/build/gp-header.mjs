@@ -22,6 +22,11 @@ const shellJson = readFileSync(
   "utf-8",
 );
 const SHELL = JSON.parse(shellJson);
+/** PC の背景（回り続ける粒の渦）。GP の src/app/site-vortex.js と同じファイル。中身が変わったら住所の番号も変わる */
+const vortexVersion = createHash("sha256")
+  .update(readFileSync(resolve(__dirname, "../../src/scripts/site-vortex.js")))
+  .digest("hex")
+  .slice(0, 8);
 
 let cachedVersion = null;
 let cachedHeaderBlock = null;
@@ -36,6 +41,7 @@ export function getUpdatesDataHash() {
       .update(readFileSync(UPDATES_DATA_PATH, "utf-8"))
       .update(shellCss())
       .update(shellJson)
+      .update(vortexVersion)
       .digest("hex")
       .slice(0, 12);
   } catch {
@@ -224,8 +230,21 @@ body.gp-ui-shell .tool-card:not(a){background:rgba(24,27,40,.76)!important;backd
         var motion=button.getAttribute('data-gp-motion');
         if(motion){root.setAttribute('data-gp-motion',motion);save('gp-motion',motion);press('motion',motion)}
         if(theme){root.setAttribute('data-theme',theme);save('gp-theme',theme);press('theme',theme)}
-        if(nextUi){save('gp-ui-preference',nextUi);press('ui',nextUi);window.dispatchEvent(new CustomEvent('gp-ui-change',{detail:nextUi}))}
+        if(nextUi){ui=nextUi;save('gp-ui-preference',nextUi);press('ui',nextUi);window.dispatchEvent(new CustomEvent('gp-ui-change',{detail:nextUi}));setVortex()}
     });
+    // 本文や表を読むページの印。後ろの渦を薄くする（site-shell.css の data-gp-read）
+    if(/^\\/(machine-db\\/|blog\\/\\d{6}\\/|lab\\/[^/]+\\/v|privacy|tokushoho)/.test(path))root.setAttribute('data-gp-read','');
+    // 標準の背景（回り続ける粒の渦）。PC の幅だけが読み込む。
+    // Space の星（hero-bg.js）を選んだ人と、GAME の中・小説・将棋（自分の画面を持つページ）には出さない
+    var wide=matchMedia('(min-width:1024px)'),stopVortex=null,wanted=false;
+    var ownScreen=/^\\/(game\\/(?!quiz\\/$).|blog\\/novels\\/|lab\\/(novels|shogi)\\/)/.test(path);
+    function setVortex(){
+        wanted=ui!=='space'&&wide.matches&&!ownScreen;
+        if(!wanted&&stopVortex){stopVortex();stopVortex=null}
+        if(wanted&&!stopVortex)import('/blog/scripts/site-vortex.js?v=${vortexVersion}').then(function(m){if(wanted&&!stopVortex)stopVortex=m.startVortex()}).catch(function(){});
+    }
+    wide.addEventListener('change',setVortex);
+    setVortex();
 })()
 </script>
 <!-- gp-canonical-header:end -->`;
