@@ -98,14 +98,14 @@ export function flowSectionHtml(m) {
     return path;
   });
   const text = flow.parts.map((p) => `${p.label} ${p.count}回`).join("、");
-  return `<section class="flow"><h2>最初の当たり100回のうち、RUSHに入るのは<b>${flow.rush}回</b></h2>
+  return `<section class="flow"><h2><span>最初の当たり100回のうち、</span><span>RUSHに入るのは<b>${flow.rush}</b>回</span></h2>
 <svg viewBox="0 0 40 10" role="img" aria-label="${text}">${paths.join("")}</svg>
 <ul>${flow.parts.map((p) => `<li class="f-${p.key}"><b>${p.count > 0 ? `${p.count}<small>回</small>` : "1<small>回未満</small>"}</b>${p.label}</li>`).join("")}</ul></section>`;
 }
 
 export const FLOW_CSS = `.flow{--f-rush:var(--gp-accent);--f-jitan:#5f8fc9;--f-miss:#79818d;--f-charge:#3d444e;padding:26px 0;border-top:1px solid var(--gp-line)}
 [data-theme="light"] .flow{--f-jitan:#7fb0ea;--f-miss:#8b939e;--f-charge:#c6ccd3}
-.flow h2{font-size:18px;line-height:1.5;font-weight:700;text-wrap:balance}.flow h2 b{font-family:var(--gp-num);font-size:1.5em;color:var(--gp-accent);padding:0 .1em}
+.flow h2{font-size:18px;line-height:1.5;font-weight:700}.flow h2 span{display:inline-block}.flow h2 b{font-family:var(--gp-num);font-size:1.5em;color:var(--gp-accent);padding:0 .1em}
 .flow svg{display:block;width:100%;max-width:560px;margin:16px 0}.flow path{fill:none;stroke-width:1.62;stroke-linecap:round}
 .flow .f-rush{stroke:var(--f-rush);--c:var(--f-rush)}.flow .f-jitan{stroke:var(--f-jitan);--c:var(--f-jitan)}.flow .f-miss{stroke:var(--f-miss);--c:var(--f-miss)}.flow .f-charge{stroke:var(--f-charge);--c:var(--f-charge)}
 .flow ul{display:grid;grid-template-columns:repeat(auto-fit,minmax(92px,1fr));gap:12px;list-style:none;max-width:560px}.flow li{padding-top:8px;border-top:4px solid var(--c);font-size:14px;line-height:1.45;color:var(--gp-ink2)}.flow li b{display:block;font:600 28px/1.15 var(--gp-num);color:var(--gp-ink)}.flow li small{font:600 14px var(--gp-sans);margin-left:2px}`;
