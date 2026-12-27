@@ -42,6 +42,7 @@ jobs:
       - name: Install curl_cffi
         run: pip install --cache-dir ~/.cache/pip curl_cffi
 
+      # 取得に失敗したらここで失敗になる（控えは前のまま。2026-12-28 までは成功で終わって気づけなかった）
       - name: Update gas price cache
         run: node scripts/update-gas-price.cjs
 

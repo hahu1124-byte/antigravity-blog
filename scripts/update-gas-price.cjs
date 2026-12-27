@@ -2,12 +2,13 @@
 /**
  * ガソリン価格キャッシュ更新スクリプト
  *
- * scripts/fetch-gas-price.py（curl_cffiでAWS WAFを回避しxlsxを直接取得）を
- * 呼び出し、取得したxlsxをパースして gas-price-cache.json を更新する。
+ * scripts/fetch-gas-price.py（xlsxを取得）を呼び出し、
+ * 取得したxlsxをパースして gas-price-cache.json を更新する。
  * xlsx実体は G:\マイドライブ\gas\（無ければ scripts/gas-archive\）に1年分アーカイブする。
  *
- * 取得に失敗しても異常終了はしない（既存キャッシュを使い続ける）。
- * generate-uber-daily.mjs から呼ばれる想定。単体実行も可:
+ * 失敗したときは既存キャッシュを残したまま終了コード 1 で終わる
+ * （2026-12-17〜24 は成功で終わっていたので、取れていないことに気づけなかった）。
+ * update-gas-price.yml から呼ばれる。単体実行も可:
  *   node scripts/update-gas-price.cjs
  */
 const XLSX = require('xlsx');
@@ -59,6 +60,8 @@ function runFetchScript(archiveDir) {
     } catch (e) {
       console.error(`⚠️ ${bin} での取得に失敗: ${e.message}`);
       if (e.stderr) console.error(e.stderr.toString());
+      // 別の名前で試すのは、コマンド自体が無いときだけ（取得の失敗で相手のサイトへ送り直さない）
+      if (e.code !== 'ENOENT') return null;
     }
   }
   return null;
@@ -142,6 +145,7 @@ function main() {
   const xlsxPath = runFetchScript(archiveDir);
   if (!xlsxPath) {
     console.error('⚠️ xlsx取得に失敗しました。既存のキャッシュをそのまま使用します。');
+    process.exitCode = 1;
     return;
   }
 
@@ -151,6 +155,7 @@ function main() {
   } catch (e) {
     console.error(`⚠️ xlsxパースに失敗しました: ${e.message}`);
     console.error('   既存のキャッシュをそのまま使用します。');
+    process.exitCode = 1;
     return;
   } finally {
     pruneOldFiles(archiveDir);

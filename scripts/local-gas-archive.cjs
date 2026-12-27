@@ -15,6 +15,8 @@ const { execFileSync } = require('child_process');
 const FETCH_SCRIPT = path.join(__dirname, 'fetch-gas-price.py');
 const ARCHIVE_DIR = 'G:/マイドライブ/gas';
 const MAX_AGE_DAYS = 365;
+const NOTIFY_SCRIPT = 'H:/gravity/.agent/scripts/routine-notify.ps1';
+const NOTIFY_DIR = 'H:/gravity/.agent/tmp/routines';
 
 function pruneOldFiles(archiveDir) {
   const cutoff = Date.now() - MAX_AGE_DAYS * 24 * 60 * 60 * 1000;
@@ -25,6 +27,29 @@ function pruneOldFiles(archiveDir) {
     if (fs.statSync(full).mtimeMs < cutoff) {
       try { fs.unlinkSync(full); } catch { /* 削除失敗は無視 */ }
     }
+  }
+}
+
+// 失敗を自分宛てに知らせる（点検のルーチンと同じ通知の部品。通知の失敗では止めない）
+function notifyFailure(reason) {
+  try {
+    const bodyFile = path.join(NOTIFY_DIR, 'notify_gas_price.txt');
+    const lines = [
+      '⚠️ ガソリン価格の取得に失敗しました',
+      '1. 経産省の結果ページから xlsx を取れませんでした。日報は前の値のままです',
+      reason.slice(-600),
+      '直す所: projects/antigravity-blog/scripts/fetch-gas-price.py',
+    ];
+    fs.mkdirSync(NOTIFY_DIR, { recursive: true });
+    fs.writeFileSync(bodyFile, lines.join('\n') + '\n', 'utf8');
+    const out = execFileSync('pwsh', ['-NoProfile', '-File', NOTIFY_SCRIPT, '-BodyFile', bodyFile], {
+      encoding: 'utf8',
+      timeout: 60000,
+      windowsHide: true,
+    });
+    console.log(out.trim());
+  } catch (e) {
+    console.error(`⚠️ 通知に失敗しました: ${e.message}`);
   }
 }
 
@@ -41,6 +66,8 @@ function main() {
   } catch (e) {
     console.error(`⚠️ xlsx取得に失敗しました: ${e.message}`);
     if (e.stderr) console.error(e.stderr.toString());
+    // --no-notify: 手で試すときに知らせを出さない
+    if (!process.argv.includes('--no-notify')) notifyFailure(String(e.stderr || e.message).trim());
     process.exit(1);
   }
 

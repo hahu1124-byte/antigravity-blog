@@ -365,7 +365,9 @@ function getGasPriceCache() {
     const data = JSON.parse(fs.readFileSync(cachePath, "utf8"));
     const cacheDate = new Date(data.fetchDate);
     const diffDays = (today - cacheDate) / (1000 * 60 * 60 * 24);
-    if (diffDays > 8) {
+    // 8 日を超えた値は「今週の値」ではないので、前週比を出さない（公表が 1 週休みの年末年始も同じ）
+    data.isStale = diffDays > 8;
+    if (data.isStale) {
       log(
         "⛽ ガソリン価格キャッシュが古め（" +
           Math.floor(diffDays) +
@@ -399,12 +401,14 @@ function renderGasSection(gas) {
 <p class="section-note"><a href="https://gogo.gs/" target="_blank" rel="noopener">gogo.gs</a> で最寄りのスタンドをチェック！</p>`;
   }
 
+  const diff = (cur, prev) => (gas.isStale ? "" : gasDiffLabel(cur, prev));
+
   return `<table class="gas-table">
   <tr><th>種別</th><th>価格（円/L）</th></tr>
-  <tr><td>⛽ レギュラー</td><td><strong>${gas.regular || "---"}</strong>${gasDiffLabel(gas.regular, gas.regularPrev)}</td></tr>
-  <tr><td>⛽ ハイオク</td><td>${gas.premium || "---"}${gasDiffLabel(gas.premium, gas.premiumPrev)}</td></tr>
-  <tr><td>🛢️ 軽油</td><td>${gas.diesel || "---"}${gasDiffLabel(gas.diesel, gas.dieselPrev)}</td></tr>
-  <tr><td>🔥 灯油（18L）</td><td>${gas.kerosene || "---"}${gasDiffLabel(gas.kerosene, gas.kerosenePrev)}</td></tr>
+  <tr><td>⛽ レギュラー</td><td><strong>${gas.regular || "---"}</strong>${diff(gas.regular, gas.regularPrev)}</td></tr>
+  <tr><td>⛽ ハイオク</td><td>${gas.premium || "---"}${diff(gas.premium, gas.premiumPrev)}</td></tr>
+  <tr><td>🛢️ 軽油</td><td>${gas.diesel || "---"}${diff(gas.diesel, gas.dieselPrev)}</td></tr>
+  <tr><td>🔥 灯油（18L）</td><td>${gas.kerosene || "---"}${diff(gas.kerosene, gas.kerosenePrev)}</td></tr>
 </table>
 <p class="section-note">出典: 経済産業省 石油製品価格調査（${gas.region}地域平均・週次更新）<br>調査日: ${gas.fetchDate}</p>`;
 }
