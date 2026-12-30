@@ -1,11 +1,5 @@
 [
   {
-    "date": "2026-11-21",
-    "tempMax": "12",
-    "tempMin": null,
-    "telop": "晴れ"
-  },
-  {
     "date": "2026-11-22",
     "tempMax": "11",
     "tempMin": null,
@@ -238,5 +232,11 @@
     "tempMax": "10",
     "tempMin": null,
     "telop": "晴のち曇"
+  },
+  {
+    "date": "2026-12-31",
+    "tempMax": "7",
+    "tempMin": null,
+    "telop": "曇のち雨"
   }
 ]
