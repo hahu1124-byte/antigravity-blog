@@ -1,14 +1,14 @@
 {
-  "fetchDate": "2026-12-16",
+  "fetchDate": "2026-12-23",
   "region": "愛知",
   "source": "経済産業省 石油製品価格調査（週次）",
-  "regular": "168.1",
-  "premium": "179.6",
-  "diesel": "158.3",
-  "kerosene": "2636",
-  "regularPrev": "165.9",
-  "premiumPrev": "177.5",
-  "dieselPrev": "156.2",
-  "kerosenePrev": "2601",
+  "regular": "169.2",
+  "premium": "180.6",
+  "diesel": "159.6",
+  "kerosene": "2652",
+  "regularPrev": "168.1",
+  "premiumPrev": "179.6",
+  "dieselPrev": "158.3",
+  "kerosenePrev": "2636",
   "note": "灯油は18L店頭価格。毎週水曜に経産省が発表するxlsxから自動取得。前週値はxlsx内の前週列を利用（追加取得不要）。"
 }
