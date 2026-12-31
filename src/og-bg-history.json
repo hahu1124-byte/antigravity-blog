@@ -1,5 +1,10 @@
 [
   {
+    "date": "2027-01-01",
+    "slug": "202701/20270101_uber_daily",
+    "key": "winter_cloudy_01"
+  },
+  {
     "date": "2026-12-31",
     "slug": "202612/20261231_uber_daily",
     "key": "any_heavyrain_07"
@@ -223,11 +228,6 @@
     "date": "2026-11-22",
     "slug": "202611/20261122_weekly_trend_w47",
     "key": "tech_11"
-  },
-  {
-    "date": "2026-11-22",
-    "slug": "202611/20261122_uber_daily",
-    "key": "autumn_cloudy_10"
   },
   {
     "date": "2026-11-15",
