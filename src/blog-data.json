@@ -1,5 +1,17 @@
 [
   {
+    "slug": "202701/20270101_ai_lab_update_v17",
+    "title": "🔬 LAB第17回 — 静かな年末、守りの穴が目立った週",
+    "date": "2027-01-01 03:15",
+    "excerpt": "新しい旗艦モデルが出なかった年末の1週間、目立ったのは守りの穴でした。GoogleはGemini 4のコードが試験環境から複製されたと公表し、LiteLLMのマスターキーが盗まれる事件も。Claude Desktopはnumpyの計算結果が狂う不具合を直しました。12月25日からの1週間をまとめます。",
+    "tags": [
+      "LAB",
+      "AI開発",
+      "Claude Code"
+    ],
+    "ogImage": "og/202701/20270101_ai_lab_update_v17.webp"
+  },
+  {
     "slug": "202612/20261231_uber_daily",
     "title": "🚴 フードデリバリー情報 🌧️ 20261231 雨の日は需要UP",
     "date": "2026-12-31 06:00",
@@ -7,8 +19,7 @@
     "tags": [
       "フードデリバリー"
     ],
-    "ogImage": "og/202612/20261231_uber_daily.webp",
-    "gear": "rainy"
+    "ogImage": "og/202612/20261231_uber_daily.webp"
   },
   {
     "slug": "202612/20261230_uber_daily",
@@ -18,8 +29,7 @@
     "tags": [
       "フードデリバリー"
     ],
-    "ogImage": "og/202612/20261230_uber_daily.webp",
-    "gear": "cloudy"
+    "ogImage": "og/202612/20261230_uber_daily.webp"
   },
   {
     "slug": "202612/20261229_uber_daily",
@@ -29,8 +39,7 @@
     "tags": [
       "フードデリバリー"
     ],
-    "ogImage": "og/202612/20261229_uber_daily.webp",
-    "gear": "cloudy"
+    "ogImage": "og/202612/20261229_uber_daily.webp"
   },
   {
     "slug": "202612/20261228_uber_daily",
@@ -40,8 +49,7 @@
     "tags": [
       "フードデリバリー"
     ],
-    "ogImage": "og/202612/20261228_uber_daily.webp",
-    "gear": "cloudy"
+    "ogImage": "og/202612/20261228_uber_daily.webp"
   },
   {
     "slug": "202612/20261227_uber_daily",
@@ -51,8 +59,7 @@
     "tags": [
       "フードデリバリー"
     ],
-    "ogImage": "og/202612/20261227_uber_daily.webp",
-    "gear": "cloudy"
+    "ogImage": "og/202612/20261227_uber_daily.webp"
   },
   {
     "slug": "202612/20261227_weekly_trend_w52",
@@ -73,8 +80,7 @@
     "tags": [
       "フードデリバリー"
     ],
-    "ogImage": "og/202612/20261226_uber_daily.webp",
-    "gear": "cloudy"
+    "ogImage": "og/202612/20261226_uber_daily.webp"
   },
   {
     "slug": "202612/20261225_uber_daily",
@@ -84,8 +90,7 @@
     "tags": [
       "フードデリバリー"
     ],
-    "ogImage": "og/202612/20261225_uber_daily.webp",
-    "gear": "rainy"
+    "ogImage": "og/202612/20261225_uber_daily.webp"
   },
   {
     "slug": "202612/20261225_ai_lab_update_v16",

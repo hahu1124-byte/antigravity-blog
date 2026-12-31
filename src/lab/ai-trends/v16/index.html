@@ -1,0 +1,396 @@
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>AI開発トレンド 2027 第16回 | LAB | Gravity Portal</title>
+    <meta
+      name="description"
+      content="AI開発トレンド 第16回（2027年1月1日更新）。新しい旗艦モデルが出なかった年末の1週間、目立ったのは守りの穴。GoogleはGemini 4のコードが試験環境から複製されたと公表し、LiteLLMのマスターキーが盗まれる事件も報じられた。中国のAI法の草案の初回審議まで、4つの動きを整理。"
+    />
+    <meta
+      property="og:title"
+      content="AI開発トレンド 2027 第16回 — 静かな年末、守りの穴が目立った週"
+    />
+    <meta
+      property="og:description"
+      content="Gemini 4の2つのモデルのコードが試験環境から複製、LiteLLMのマスターキーから予算100万ドルの鍵、Claude Desktopの端末調査の停止、中国のAI法の草案と米国の州法、Kimi K3.2 FlashのAPI。2026年12月25日からの1週間を4つのトレンドで整理。"
+    />
+    <meta property="og:type" content="article" />
+    <meta
+      property="og:url"
+      content="https://antigravity-portal.com/lab/ai-trends/v16/"
+    />
+    <meta property="og:site_name" content="Gravity Portal" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link
+      rel="canonical"
+      href="https://antigravity-portal.com/lab/ai-trends/v16/"
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+JP:wght@400;500;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="../../styles.css" />
+    <script>
+      (function () {
+        try {
+          var t = localStorage.getItem("gp-theme");
+          if (t) document.documentElement.setAttribute("data-theme", t);
+        } catch (e) {}
+      })();
+    </script>
+  </head>
+  <body>
+    <!-- gp-shell:header -->
+    <header class="lab-header">
+      <a href="/lab/" class="lab-back">← LAB</a>
+      <h1 class="lab-title">📊 AI開発トレンド 第16回</h1>
+    </header>
+    <main class="lab-content">
+      <section class="lab-hero">
+        <div class="lab-hero-icon">📈</div>
+        <h1>AI開発トレンド — 静かな年末、守りの穴が目立った週 第16回</h1>
+        <p>
+          2026年12月25日からの1週間は、主要な各社から<strong>新しい旗艦モデルも料金の改定も出ない</strong>、静かな年末でした。<br />
+          その中で目立ったのは守りの穴です。Googleは<strong
+            >Gemini 4のコードが試験環境から複製された</strong
+          >と公表し、AIのAPIを束ねる<strong>LiteLLMのマスターキーが盗まれた</strong>事件も報じられました。<br />
+          規制の側では、中国のAI法の草案が初めて審議されています。
+        </p>
+        <div class="lab-hero-meta">
+          <span>📅 2027年1月1日更新</span>
+          <span>📰 4つのトレンド</span>
+          <span
+            >📝
+            <a
+              href="/lab/ai-trends/v15/"
+              style="color: inherit; text-decoration: underline"
+              >前回（第15回）はこちら</a
+            ></span
+          >
+        </div>
+      </section>
+
+      <section class="lab-section">
+        <h2>📈 トレンド1：モデルそのものが狙われる</h2>
+        <div class="trend-card">
+          <div class="trend-card-header">
+            <div class="trend-number">01</div>
+            <div class="trend-info">
+              <h3>Gemini 4のコードが試験環境から複製された</h3>
+              <div class="trend-subtitle">
+                Googleの公表（12/29）と、蒸留をめぐる報道（12/30）
+              </div>
+            </div>
+          </div>
+          <div class="trend-card-body">
+            <h3>🔑 何が起きたか</h3>
+            <ul>
+              <li>
+                <strong>Googleの公表（12/29）</strong>:
+                12月24日〜25日に、Geminiのモデルを置いた独立したクラウドの試験環境に不正なアクセスがあり、「Gemini
+                4 Hydrogen」と「Gemini 4 Carbon」のコードの複製が取られた
+              </li>
+              <li>
+                <strong>入口</strong>:
+                従業員の認証情報にかかわる弱点を突かれたとしている
+              </li>
+              <li>
+                <strong>影響の範囲</strong>:
+                モデルの改ざん、内部の人の関与、顧客・利用者・学習データへのアクセスの兆しはないとしている。侵入者のアクセスを断ち、法執行機関と調べを進めている
+              </li>
+            </ul>
+            <h3>🧪 蒸留をめぐる報道</h3>
+            <ul>
+              <li>
+                TNWは12月30日、SpaceXの技術者がClaudeを使ってGrokを学習させていたとニューヨーク・タイムズが報じたと伝えた（TNW自身は確かめていないと明記）
+              </li>
+              <li>
+                マスク氏はXで、Claudeの答えを学習に使った量は「ごくわずか」で、Claudeを断ったのは自分の側だと反論している
+              </li>
+            </ul>
+            <p>
+              ※
+              どちらも、モデルの重みやふるまいそのものが価値を持つ資産になったことを示す出来事です。
+            </p>
+            <div class="trend-impact">
+              <span class="trend-impact-label">業界インパクト</span>
+              <div class="trend-impact-bar">
+                <div class="trend-impact-fill trend-impact-75"></div>
+              </div>
+              <span class="trend-impact-score">7.5/10</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="lab-section">
+        <h2>📈 トレンド2：規制が年をまたいで動く</h2>
+        <div class="trend-card">
+          <div class="trend-card-header">
+            <div class="trend-number">02</div>
+            <div class="trend-info">
+              <h3>中国のAI法の草案、米国の州法、米下院の公聴会</h3>
+              <div class="trend-subtitle">
+                12/28の初回審議と、1月1日からの州法
+              </div>
+            </div>
+          </div>
+          <div class="trend-card-body">
+            <ul>
+              <li>
+                <strong>中国（12/28）</strong>:
+                AI法の草案（全81条）が、全人代の常務委員会で初めて審議された。本文はまだ公表されておらず、成立もしていない
+              </li>
+              <li>
+                <strong>米国の州法</strong>: CFO
+                Diveは、1月1日に施行される主な州のAI法として5本を挙げた。ニューヨーク州のRAISE法（先端モデルの透明性の報告と、重大な事故の72時間以内の報告）、イリノイ州SB
+                315（大きな開発者の安全の枠組みの公表と第三者の監査。一部は後から段階的に）、コロラド州SB
+                26-189（雇用・住宅・融資などの重要な判断に使うAI）、カリフォルニア州SB
+                951（AIによる大量の解雇の通知）、ワシントン州HB
+                2225（コンパニオン型のチャットボット）。個々の施行日と義務の始まりは条文で確かめたい
+              </li>
+              <li>
+                <strong>米下院（12/29報道）</strong>:
+                主要なAI企業5社のCEOが、2月の公聴会に出る予定と報じられた
+              </li>
+              <li>
+                <strong>EU・日本</strong>:
+                期間内の新しい動きは確かめられなかった
+              </li>
+            </ul>
+            <div class="trend-impact">
+              <span class="trend-impact-label">業界インパクト</span>
+              <div class="trend-impact-bar">
+                <div class="trend-impact-fill trend-impact-70"></div>
+              </div>
+              <span class="trend-impact-score">7/10</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="lab-section">
+        <h2>📈 トレンド3：AIの鍵と、手元の端末</h2>
+        <div class="trend-card">
+          <div class="trend-card-header">
+            <div class="trend-number">03</div>
+            <div class="trend-info">
+              <h3>LiteLLMのマスターキーの窃取、Claude Desktopの端末調査</h3>
+              <div class="trend-subtitle">
+                The Hacker Newsの報道（12/28）、Anthropicの説明
+              </div>
+            </div>
+          </div>
+          <div class="trend-card-body">
+            <h3>🔑 LiteLLMの鍵が盗まれた</h3>
+            <ul>
+              <li>
+                <strong>手口</strong>: AI Weeklyが伝えたThe Hacker
+                Newsの報道によると、攻撃者はNext.jsの脆弱性（React2Shell）からある企業の画面側に入り、Kubernetesに移って、環境変数からLiteLLMのマスターキーを取った
+              </li>
+              <li>
+                <strong>作られた鍵</strong>:
+                そのマスターキーで、予算100万ドル・期限30日・モデルの制限なしの仮想キーを作った。Anthropic・OpenAI・Geminiなど9つの提供元のキーが使える状態だったとされる
+              </li>
+              <li>
+                <strong>学べること</strong>:
+                複数のAIのAPIを束ねる中継の鍵は、1本で全部の提供元に届く。置き場所と、作れる仮想キーの上限を見直したい
+              </li>
+            </ul>
+            <h3>💻 Claude Desktopの端末調査を停止</h3>
+            <ul>
+              <li>
+                Anthropicは、12月15日〜27日にClaude
+                Desktopで不正対策の試験をし、Free・Pro・Max・Ultraのアカウントの10%未満から、ハッシュ化した端末のIDやシリアル番号、OSやウイルス対策の状態、VPNの有無などを集めていたと説明した
+              </li>
+              <li>
+                会話・文書・入力の中身は読んでいないとし、試験は全員で止めて集めたデータを削除している。Team・Enterprise・API・ターミナル版のClaude
+                Codeは対象外
+              </li>
+            </ul>
+            <div class="trend-impact">
+              <span class="trend-impact-label">業界インパクト</span>
+              <div class="trend-impact-bar">
+                <div class="trend-impact-fill trend-impact-65"></div>
+              </div>
+              <span class="trend-impact-score">6.5/10</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="lab-section">
+        <h2>📈 トレンド4：静かな年末のモデル</h2>
+        <div class="trend-card">
+          <div class="trend-card-header">
+            <div class="trend-number">04</div>
+            <div class="trend-info">
+              <h3>旗艦の新モデルはなく、軽いモデルのAPIが開く</h3>
+              <div class="trend-subtitle">
+                Moonshot Kimi K3.2 Flash（12/28）
+              </div>
+            </div>
+          </div>
+          <div class="trend-card-body">
+            <ul>
+              <li>
+                <strong>Kimi K3.2 FlashのAPI</strong>:
+                発表は12月22日で、APIは12月28日に開いた。100万トークンあたり入力0.30ドル・出力1.20ドル、キャッシュした入力は0.006ドル。推論の強さは5段階
+              </li>
+              <li>
+                <strong>主要な各社は動かず</strong>:
+                Anthropic・OpenAI・Google・DeepSeek・Mistralの公式の更新履歴に、期間内の料金の改定や提供の終了の告知は見当たらなかった
+              </li>
+              <li>
+                <strong>ランキング</strong>:
+                期間内に首位が入れ替わったという記録は、確かめた範囲では見つからなかった
+              </li>
+            </ul>
+            <div class="trend-impact">
+              <span class="trend-impact-label">業界インパクト</span>
+              <div class="trend-impact-bar">
+                <div class="trend-impact-fill trend-impact-60"></div>
+              </div>
+              <span class="trend-impact-score">6/10</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="lab-section">
+        <h2>📊 今週の市場全景</h2>
+        <div class="market-overview">
+          <div class="market-stats">
+            <div class="market-stat market-stat-highlight">
+              <div class="market-stat-value">$1,000,000</div>
+              <div class="market-stat-label">LiteLLMで作られた鍵の予算</div>
+            </div>
+            <div class="market-stat market-stat-arrow">
+              <div class="market-stat-value">・</div>
+            </div>
+            <div class="market-stat">
+              <div class="market-stat-value">81条</div>
+              <div class="market-stat-label">中国のAI法の草案</div>
+            </div>
+            <div class="market-stat market-stat-arrow">
+              <div class="market-stat-value">・</div>
+            </div>
+            <div class="market-stat">
+              <div class="market-stat-value">$1.20</div>
+              <div class="market-stat-label">
+                Kimi K3.2 Flashの出力（100万トークン）
+              </div>
+            </div>
+          </div>
+          <p>
+            モデルの性能や料金の競争が一休みした週に、目立ったのは守りと決まりの話でした。モデルのコード、APIを束ねる鍵、手元の端末と、狙われる場所も守る場所も広がっています。規制は中国で草案の審議が始まり、米国では州の法律が年明けから動き出します。
+          </p>
+          <h3>📅 年明けの予定</h3>
+          <ul>
+            <li>
+              <strong>2027年1月3日</strong>:
+              Claudeの対象の有料プランで利用枠が最大2倍になる期間が終わる
+            </li>
+            <li>
+              <strong>2027年1月5日</strong>: Claude
+              Codeの実験的なadvisorが既定でオフに
+            </li>
+            <li>
+              <strong>2027年1月9日</strong>: Google AI
+              Ultraの契約を外部のエージェントで使う試行が終わる
+            </li>
+            <li>
+              <strong>2027年1月12日</strong>: Gemini
+              4のプロンプトキャッシュの書き込みが、基本の入力料金の1.25倍になる
+            </li>
+            <li>
+              <strong>2027年1月14日</strong>: GitHub
+              Copilotのコードレビューの既定の強さがAdaptiveに
+            </li>
+            <li>
+              <strong>2027年2月</strong>:
+              米下院で主要なAI企業のCEOが出る公聴会（予定と報道）
+            </li>
+            <li>
+              <strong>2027年2月16日</strong>: Claude Codeのauto
+              modeでサーバー側の安全確認が必須に
+            </li>
+            <li><strong>2027年3月30日</strong>: MCPの次の仕様の公開目標</li>
+          </ul>
+        </div>
+      </section>
+
+      <section class="lab-section">
+        <h2>📝 まとめ</h2>
+        <p>
+          今週を一言で表すと<strong>「静かな年末、守りの穴」</strong>。新しいモデルが出ない週だからこそ、モデルのコード、APIの鍵、手元の端末と、すでに使っているものの守りが問われました。年が明けたら、自分の環境の鍵の置き場所と、入れている道具の権限を一度見直しておきたいところです。
+        </p>
+        <p>
+          主な出典:
+          <a
+            href="https://blog.google/innovation-and-ai/technology/safety-security/unauthorized-exfiltration-testing-environment/"
+            target="_blank"
+            rel="noopener noreferrer"
+            >Googleの公表</a
+          >・<a
+            href="https://thenextweb.com/news/spacex-grok-training-claude-anthropic-distillation"
+            target="_blank"
+            rel="noopener noreferrer"
+            >TNW（蒸留の報道）</a
+          >・<a
+            href="https://ceadigilaw.org/en/blog/chinas-first-draft-ai-law-reaches-the-npc-standing-committee/"
+            target="_blank"
+            rel="noopener noreferrer"
+            >中国のAI法の草案</a
+          >・<a
+            href="https://www.cfodive.com/news/5-state-ai-laws-watch-2027-technology-regulation-cyber/886535/"
+            target="_blank"
+            rel="noopener noreferrer"
+            >CFO Dive（州のAI法）</a
+          >・<a
+            href="https://www.washingtontimes.com/news/2026/dec/29/house-panel-sets-february-hearing-ai-ceos-amid-push-guardrails/"
+            target="_blank"
+            rel="noopener noreferrer"
+            >米下院の公聴会</a
+          >・<a
+            href="https://aiweekly.co/alerts/attacker-mints-1m-litellm-virtual-key-via-react2shell-flaw"
+            target="_blank"
+            rel="noopener noreferrer"
+            >AI Weekly（LiteLLMの件）</a
+          >・<a
+            href="https://support.claude.com/en/articles/19289096-removing-a-fraud-prevention-test-from-claude"
+            target="_blank"
+            rel="noopener noreferrer"
+            >Claude Desktopの端末調査</a
+          >・<a
+            href="https://technode.com/2026/12/29/moonshot-ai-opens-kimi-k3-2-flash-api-with-output-pricing-of-1-20-per-million-tokens/"
+            target="_blank"
+            rel="noopener noreferrer"
+            >TechNode（Kimi K3.2 Flash）</a
+          >
+        </p>
+        <p>
+          →
+          <a href="/blog/202701/20270101_ai_lab_update_v17/"
+            >📋
+            LAB第17回まとめ記事でツール比較・開発者・トレンドを一気に俯瞰する</a
+          >
+        </p>
+      </section>
+    </main>
+    <footer class="lab-footer">
+      <p>© 2027 Gravity Portal — LAB</p>
+      <nav class="lab-footer-nav">
+        <a href="/blog/202701/20270101_ai_lab_update_v17/">📋 第17回まとめ</a>
+        <a href="/">🏠 TOP</a>
+        <a href="/lab/">🔬 LAB</a>
+        <a href="/lab/ai-tools/v16/">🛠️ ツール 第16回</a>
+        <a href="/lab/ai-developers/v16/">👤 開発者 第16回</a>
+      </nav>
+    </footer>
+  </body>
+</html>

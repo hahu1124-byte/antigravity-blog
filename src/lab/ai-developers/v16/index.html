@@ -1,0 +1,494 @@
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>AI開発者ピックアップ 2027 第16回 | LAB | Gravity Portal</title>
+    <meta
+      name="description"
+      content="AI開発者ピックアップ 第16回（2027年1月1日更新）。許可を得た攻撃テストを自律で進めるDecepticon、ツールの出力で文脈が埋まるのを防ぐcontext-mode、UI設計のスキルui-ux-pro-max-skill。orcaは4週続けて伸びの1位。今週のOSSと主要19リポジトリの増減を整理。"
+    />
+    <meta
+      property="og:title"
+      content="AI開発者ピックアップ 2027 第16回 — 攻撃テストを自律で進めるDecepticon、文脈を守るcontext-mode"
+    />
+    <meta
+      property="og:description"
+      content="レッドチーム向けの自律エージェントDecepticon、ツールの出力を外に逃がして文脈を守るcontext-mode、UI設計のスキル、エージェントにWebを読ませるAgent-Reach。orcaは1週間で+17,673の22.8万Stars。2026年12月25日からの1週間のOSSを整理。"
+    />
+    <meta property="og:type" content="article" />
+    <meta
+      property="og:url"
+      content="https://antigravity-portal.com/lab/ai-developers/v16/"
+    />
+    <meta property="og:site_name" content="Gravity Portal" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link
+      rel="canonical"
+      href="https://antigravity-portal.com/lab/ai-developers/v16/"
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+JP:wght@400;500;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="../../styles.css" />
+    <script>
+      (function () {
+        try {
+          var t = localStorage.getItem("gp-theme");
+          if (t) document.documentElement.setAttribute("data-theme", t);
+        } catch (e) {}
+      })();
+    </script>
+  </head>
+  <body>
+    <!-- gp-shell:header -->
+    <header class="lab-header">
+      <a href="/lab/" class="lab-back">← LAB</a>
+      <h1 class="lab-title">👤 AI開発者ピックアップ 第16回</h1>
+    </header>
+    <main class="lab-content">
+      <section class="lab-hero">
+        <div class="lab-hero-icon">👥</div>
+        <h1>
+          AI開発者 — 攻撃テストを自律で進めるDecepticon、文脈を守るcontext-mode
+          第16回
+        </h1>
+        <p>
+          今週の主役は、許可を得た攻撃テスト（レッドチーム）を自律で進めるエージェント<strong>Decepticon</strong>です。年末に守りの穴が続いた週に、攻める側の自動化も伸びていました。<br />
+          もう1つの流れは、エージェントの<strong>周りを整える道具</strong>。ツールの出力で文脈が埋まるのを防ぐcontext-modeや、Webを読ませるAgent-Reachが人を集めています。<br />
+          前回までに追いかけた19のリポジトリも数え直しました。
+        </p>
+        <div class="lab-hero-meta">
+          <span>📅 2027年1月1日更新</span>
+          <span>🐙 Stars数は1月1日時点</span>
+          <span
+            >📝
+            <a
+              href="/lab/ai-developers/v15/"
+              style="color: inherit; text-decoration: underline"
+              >前回（第15回）はこちら</a
+            ></span
+          >
+        </div>
+      </section>
+
+      <section class="lab-section">
+        <h2>
+          🔥 第16回の主役：BitterSecurity/Decepticon — 攻撃テストを自律で進める
+        </h2>
+        <div class="tool-card">
+          <div class="tool-card-header">
+            <div class="tool-card-icon">🛡️</div>
+            <div class="tool-card-info">
+              <h3>BitterSecurity/Decepticon</h3>
+              <div class="tool-maker">BitterSecurity</div>
+            </div>
+          </div>
+          <div class="tool-card-badges">
+            <span class="badge badge-hot">32,991 Stars</span>
+            <span class="badge badge-type">Apache 2.0</span>
+          </div>
+          <div class="tool-card-body">
+            <h3>📢 どんなものか</h3>
+            <ul>
+              <li>
+                <strong>レッドチーム向けの自律エージェント</strong>:
+                偵察・侵入・権限の昇格・横への移動・C2といった攻撃の流れを、Dockerの隔離した環境で進める
+              </li>
+              <li>
+                <strong>始まりは対象と決まりから</strong>:
+                作業ごとに、運用者が承認した対象と交戦規定（RoE）を決めてから動く作り
+              </li>
+              <li>
+                <strong>使ってよい範囲</strong>:
+                READMEは、システムの持ち主から書面で明示の許可を得たときだけ使うよう求め、許可のないシステムやネットワークでの利用を禁じている
+              </li>
+              <li>
+                <strong>伸び</strong>:
+                作られたのは2025年6月だが、GitHubの週間トレンドの表示では今週約8,500
+                Stars増。導入にはDocker（Compose v2）が要る
+              </li>
+            </ul>
+            <p>
+              ※
+              攻撃の自動化は、守る側が自分の環境の穴を先に見つけるための道具でもあります。今週の守りの穴の話は
+              <a href="/lab/ai-trends/v16/">トレンド 第16回</a>
+              にまとめました。
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <section class="lab-section">
+        <h2>🔥 注目の顔ぶれ（今週の新顔）</h2>
+
+        <div class="tool-card">
+          <div class="tool-card-header">
+            <div class="tool-card-icon">🧠</div>
+            <div class="tool-card-info">
+              <h3>mksglu/context-mode</h3>
+              <div class="tool-maker">mksglu</div>
+            </div>
+          </div>
+          <div class="tool-card-badges">
+            <span class="badge badge-hot">45,445 Stars</span>
+            <span class="badge badge-type">Elastic License 2.0</span>
+          </div>
+          <div class="tool-card-body">
+            <ul>
+              <li>
+                <strong>ツールの出力で文脈が埋まるのを防ぐ</strong>:
+                大きなファイルの読み込みやコマンドの結果、Webの取得の出力をサンドボックスで処理し、要る結果だけを返す。READMEは約99%減らせるとしている
+              </li>
+              <li>
+                <strong>全体は後から探せる</strong>:
+                出力の全体はSQLiteの全文検索の索引に残し、必要になったら検索して取り出す
+              </li>
+              <li>
+                <strong>対応は11種</strong>: Claude
+                Code・Codex・OpenCode・Gemini CLI・Copilot
+                CLI・Kiroなど。ライセンスは「ソースが読める」ELv2で、MITのようなオープンソースのライセンスではない
+              </li>
+              <li>
+                <strong>伸び</strong>:
+                GitHubの月間トレンドの表示では、この1か月で約1.1万Stars増
+              </li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="tool-card">
+          <div class="tool-card-header">
+            <div class="tool-card-icon">🎨</div>
+            <div class="tool-card-info">
+              <h3>nextlevelbuilder/ui-ux-pro-max-skill</h3>
+              <div class="tool-maker">nextlevelbuilder</div>
+            </div>
+          </div>
+          <div class="tool-card-badges">
+            <span class="badge badge-hot">177,243 Stars</span>
+            <span class="badge badge-type">MIT</span>
+          </div>
+          <div class="tool-card-body">
+            <ul>
+              <li>
+                <strong>UIの設計を手伝うスキル</strong>:
+                製品の種類に合わせて、配色・書体・余白・スタイルなどの設計の決まりを作る
+              </li>
+              <li>
+                <strong>多くのエージェントで</strong>: Claude
+                Code・Cursor・Windsurf・Codex CLI・GitHub Copilotなど。Claude
+                Codeではプラグインとして入れられる
+              </li>
+              <li>
+                <strong>伸び</strong>: GitHubの週間トレンドの表示では今週約8,600
+                Stars増
+              </li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="tool-card">
+          <div class="tool-card-header">
+            <div class="tool-card-icon">🌐</div>
+            <div class="tool-card-info">
+              <h3>Panniantong/Agent-Reach</h3>
+              <div class="tool-maker">Panniantong</div>
+            </div>
+          </div>
+          <div class="tool-card-badges">
+            <span class="badge badge-hot">131,714 Stars</span>
+            <span class="badge badge-type">MIT</span>
+          </div>
+          <div class="tool-card-body">
+            <ul>
+              <li>
+                <strong>エージェントにWebを読ませる</strong>:
+                YouTube・Reddit・中国のSNSなどを読み、検索させるCLI。無料のオープンソース版は読み取り専用で動くとしている
+              </li>
+              <li>
+                <strong>対応</strong>: Claude
+                Code・Codex・Cursorなど、MCPか手元のコマンドを動かせるエージェント
+              </li>
+              <li>
+                <strong>使う前に</strong>:
+                PyPIにある同じ名前のパッケージは無関係だとREADMEに明記されている。入れるときは取り違えに注意
+              </li>
+              <li>
+                <strong>伸び</strong>: GitHubの週間トレンドの表示では今週約8,100
+                Stars増
+              </li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="tool-card">
+          <div class="tool-card-header">
+            <div class="tool-card-icon">👾</div>
+            <div class="tool-card-info">
+              <h3>0x0funky/agent-sprite-forge</h3>
+              <div class="tool-maker">0x0funky</div>
+            </div>
+          </div>
+          <div class="tool-card-badges">
+            <span class="badge badge-hot">15,768 Stars</span>
+            <span class="badge badge-type">MIT</span>
+          </div>
+          <div class="tool-card-body">
+            <ul>
+              <li>
+                <strong>2Dゲームの素材を作るスキル</strong>:
+                キャラクター・動き・マップから、ブラウザで遊べるゲームまでを扱う
+              </li>
+              <li>
+                <strong>ログイン済みのCLIで画像を作る</strong>: Claude
+                Code・Codex・Grok・Antigravityに対応し、APIキーは無くてもよい。作ったものには各社の規約がかかる
+              </li>
+              <li>
+                <strong>伸び</strong>: GitHubの週間トレンドの表示では今週約7,300
+                Stars増
+              </li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <section class="lab-section">
+        <h2>📊 主要OSSの1週間の増減（12月25日→1月1日）</h2>
+        <div class="table-wrapper">
+          <table class="compare-table">
+            <thead>
+              <tr>
+                <th>プロジェクト</th>
+                <th>GitHub Stars</th>
+                <th>7日間の差</th>
+                <th>系統</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>stablyai/orca</strong></td>
+                <td>228,062</td>
+                <td>+17,673</td>
+                <td>操作盤</td>
+              </tr>
+              <tr>
+                <td><strong>pingdotgg/t3code</strong></td>
+                <td>119,309</td>
+                <td>+8,619</td>
+                <td>操作盤</td>
+              </tr>
+              <tr>
+                <td><strong>morluto/rea</strong></td>
+                <td>518,184</td>
+                <td>+8,434</td>
+                <td>リバースエンジニアリング</td>
+              </tr>
+              <tr>
+                <td><strong>mattpocock/skills</strong></td>
+                <td>363,407</td>
+                <td>+6,598</td>
+                <td>スキル集</td>
+              </tr>
+              <tr>
+                <td><strong>Leonxlnx/cinetic</strong></td>
+                <td>16,828</td>
+                <td>+4,613</td>
+                <td>スキル（映像）</td>
+              </tr>
+              <tr>
+                <td><strong>DietrichGebert/ponytail</strong></td>
+                <td>223,139</td>
+                <td>+3,914</td>
+                <td>スキル</td>
+              </tr>
+              <tr>
+                <td><strong>thesysdev/openui</strong></td>
+                <td>29,074</td>
+                <td>+3,846</td>
+                <td>生成UI</td>
+              </tr>
+              <tr>
+                <td><strong>deepseek-ai/deepseek-harness</strong></td>
+                <td>303,335</td>
+                <td>+3,549</td>
+                <td>エージェント基盤</td>
+              </tr>
+              <tr>
+                <td><strong>the-shop/mitnc</strong></td>
+                <td>26,624</td>
+                <td>+2,609</td>
+                <td>ライセンス</td>
+              </tr>
+              <tr>
+                <td><strong>anomalyco/opencode</strong></td>
+                <td>238,282</td>
+                <td>+2,332</td>
+                <td>コーディングエージェント</td>
+              </tr>
+              <tr>
+                <td><strong>yetone/magpie</strong></td>
+                <td>54,006</td>
+                <td>+2,066</td>
+                <td>契約を束ねる</td>
+              </tr>
+              <tr>
+                <td><strong>anthropics/rattle</strong></td>
+                <td>34,713</td>
+                <td>+1,851</td>
+                <td>証明を書ける言語</td>
+              </tr>
+              <tr>
+                <td><strong>cloudflare/security-audit-skill</strong></td>
+                <td>91,520</td>
+                <td>+1,480</td>
+                <td>セキュリティ監査スキル</td>
+              </tr>
+              <tr>
+                <td><strong>magnitudedev/magnitude</strong></td>
+                <td>26,375</td>
+                <td>+1,436</td>
+                <td>ローカル推論</td>
+              </tr>
+              <tr>
+                <td><strong>arjun988/blender-skills</strong></td>
+                <td>10,510</td>
+                <td>+1,123</td>
+                <td>スキル（3DCG）</td>
+              </tr>
+              <tr>
+                <td><strong>openai/codex</strong></td>
+                <td>140,841</td>
+                <td>+933</td>
+                <td>コーディングエージェント</td>
+              </tr>
+              <tr>
+                <td><strong>openclaw/openclaw</strong></td>
+                <td>397,197</td>
+                <td>+463</td>
+                <td>エージェント</td>
+              </tr>
+              <tr>
+                <td><strong>KKKKhazix/khazix-skills</strong></td>
+                <td>25,006</td>
+                <td>+380</td>
+                <td>スキル集</td>
+              </tr>
+              <tr>
+                <td><strong>andrewyng/openworker</strong></td>
+                <td>24,311</td>
+                <td>+119</td>
+                <td>業務向けエージェント</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <p>
+          orcaは4週続けて伸びの幅で1位で、22.8万Starsになりました。2位はt3code、3位はreaで、前回と入れ替わっています。前回の新顔では、映像を作るスキルcinetic（+4,613）が上位に入りました。生成UIのopenuiは前回の約4倍の伸び（+931→+3,846）です。
+        </p>
+        <p>
+          ※
+          今週の新顔（Decepticon・context-mode・ui-ux-pro-max-skill・Agent-Reach・agent-sprite-forge）は前回の数字がないため、表に入れていません。
+        </p>
+      </section>
+
+      <section class="lab-section">
+        <h2>🔧 今週の開発者スキルトレンド</h2>
+        <div class="tool-card">
+          <div class="tool-card-header">
+            <div class="tool-card-icon">🧰</div>
+            <div class="tool-card-info">
+              <h3>「エージェントの周りを整える力」</h3>
+              <div class="tool-maker">2026年12月第5週</div>
+            </div>
+          </div>
+          <div class="tool-card-body">
+            <p>
+              モデルの大きな更新がなかった週に伸びたのは、エージェントそのものより、その周りを整える道具でした。
+            </p>
+            <ul>
+              <li>
+                <strong>文脈を節約する</strong>:
+                context-modeのように、大きな出力をそのまま会話に流さず、要る所だけ渡す。長い作業ほど効いてくる
+              </li>
+              <li>
+                <strong>読ませる先と権限を決める</strong>:
+                Agent-ReachやOpenCodeのwebfetchの見直しのように、エージェントが外の何を読み、何をしてよいかを先に決めておく
+              </li>
+              <li>
+                <strong>攻める道具は許可とセットで</strong>:
+                Decepticonのような自律の攻撃テストは、対象と決まりを書面で決めてから。自分の環境の穴を先に見つける使い方が本筋
+              </li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <section class="lab-section">
+        <h2>📝 まとめ</h2>
+        <p>
+          今週のOSSを一言で表すと<strong>「エージェントの周りを整える」</strong>。攻撃テストの自動化、文脈の節約、Webの読み取り、設計の決まりと、どれもエージェントに任せる作業を支える側の道具でした。名前が似たパッケージや、オープンソースではないライセンスもあるので、入れる前にREADMEとライセンスを一度読んでおきたいところです。
+        </p>
+        <p>
+          主な出典:
+          <a
+            href="https://github.com/BitterSecurity/Decepticon"
+            target="_blank"
+            rel="noopener noreferrer"
+            >Decepticon</a
+          >・<a
+            href="https://github.com/mksglu/context-mode"
+            target="_blank"
+            rel="noopener noreferrer"
+            >context-mode</a
+          >・<a
+            href="https://github.com/nextlevelbuilder/ui-ux-pro-max-skill"
+            target="_blank"
+            rel="noopener noreferrer"
+            >ui-ux-pro-max-skill</a
+          >・<a
+            href="https://github.com/Panniantong/Agent-Reach"
+            target="_blank"
+            rel="noopener noreferrer"
+            >Agent-Reach</a
+          >・<a
+            href="https://github.com/0x0funky/agent-sprite-forge"
+            target="_blank"
+            rel="noopener noreferrer"
+            >agent-sprite-forge</a
+          >・<a
+            href="https://github.com/trending?since=weekly"
+            target="_blank"
+            rel="noopener noreferrer"
+            >GitHubの週間トレンド</a
+          >・<a
+            href="https://github.com/stablyai/orca"
+            target="_blank"
+            rel="noopener noreferrer"
+            >orca</a
+          >
+        </p>
+        <p>
+          →
+          <a href="/blog/202701/20270101_ai_lab_update_v17/"
+            >📋
+            LAB第17回まとめ記事でツール比較・開発者・トレンドを一気に俯瞰する</a
+          >
+        </p>
+      </section>
+    </main>
+    <footer class="lab-footer">
+      <p>© 2027 Gravity Portal — LAB</p>
+      <nav class="lab-footer-nav">
+        <a href="/blog/202701/20270101_ai_lab_update_v17/">📋 第17回まとめ</a>
+        <a href="/">🏠 TOP</a>
+        <a href="/lab/">🔬 LAB</a>
+        <a href="/lab/ai-tools/v16/">🛠️ ツール 第16回</a>
+        <a href="/lab/ai-trends/v16/">📊 トレンド 第16回</a>
+      </nav>
+    </footer>
+  </body>
+</html>

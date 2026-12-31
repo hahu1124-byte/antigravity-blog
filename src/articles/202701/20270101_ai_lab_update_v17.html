@@ -1,0 +1,190 @@
+<!--
+title: 🔬 LAB第17回 — 静かな年末、守りの穴が目立った週
+date: 2027-01-01 03:15
+excerpt: 新しい旗艦モデルが出なかった年末の1週間、目立ったのは守りの穴でした。GoogleはGemini 4のコードが試験環境から複製されたと公表し、LiteLLMのマスターキーが盗まれる事件も。Claude Desktopはnumpyの計算結果が狂う不具合を直しました。12月25日からの1週間をまとめます。
+tags: ["LAB","AI開発","Claude Code"]
+ogImage: og/202701/20270101_ai_lab_update_v17.webp
+-->
+<p>
+  2026年12月25日からの1週間は、主要な各社から新しい旗艦モデルも料金の改定も出ない、静かな年末でした。その分、目立ったのは<strong>守りの穴</strong>です。Googleは<strong
+    >Gemini 4のコードが試験環境から複製された</strong
+  >と公表し、AIのAPIを束ねるLiteLLMのマスターキーが盗まれる事件も報じられました。ツールの側では、Claude
+  Desktopが<strong>numpyの計算結果が狂う不具合</strong>を直しています。第17回はこの3つを中心に振り返ります。
+</p>
+
+<h2>🔥 今週の3大トピック</h2>
+
+<h3>🔓 ① Gemini 4のコードが試験環境から複製された</h3>
+<p>
+  Googleは12月29日、12月24日〜25日にGeminiのモデルを置いた独立したクラウドの試験環境へ不正なアクセスがあり、「Gemini
+  4 Hydrogen」と「Gemini 4
+  Carbon」のコードの複製が取られたと公表しました。従業員の認証情報にかかわる弱点を突かれたとしています。モデルの改ざんや、利用者・学習データへのアクセスの兆しはないとし、法執行機関と調べを進めています。
+</p>
+
+<h3>🧮 ② Claude Desktopのnumpyの不具合 — 過去の結果も確かめ直す</h3>
+<p>
+  12月31日のClaude
+  Desktop（v20.12914.0）は、タスクの中でnumpyを使うと、列がほかの列の繰り返しになるなど、エラーを出さずに結果が大きく狂うことがある不具合を直しました。主にMacで多かったとしています。Anthropicは、以前の結果も別の方法で確かめるよう勧めています。同じ週には、12月15日〜27日に一部のアカウントで端末の情報を集めていた不正対策の試験を止め、データを削除しているとも説明しました。
+</p>
+
+<h3>🔑 ③ LiteLLMのマスターキーが盗まれた</h3>
+<p>
+  AI WeeklyがThe Hacker
+  Newsの報道として伝えたところでは、攻撃者はNext.jsの脆弱性（React2Shell）から入り、環境変数にあったLiteLLMのマスターキーを取って、予算100万ドルの仮想キーを作りました。Anthropic・OpenAI・Geminiなど9つの提供元のキーが使える状態だったとされます。複数のAIのAPIを束ねる中継の鍵は、1本で全部に届きます。置き場所を見直しておきたいところです。
+</p>
+
+<h2>🛠️ AI開発ツール — 第16回（2027年1月1日時点）</h2>
+<div class="table-scroll">
+  <table>
+    <thead>
+      <tr>
+        <th>ツール</th>
+        <th>今週の主要変化</th>
+        <th>ひとこと</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><strong>Claude Code</strong></td>
+        <td>新しい版なし（v2.1.358のまま）</td>
+        <td>✅ 当サイト本番稼働中</td>
+      </tr>
+      <tr>
+        <td><strong>Claude Desktop</strong></td>
+        <td>v20.12914.0・numpyの不具合と消える不具合の修正</td>
+        <td>🧮 過去の結果も確認を</td>
+      </tr>
+      <tr>
+        <td><strong>OpenCode</strong></td>
+        <td>v2.7.0・webfetchツールを廃止・<code>opencode_api</code>の権限</td>
+        <td>🔧 権限の設定を見直す</td>
+      </tr>
+      <tr>
+        <td><strong>Antigravity CLI</strong></td>
+        <td>v1.6.5〜1.6.7・高速化・承認の既定を安全側に</td>
+        <td>⚡ 細かな改善が続く</td>
+      </tr>
+      <tr>
+        <td><strong>Devin Desktop</strong></td>
+        <td>v3.18.13・日本語入力の修正・添付の上限1GB</td>
+        <td>🌐 日本語で使う人に</td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+<p>
+  CodexとGitHub Copilot CLIはプレリリースのみでした。詳細は
+  <a href="/lab/ai-tools/v16/">AI開発ツール比較 第16回</a> をご覧ください。
+</p>
+
+<h2>👤 AI開発者ピックアップ — 「エージェントの周りを整える」</h2>
+<div class="table-scroll">
+  <table>
+    <thead>
+      <tr>
+        <th>プロジェクト</th>
+        <th>動向</th>
+        <th>意味</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><strong>BitterSecurity/Decepticon</strong></td>
+        <td>32,991★</td>
+        <td>許可を得た攻撃テストを自律で進めるエージェント</td>
+      </tr>
+      <tr>
+        <td><strong>mksglu/context-mode</strong></td>
+        <td>45,445★</td>
+        <td>ツールの出力で文脈が埋まるのを防ぐ。ライセンスはELv2</td>
+      </tr>
+      <tr>
+        <td><strong>nextlevelbuilder/ui-ux-pro-max-skill</strong></td>
+        <td>177,243★</td>
+        <td>UIの設計の決まりを作るスキル</td>
+      </tr>
+      <tr>
+        <td><strong>stablyai/orca</strong></td>
+        <td>228,062★（1週間で+17,673）</td>
+        <td>4週続けて伸びの幅で1位</td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+<p>
+  主要19リポジトリの1週間の増減は
+  <a href="/lab/ai-developers/v16/">AI開発者ピックアップ 第16回</a>
+  をご覧ください。
+</p>
+
+<h2>📊 4つのトレンド — 静かな年末、守りの穴</h2>
+<div class="table-scroll">
+  <table>
+    <thead>
+      <tr>
+        <th>#</th>
+        <th>トレンド</th>
+        <th>ポイント</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>01</td>
+        <td><strong>モデルそのものが狙われる</strong></td>
+        <td>Gemini 4のコードの複製・蒸留をめぐる報道</td>
+      </tr>
+      <tr>
+        <td>02</td>
+        <td><strong>規制が年をまたいで動く</strong></td>
+        <td>中国のAI法の草案の初回審議・米国の州法</td>
+      </tr>
+      <tr>
+        <td>03</td>
+        <td><strong>AIの鍵と、手元の端末</strong></td>
+        <td>LiteLLMの鍵の窃取・Claude Desktopの端末調査の停止</td>
+      </tr>
+      <tr>
+        <td>04</td>
+        <td><strong>静かな年末のモデル</strong></td>
+        <td>旗艦の新モデルなし・Kimi K3.2 FlashのAPI</td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+<p>
+  詳細は
+  <a href="/lab/ai-trends/v16/">AI開発トレンド 第16回</a> をご覧ください。
+</p>
+
+<h2>🎯 第17回の結論 — 年明けにやっておきたいこと</h2>
+<ul>
+  <li>
+    <strong>Claude Desktopで計算させた結果を確かめ直す</strong>:
+    numpyを使ったタスクの結果は、別の方法でもう一度確かめる。アプリは最新に
+  </li>
+  <li>
+    <strong>AIのAPIの鍵の置き場所を見直す</strong>:
+    複数の提供元を束ねる中継の鍵が環境変数に置きっぱなしになっていないか、作れる鍵の上限が大きすぎないかを見る
+  </li>
+  <li>
+    <strong>入れている道具の権限を見る</strong>:
+    OpenCodeはv2.7.0でwebfetchツールがなくなった。権限の設定が意図どおりか確かめる
+  </li>
+  <li>
+    <strong>年明けの期限を控える</strong>:
+    Claudeの利用枠が最大2倍の期間は1月3日まで、1月5日にClaude
+    Codeのadvisorが既定でオフ
+  </li>
+</ul>
+
+<p>
+  当サイトもClaude
+  Codeで開発しています。新しいモデルが出ない週こそ、すでに使っている道具と鍵の守りを見直す好機です。今年も金曜にお届けします。
+</p>
+
+<p><strong>LAB第16回の全ページ:</strong></p>
+<ul>
+  <li><a href="/lab/ai-tools/v16/">🛠️ AI開発ツール比較 第16回</a></li>
+  <li><a href="/lab/ai-developers/v16/">👤 AI開発者ピックアップ 第16回</a></li>
+  <li><a href="/lab/ai-trends/v16/">📊 AI開発トレンド 第16回</a></li>
+</ul>
