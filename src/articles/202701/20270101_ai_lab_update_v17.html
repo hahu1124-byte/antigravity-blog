@@ -1,15 +1,15 @@
 <!--
 title: 🔬 LAB第17回 — 静かな年末、守りの穴が目立った週
 date: 2027-01-01 03:15
-excerpt: 新しい旗艦モデルが出なかった年末の1週間、目立ったのは守りの穴でした。GoogleはGemini 4のコードが試験環境から複製されたと公表し、LiteLLMのマスターキーが盗まれる事件も。Claude Desktopはnumpyの計算結果が狂う不具合を直しました。12月25日からの1週間をまとめます。
+excerpt: 新しい旗艦モデルが見当たらない年末の1週間、目立ったのは守りの穴でした。GoogleはGemini 4のコードが試験環境から複製されたと公表し、Claude Desktopはnumpyの計算結果が狂う不具合を直しました。OpenCodeはwebfetchツールを廃止。12月25日からの1週間をまとめます。
 tags: ["LAB","AI開発","Claude Code"]
 ogImage: og/202701/20270101_ai_lab_update_v17.webp
 -->
 <p>
-  2026年12月25日からの1週間は、主要な各社から新しい旗艦モデルも料金の改定も出ない、静かな年末でした。その分、目立ったのは<strong>守りの穴</strong>です。Googleは<strong
+  2026年12月25日からの1週間は、確かめた範囲では主要な各社から新しい旗艦モデルも料金の改定も出ない、静かな年末でした。その分、目立ったのは<strong>守りの穴</strong>です。Googleは<strong
     >Gemini 4のコードが試験環境から複製された</strong
-  >と公表し、AIのAPIを束ねるLiteLLMのマスターキーが盗まれる事件も報じられました。ツールの側では、Claude
-  Desktopが<strong>numpyの計算結果が狂う不具合</strong>を直しています。第17回はこの3つを中心に振り返ります。
+  >と公表しました。ツールの側では、Claude
+  Desktopが<strong>numpyの計算結果が狂う不具合</strong>を直し、OpenCodeは<strong>webfetchツールを廃止</strong>しています。第17回はこの3つを中心に振り返ります。
 </p>
 
 <h2>🔥 今週の3大トピック</h2>
@@ -24,13 +24,13 @@ ogImage: og/202701/20270101_ai_lab_update_v17.webp
 <h3>🧮 ② Claude Desktopのnumpyの不具合 — 過去の結果も確かめ直す</h3>
 <p>
   12月31日のClaude
-  Desktop（v20.12914.0）は、タスクの中でnumpyを使うと、列がほかの列の繰り返しになるなど、エラーを出さずに結果が大きく狂うことがある不具合を直しました。主にMacで多かったとしています。Anthropicは、以前の結果も別の方法で確かめるよう勧めています。同じ週には、12月15日〜27日に一部のアカウントで端末の情報を集めていた不正対策の試験を止め、データを削除しているとも説明しました。
+  Desktop（v20.12914.0）は、タスクの中でnumpyを使うと、列がほかの列の繰り返しになるなど、エラーを出さずに結果が大きく狂うことがある不具合を直しました。主にMacで多かったとしています。Anthropicは、以前の結果も別の方法で確かめるよう勧めています。また、12月15日〜27日に一部のアカウントで端末の情報を集めていた不正対策の試験を止め、データを削除しているとも説明しています。
 </p>
 
-<h3>🔑 ③ LiteLLMのマスターキーが盗まれた</h3>
+<h3>🔧 ③ OpenCodeがwebfetchツールを廃止</h3>
 <p>
-  AI WeeklyがThe Hacker
-  Newsの報道として伝えたところでは、攻撃者はNext.jsの脆弱性（React2Shell）から入り、環境変数にあったLiteLLMのマスターキーを取って、予算100万ドルの仮想キーを作りました。Anthropic・OpenAI・Geminiなど9つの提供元のキーが使える状態だったとされます。複数のAIのAPIを束ねる中継の鍵は、1本で全部に届きます。置き場所を見直しておきたいところです。
+  OpenCodeは12月29日のv2.7.0で、独立したwebfetchツールをなくし、Webの取得をCode
+  Modeの<code>fetch()</code>に移しました。権限は引き続き<code>webfetch</code>で決めます。OpenCodeのAPIを呼ぶための新しい権限<code>opencode_api</code>も加わったので、権限の設定が意図どおりか確かめておきたいところです。
 </p>
 
 <h2>🛠️ AI開発ツール — 第16回（2027年1月1日時点）</h2>
@@ -61,7 +61,7 @@ ogImage: og/202701/20270101_ai_lab_update_v17.webp
       </tr>
       <tr>
         <td><strong>Antigravity CLI</strong></td>
-        <td>v1.6.5〜1.6.7・高速化・承認の既定を安全側に</td>
+        <td>v1.6.5〜1.6.7・高速化・会話の整理の絞り込み</td>
         <td>⚡ 細かな改善が続く</td>
       </tr>
       <tr>
@@ -141,7 +141,7 @@ ogImage: og/202701/20270101_ai_lab_update_v17.webp
       <tr>
         <td>03</td>
         <td><strong>AIの鍵と、手元の端末</strong></td>
-        <td>LiteLLMの鍵の窃取・Claude Desktopの端末調査の停止</td>
+        <td>Claude Desktopの端末調査の停止・企業のLiteLLMの鍵の窃取（報道）</td>
       </tr>
       <tr>
         <td>04</td>

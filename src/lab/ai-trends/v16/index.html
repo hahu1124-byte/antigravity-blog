@@ -6,7 +6,7 @@
     <title>AI開発トレンド 2027 第16回 | LAB | Gravity Portal</title>
     <meta
       name="description"
-      content="AI開発トレンド 第16回（2027年1月1日更新）。新しい旗艦モデルが出なかった年末の1週間、目立ったのは守りの穴。GoogleはGemini 4のコードが試験環境から複製されたと公表し、LiteLLMのマスターキーが盗まれる事件も報じられた。中国のAI法の草案の初回審議まで、4つの動きを整理。"
+      content="AI開発トレンド 第16回（2027年1月1日更新）。確かめた範囲では新しい旗艦モデルが出なかった年末の1週間、目立ったのは守りの穴。GoogleはGemini 4のコードが試験環境から複製されたと公表し、AnthropicはClaude Desktopでの端末調査を止めた。中国のAI法の草案の初回審議まで、4つの動きを整理。"
     />
     <meta
       property="og:title"
@@ -14,7 +14,7 @@
     />
     <meta
       property="og:description"
-      content="Gemini 4の2つのモデルのコードが試験環境から複製、LiteLLMのマスターキーから予算100万ドルの鍵、Claude Desktopの端末調査の停止、中国のAI法の草案と米国の州法、Kimi K3.2 FlashのAPI。2026年12月25日からの1週間を4つのトレンドで整理。"
+      content="Gemini 4の2つのモデルのコードが試験環境から複製、Claude Desktopの端末調査の停止、企業が動かすLiteLLMの鍵の窃取の報道、中国のAI法の草案と米国の州法、Kimi K3.2 FlashのAPI。2026年12月25日からの1週間を4つのトレンドで整理。"
     />
     <meta property="og:type" content="article" />
     <meta
@@ -54,10 +54,11 @@
         <div class="lab-hero-icon">📈</div>
         <h1>AI開発トレンド — 静かな年末、守りの穴が目立った週 第16回</h1>
         <p>
-          2026年12月25日からの1週間は、主要な各社から<strong>新しい旗艦モデルも料金の改定も出ない</strong>、静かな年末でした。<br />
+          2026年12月25日からの1週間は、確かめた範囲では主要な各社から<strong>新しい旗艦モデルも料金の改定も出ない</strong>、静かな年末でした。<br />
           その中で目立ったのは守りの穴です。Googleは<strong
             >Gemini 4のコードが試験環境から複製された</strong
-          >と公表し、AIのAPIを束ねる<strong>LiteLLMのマスターキーが盗まれた</strong>事件も報じられました。<br />
+          >と公表し、AnthropicはClaude
+          Desktopで<strong>端末の情報を集めていた試験</strong>を止めました。<br />
           規制の側では、中国のAI法の草案が初めて審議されています。
         </p>
         <div class="lab-hero-meta">
@@ -114,7 +115,7 @@
             </ul>
             <p>
               ※
-              どちらも、モデルの重みやふるまいそのものが価値を持つ資産になったことを示す出来事です。
+              どちらも、モデルのコードやふるまいそのものが価値を持つ資産になったことを示す出来事です。
             </p>
             <div class="trend-impact">
               <span class="trend-impact-label">業界インパクト</span>
@@ -135,7 +136,7 @@
             <div class="trend-info">
               <h3>中国のAI法の草案、米国の州法、米下院の公聴会</h3>
               <div class="trend-subtitle">
-                12/28の初回審議と、1月1日からの州法
+                12/28の初回審議と、1月1日施行とされる州法
               </div>
             </div>
           </div>
@@ -179,26 +180,23 @@
           <div class="trend-card-header">
             <div class="trend-number">03</div>
             <div class="trend-info">
-              <h3>LiteLLMのマスターキーの窃取、Claude Desktopの端末調査</h3>
+              <h3>企業が動かすLiteLLMの鍵の窃取、Claude Desktopの端末調査</h3>
               <div class="trend-subtitle">
-                The Hacker Newsの報道（12/28）、Anthropicの説明
+                AI Weeklyの記事（12/29）、Anthropicの説明
               </div>
             </div>
           </div>
           <div class="trend-card-body">
-            <h3>🔑 LiteLLMの鍵が盗まれた</h3>
+            <h3>🔑 企業が動かしていたLiteLLMの鍵が盗まれた（報道）</h3>
             <ul>
               <li>
-                <strong>手口</strong>: AI Weeklyが伝えたThe Hacker
-                Newsの報道によると、攻撃者はNext.jsの脆弱性（React2Shell）からある企業の画面側に入り、Kubernetesに移って、環境変数からLiteLLMのマスターキーを取った
-              </li>
-              <li>
-                <strong>作られた鍵</strong>:
-                そのマスターキーで、予算100万ドル・期限30日・モデルの制限なしの仮想キーを作った。Anthropic・OpenAI・Geminiなど9つの提供元のキーが使える状態だったとされる
+                <strong>何が伝えられたか</strong>: AI Weeklyは12月29日、The
+                Hacker
+                Newsの報道として、攻撃者がNext.jsの脆弱性（React2Shell）からある企業の環境に入り、その企業が動かしていたLiteLLMのマスターキーを環境変数から取って、予算100万ドルの仮想キーを作ったと伝えた。LiteLLMそのものの弱点ではない。元の記事は読めず、細かな数字は確かめられていない
               </li>
               <li>
                 <strong>学べること</strong>:
-                複数のAIのAPIを束ねる中継の鍵は、1本で全部の提供元に届く。置き場所と、作れる仮想キーの上限を見直したい
+                複数のAIのAPIを束ねる中継の鍵は、1本で多くの提供元に届く。置き場所と、作れる仮想キーの上限を見直したい
               </li>
             </ul>
             <h3>💻 Claude Desktopの端末調査を停止</h3>
@@ -266,8 +264,10 @@
         <div class="market-overview">
           <div class="market-stats">
             <div class="market-stat market-stat-highlight">
-              <div class="market-stat-value">$1,000,000</div>
-              <div class="market-stat-label">LiteLLMで作られた鍵の予算</div>
+              <div class="market-stat-value">2</div>
+              <div class="market-stat-label">
+                コードを複製されたGemini 4のモデル
+              </div>
             </div>
             <div class="market-stat market-stat-arrow">
               <div class="market-stat-value">・</div>
@@ -287,7 +287,8 @@
             </div>
           </div>
           <p>
-            モデルの性能や料金の競争が一休みした週に、目立ったのは守りと決まりの話でした。モデルのコード、APIを束ねる鍵、手元の端末と、狙われる場所も守る場所も広がっています。規制は中国で草案の審議が始まり、米国では州の法律が年明けから動き出します。
+            モデルの性能や料金の競争が一休みした週に、目立ったのは守りと決まりの話でした。モデルのコード、APIを束ねる鍵、手元の端末と、狙われる場所も守る場所も広がっています。規制は中国で草案の審議が始まり、米国ではCFO
+            Diveが1月1日施行の州法を5本挙げています。
           </p>
           <h3>📅 年明けの予定</h3>
           <ul>
